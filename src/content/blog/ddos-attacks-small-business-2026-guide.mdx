@@ -1,0 +1,57 @@
+---
+title: "DDoS Attacks Rose 168% in 2025 — and Most Small Businesses Still Have No Plan for One"
+description: "DDoS attacks are up sharply and increasingly short, automated bursts that end before a human can react. What that means for a business too small to have noticed yet."
+publishedAt: 2026-11-29
+tags: ['ddos', 'network-security', 'availability']
+author: Shahid Iqbal
+relatedService: network-cloud-security
+relatedPosts: ['attack-surface-management-guide', 'business-continuity-disaster-recovery-planning-guide', 'api-security-best-practices', 'third-party-vendor-risk-management-smb']
+faqs:
+  - q: 'Is DDoS protection something only large companies need to worry about?'
+    a: "That assumption is itself the risk. Industry surveys consistently find a majority of small business owners believe they're too small to be targeted, and a similar share have no DDoS mitigation in place at all — but modern DDoS attacks are launched by automated tooling that doesn't selectively target large companies. A small e-commerce store, a regional service business's booking system, or a small SaaS tool's API can all be knocked offline by the same cheaply-rented attack infrastructure used against enterprises, often without the attacker caring who the target is at all."
+  - q: "If an attack only lasts a few minutes, is it really worth defending against?"
+    a: "Short duration doesn't mean low impact — it means your response has to already be automated before the attack starts, because there's no time for a human to notice and react. Reporting consistently shows the majority of DDoS attacks now end within five minutes, many within two. For a business whose website or booking system is the thing customers are actively trying to reach in that window, even a short outage is a real, immediate loss, and by the time someone notices the website is down, the attack that caused it is often already over."
+  - q: "We use a reputable hosting provider — doesn't that already protect us?"
+    a: "Standard hosting typically includes basic protection against very large, obvious floods, but not necessarily the more targeted, application-layer attacks that specifically exhaust a website's resources (database queries, login forms, search functions) rather than just its bandwidth. Confirm explicitly with your host or CDN provider what level of DDoS mitigation is actually included versus what requires an upgraded plan — many businesses discover the gap only after an attack, not before."
+draft: false
+---
+
+**DDoS attacks rose 168.2% in 2025 compared to the year before**, according to Radware's 2026 Global Threat Analysis Report — and separately, research into small and mid-sized businesses specifically found a meaningful year-over-year increase in DDoS activity targeting that segment. The more useful number for a smaller business, though, isn't the growth rate. It's this: **the majority of DDoS attacks now end within five minutes**, which means the old assumption — "we'll notice it's happening and respond" — no longer describes a workable defense.
+
+## The numbers worth taking seriously
+
+- **Attacks are both more frequent and shorter.** Multiple threat-intelligence sources describe a shift toward brief, automated burst attacks rather than sustained sieges — one widely cited figure puts roughly 78% of DDoS attacks ending within 5 minutes, and 37% within 2 minutes. That's a deliberate attacker strategy: short bursts are cheap to launch, hard to catch mid-attack, and often enough to achieve the goal (knock a competitor's sale page offline during a launch window, disrupt a booking system during peak hours, or serve as cover for a separate intrusion attempt).
+- **Small businesses underestimate their own exposure.** Industry survey data puts the figure at roughly 59% of small business owners believing they're too small to be targeted, and around half report having no DDoS mitigation measures in place at all. Attackers running automated tooling against wide ranges of internet-facing targets are not making the same size judgment.
+- **The growth is real even where specific percentages vary by source.** Different vendors report different precise figures for SMB-specific DDoS growth, with some figures difficult to reconcile against each other — a reminder to treat any single vendor's exact percentage cautiously. What's consistent across sources is the direction: DDoS volume is rising, and the attacks are increasingly short, automated, and layer-7 (application-targeting) rather than purely bandwidth floods.
+
+## Why "we'll notice and respond" doesn't work anymore
+
+A DDoS defense built around a human noticing degraded performance, checking a dashboard, and calling a hosting provider assumes an attack lasting long enough for that chain of events to complete. When most attacks are over in under five minutes, that response model is already too slow by design — the mitigation has to be automated and already in place before the first malicious packet arrives, not configured reactively once the website is visibly down.
+
+## What actually helps, at a small-business budget
+
+- **Confirm what your current hosting or CDN provider actually includes** — not what you assume is included. Many hosting and CDN providers (including affordable, mainstream options) offer meaningful DDoS mitigation as part of standard or inexpensive add-on plans; the gap is usually that nobody checked what tier of protection the business is actually on.
+- **Put a CDN or reverse proxy in front of anything public-facing that matters** — a website, a booking system, a customer portal. This absorbs and filters traffic before it reaches your actual server, which is the single highest-leverage, lowest-effort defense available to a small business.
+- **Separate your critical systems from your general infrastructure where practical** — a booking system or payment page going down is a different severity of problem than a marketing page going down; make sure a DDoS defense budget (however small) is actually protecting the systems that matter most.
+- **Have a response plan that doesn't depend on reacting within the attack window.** Since the attack will likely be over before anyone manually responds, the plan should focus on what happens after — confirming nothing else happened during the disruption (DDoS is sometimes used as a distraction for a separate intrusion attempt), and restoring normal monitoring.
+- **Ask your web developer or host directly, in writing, what DDoS protection is actually configured** — "we're on [host]" is not the same answer as "we have [specific mitigation] configured and tested."
+
+## DDoS readiness checklist
+
+- [ ] Confirmed, in writing, what level of DDoS mitigation your current host or CDN actually provides
+- [ ] A CDN or reverse proxy sits in front of every public-facing system that matters to the business
+- [ ] Critical systems (payments, bookings, customer logins) are prioritized separately from general marketing pages
+- [ ] A short incident checklist exists for "the site was briefly unreachable" that includes checking for signs of a separate, concurrent intrusion attempt
+- [ ] DDoS protection has been discussed explicitly with your web developer or host, not assumed to be included
+
+## Key takeaways
+
+DDoS attacks grew sharply through 2025 and into 2026, but the more important shift for a small business is in attack duration, not just volume — short, automated bursts that are often over before a human notices, let alone responds. The defense that actually works has to already be configured before an attack starts: a CDN or reverse proxy in front of anything public-facing, and explicit, verified confirmation of what your hosting provider actually protects against, rather than an assumption that it's already covered.
+
+Shahid Security's [Network & Cloud Security](/services/network-cloud-security/) service reviews exactly this kind of availability and infrastructure risk — not just the data-breach side of security most SMEs default to thinking about.
+
+**Want to know whether your website or booking system is actually protected against a DDoS attack, or just assumed to be?** [Book a free consultation](/book/).
+
+---
+
+Sources: [SentinelOne — DDoS Attack Statistics](https://www.sentinelone.com/cybersecurity-101/cybersecurity/ddos-attack-statistics/), [Indusface — DDoS Protection for SMBs](https://www.indusface.com/blog/ddos-protection-for-smbs/), [Astra — 55 Small Business Cyber Attack Statistics 2026](https://www.getastra.com/blog/security-audit/small-business-cyber-attack-statistics/), [Indusface — State of AppSec: Global SMBs, H1 2025](https://www.indusface.com/wp-content/uploads/2025/08/state-of-appsec-global-smbs-h1-2025.pdf).

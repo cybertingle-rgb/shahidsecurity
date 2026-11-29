@@ -1,0 +1,68 @@
+---
+title: "Your Business Is Probably Running Hundreds of SaaS Apps IT Has Never Approved"
+description: "SaaS sprawl research puts shadow IT at roughly a third to two-thirds of a company's app portfolio. What that actually means for a growing business's real attack surface."
+publishedAt: 2026-11-29
+tags: ['saas-security', 'shadow-it', 'cloud-security']
+author: Shahid Iqbal
+relatedService: network-cloud-security
+relatedPosts: ['shadow-ai-security-risks', 'third-party-vendor-risk-management-smb', 'identity-access-management-least-privilege-guide', 'non-human-identity-security']
+faqs:
+  - q: "We're a small business — do we really have hundreds of SaaS apps?"
+    a: "More likely than you'd assume. SaaS sprawl research counts every tool an employee signs up for with a work or personal email and a company credit card, not just the handful of apps IT officially deployed — a scheduling tool a manager picked, a file converter someone used once, an AI writing assistant a marketing contractor signed up for. Different vendor studies report different absolute counts (from roughly 300 to over 800 apps per organization depending on company size and measurement method), but the consistent finding across all of them is that a large share — often a third to nearly two-thirds — was never reviewed or approved by IT at all."
+  - q: "What's actually risky about an employee using an extra app nobody approved?"
+    a: "Three concrete things: the app often has access to real company data (a file, a customer list, a calendar) with no security review of how that data is stored or protected; the account is frequently protected by a personal, reused password with no company-enforced MFA; and when that employee leaves the company, an app nobody in IT knew existed is never included in the offboarding checklist, leaving an active account with real access behind indefinitely."
+  - q: 'Is this made worse by AI tools specifically?'
+    a: "Yes, and recent research backs this up directly — one 2026 industry survey found nearly half of organizations reporting unauthorized AI agents operating inside their sanctioned platforms (custom chatbots, automation plugins, AI assistants), and a similar share struggling to even monitor these non-human identities. AI tools are especially prone to this because they're free or cheap to start using, genuinely useful for an individual employee's immediate task, and often connected to real company data and accounts to be useful at all — exactly the combination that produces fast, invisible sprawl."
+draft: false
+---
+
+Ask most business owners how many software tools their company actually uses, and the honest answer is usually a guess based on what IT or the owner personally set up. SaaS sprawl research consistently finds the real number is several times higher — and that a large share of it was never reviewed, approved, or even noticed by anyone responsible for security.
+
+## What the numbers actually show
+
+Different 2026 vendor studies measure this differently and report different absolute counts, so the precise figures shouldn't be compared directly across sources — but the pattern is consistent:
+
+- **One widely cited 2026 benchmark puts average SaaS app usage at 831 apps per organization, with 61.3% classified as shadow IT** — tools running without formal IT oversight. The same research found enterprises with 4,000+ employees running over 2,000 apps on average.
+- **A separate 2026 SaaS management index puts the average meaningfully lower, at roughly 305 apps**, with shadow IT making up about a third of the portfolio by count — but only a small fraction of total spend, since unsanctioned tools tend to be individually cheap.
+- **Business units, not IT, now control the majority of SaaS spending at many organizations** — one 2026 report found roughly 81% of SaaS spend sitting outside direct IT management, a meaningful reversal from how software purchasing used to work.
+- **Growth is accelerating, not stabilizing.** One roundup found mid-sized firms' average app count growing roughly 41% in a single year.
+- **The financial side matters too, not just security**: Gartner's own projection, cited in industry analysis, puts the cost of poor SaaS visibility at roughly 25% overspend for organizations without centralized tracking of what they're actually paying for.
+
+## AI tools are making this specifically worse
+
+A 2026 benchmark report focused on this exact trend found that AI adoption is **expanding** shadow IT, not consolidating it — new AI tools are being adopted faster than old tools are retired. Separately, a 2026 SaaS operations survey found **44% of apps in use were not IT-sanctioned**, and specifically on the AI side, **47% of organizations reported unauthorized AI agents** (custom chatbots, assistants, automation plugins) operating inside their environment, with **46% saying they struggle to even monitor these non-human accounts** at all. Our [shadow AI](/blog/shadow-ai-security-risks/) article covers this exact pattern from the AI-governance angle; this is the same problem viewed from the SaaS-inventory side.
+
+## Why this is a real security problem, not just a tidiness one
+
+- **Data exposure with no review.** Each unapproved app is a place real company data — files, contact lists, calendars, sometimes customer information — now lives, with no one having checked how it's stored, who else can access it, or whether the vendor itself is trustworthy.
+- **Weak, unmanaged authentication.** Shadow SaaS accounts are rarely connected to company-wide MFA or single sign-on, meaning they're commonly protected by whatever password an individual employee chose — the exact gap identity-focused attacks are built to exploit.
+- **Offboarding gaps.** When an employee leaves, IT can only disable access to tools it knows exist. An app nobody approved is, almost by definition, an app nobody remembers to remove access to — leaving a live account with real data access behind indefinitely.
+- **No vendor risk review.** A tool picked casually by an individual employee has typically never been checked for basic things like where it stores data, whether it's had a security incident before, or what its own access controls look like — exactly the gap our [third-party vendor risk guide](/blog/third-party-vendor-risk-management-smb/) addresses for vendors generally.
+
+## What a growing business can actually do about it
+
+- **Run a real discovery pass, not a guess.** A SaaS discovery tool (many offer free or low-cost tiers for smaller organizations) or even a manual review of company credit card statements and single sign-on logs will surface far more apps than anyone expects.
+- **Route new tools through single sign-on wherever the tool supports it.** This alone solves the weak-authentication and offboarding problems simultaneously — a disabled SSO account removes access everywhere at once.
+- **Set a simple, enforced rule: company data doesn't go into a tool that hasn't been briefly checked first** — not a lengthy procurement process, just a five-minute look at what the tool does with data and whether it supports SSO/MFA.
+- **Review connected apps and integrations periodically**, not just at onboarding — many shadow tools arrive through an integration ("connect your Google account") rather than a deliberate purchase, and those connections rarely get revisited.
+- **Treat AI tools as a specific category requiring extra scrutiny**, given the evidence that they're adopted fastest and reviewed least.
+
+## SaaS sprawl checklist
+
+- [ ] A real discovery pass has been run (SaaS discovery tool, SSO logs, or credit card statement review) — not a guess based on what IT remembers deploying
+- [ ] New tools are routed through single sign-on wherever supported
+- [ ] A simple data-handling check happens before company data goes into any new tool
+- [ ] Offboarding includes a review of connected apps and integrations, not just the obviously "official" tools
+- [ ] AI tools specifically are tracked and reviewed as their own category
+
+## Key takeaways
+
+The exact numbers vary by vendor and methodology, but every recent study agrees on the shape of the problem: most organizations run far more SaaS tools than anyone responsible for security actually knows about, a large share of spend and usage sits outside IT's visibility entirely, and AI tools are accelerating the trend rather than consolidating it. The fix isn't a lengthy procurement bureaucracy — it's basic visibility (what's actually running), basic authentication hygiene (route through SSO), and a habit of checking before company data goes somewhere new.
+
+Shahid Security's [Network & Cloud Security](/services/network-cloud-security/) service includes a real SaaS and cloud environment review — mapping what's actually in use against what's actually secured, not assuming the two are the same.
+
+**Want an honest inventory of what's actually running in your business's cloud environment?** [Book a free consultation](/book/).
+
+---
+
+Sources: [Torii — 2026 SaaS Benchmark Annual Report](https://toriihq.com/saas-benchmark-annual-report-2026), [GlobeNewswire — Torii 2026 Benchmark Report: AI Isn't Consolidating SaaS, It's Expanding Shadow IT](https://www.globenewswire.com/news-release/2026/02/24/3243646/0/en/Torii-2026-Benchmark-Report-AI-Isn-t-Consolidating-SaaS-It-s-Expanding-Shadow-IT.html), [BetterCloud — SaaS Statistics](https://www.bettercloud.com/monitor/saas-statistics/), [Flexera — State of ITAM 2026: SaaS Sprawl](https://www.flexera.com/blog/it-asset-management/state-of-itam-2026-saas-sprawl/).

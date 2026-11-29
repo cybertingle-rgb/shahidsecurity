@@ -1,0 +1,63 @@
+---
+title: "If Your Business Has a Mobile App, It Probably Hasn't Been Tested the Way Attackers Test It"
+description: "OWASP's MASVS standard sets the real bar for mobile app security. Most business apps haven't been checked against it, and third-party SDKs make the gap worse."
+publishedAt: 2026-11-29
+tags: ['mobile-security', 'application-security', 'owasp']
+author: Shahid Iqbal
+relatedService: penetration-testing
+relatedPosts: ['web-application-security-testing-checklist-2026', 'api-security-best-practices', 'secure-code-review-sast-dast-manual-testing', 'software-supply-chain-security']
+faqs:
+  - q: "We had our mobile app built by a reputable development agency — isn't security already covered?"
+    a: "A reputable agency building a functional, well-designed app is not the same thing as that app having been specifically tested against a mobile security standard like OWASP MASVS. Most development work is scoped and reviewed for features and usability; dedicated security testing — checking how the app stores data locally, how it communicates with its backend, whether it can be reverse-engineered or tampered with — is a distinct, specialized activity that has to be explicitly requested and scoped, not an assumed byproduct of good development."
+  - q: 'Our app itself is simple — do we still need to worry about this?'
+    a: "A simple app's own code is less likely to be the problem; the third-party components inside it often are. A large share of real-world mobile app vulnerabilities trace back to bundled third-party SDKs — analytics tools, ad networks, and libraries pulled in for a single feature — rather than code the business's own developers wrote. A simple app can still be exposed through a complex, poorly-vetted dependency bundled inside it."
+  - q: "What's the realistic first step if we've never had this tested?"
+    a: "A scoped mobile application penetration test against the OWASP Mobile Application Security Testing Guide (MASTG) — the practical companion to the MASVS standard — gives a concrete, prioritized list of what's actually wrong, rather than a generic awareness exercise. For a business with a limited budget, even a focused test on the highest-risk areas (data storage, authentication, and backend API communication) is more useful than an unfocused general review."
+draft: false
+---
+
+**OWASP's Mobile Application Security Verification Standard (MASVS)** is the reference point the industry actually tests mobile apps against — and the uncomfortable pattern in repeated vendor testing is that most apps, when actually checked against it, fail standard tests. Whether your business built its own app or commissioned one from a developer, there's a real chance it has never been tested this way at all.
+
+## The standard, and why it exists
+
+OWASP's Mobile Application Security project is a flagship, community-maintained effort built around three connected pieces: **MASVS** (the standard itself — what "secure" actually means for a mobile app), **MASTG** (the Mobile Application Security Testing Guide — the practical how-to for checking an app against the standard), and **MASWE** (a catalogue of specific, named mobile app weaknesses). A major update — MASTG v2.0 — was released in 2026, marking the project's continued active development rather than a static checklist from years ago.
+
+## Why business leaders underestimate how important this has become
+
+A 2026 industry survey of nearly 500 security leaders across finance, healthcare, high tech, and retail found **100% rating mobile apps as very important or critical to the business** — and **95% reporting they now deploy AI features inside those same apps**. That combination — critical business function plus fast-moving AI features — is exactly the profile of an app that needs active, current security testing, not a one-time check from whenever it originally launched.
+
+## Where the real risk actually sits
+
+- **Local data storage.** Mobile apps commonly cache data locally for performance and offline use — and testing repeatedly finds this cached data (credentials, session tokens, personal information) stored without adequate protection, recoverable by anyone with access to the device.
+- **Backend API communication.** A mobile app is effectively a client talking to a backend API, and the same API security risks covered in our [API security guide](/blog/api-security-best-practices/) apply directly — with the added complication that a mobile app's communication can be intercepted or manipulated more easily than people assume if certificate pinning and proper transport security aren't correctly implemented.
+- **Third-party SDKs.** This is arguably the biggest and most underappreciated risk category. A mobile app typically bundles numerous third-party libraries — analytics, advertising, crash reporting, payment processing — and a vulnerability or data-harvesting behavior in any one of them becomes the app's problem, regardless of how carefully the business's own code was written. Security researchers have previously documented SDKs quietly harvesting user data from the consumer apps that bundled them, entirely outside the awareness of the apps' own developers.
+- **Unmanaged personal devices.** Research on real-world mobile threat exposure has found the average employee's phone carries dozens of apps, with only a small handful actually work-related — meaning a business app's real-world risk exposure includes everything else installed on the same unmanaged device, not just the business app's own code.
+- **Malicious apps reaching official app stores.** Even official app stores aren't a complete filter — researchers have documented malicious apps, bundling real malware, reaching millions of downloads before being caught, including on official Android app stores with standard review processes in place.
+
+## What a business should actually do
+
+- **Scope a dedicated mobile application penetration test** against the OWASP MASTG — explicitly, as its own line item, not assumed to be bundled into general development or a web app security review.
+- **Inventory every third-party SDK bundled in the app** and check each one's own security and privacy track record — treat this the same way our [software supply chain security guide](/blog/software-supply-chain-security/) recommends treating any third-party code dependency.
+- **Verify certificate pinning and transport security are correctly implemented**, not just "using HTTPS" — the difference matters specifically for preventing interception.
+- **Review what the app actually stores locally on the device**, and whether that data is encrypted at rest using the platform's proper secure storage mechanisms rather than plain, easily recoverable storage.
+- **Treat mobile app security testing as ongoing, not one-time** — especially if the app receives frequent updates or has recently added AI-driven features, each of which can introduce new risk that a single historical test wouldn't have caught.
+
+## Mobile app security checklist
+
+- [ ] A dedicated mobile app penetration test has been scoped against OWASP MASVS/MASTG, separate from general development QA
+- [ ] Every third-party SDK bundled in the app has been inventoried and checked for its own security/privacy history
+- [ ] Certificate pinning and transport security have been specifically verified, not assumed from "the app uses HTTPS"
+- [ ] Local data storage has been checked for proper encryption, not just assumed secure by default
+- [ ] Any recently added AI features in the app have been reviewed for the new risk they introduce
+
+## Key takeaways
+
+A functional, well-designed mobile app and a security-tested mobile app are two different things, and the gap between them is where most real-world mobile app risk actually lives — repeatedly demonstrated by how often apps fail standard MASVS checks when someone actually looks. With businesses now treating mobile apps as critical infrastructure and rapidly adding AI features to them, the testing needs to keep pace with the app's own development, not wait for a problem to surface first.
+
+Shahid Security's [Penetration Testing](/services/penetration-testing/) service covers mobile applications specifically, tested against the OWASP MASVS/MASTG standard rather than a generic review.
+
+**Want your mobile app actually tested against the standard attackers test against?** [Book a free consultation](/book/).
+
+---
+
+Sources: [OWASP Mobile Application Security (MAS) Project](https://www.owasp.community/projects/mobile-application-security), [OWASP/mastg Releases — MASTG v2.0](https://github.com/OWASP/mastg/releases), [NowSecure — The State of Mobile App Security 2026: Confidence vs. Reality](https://www.nowsecure.com/?p=32114), [eMarketer — Android and iOS Attacks Highlight Growing Enterprise Risk From Mobile Devices](https://www.emarketer.com/content/android-ios-attacks-highlight-growing-enterprise-risk-mobile-devices).
