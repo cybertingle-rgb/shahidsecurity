@@ -345,6 +345,7 @@ if (faq) jsonLd.push(faq);
           )}
         </div>
       ))}
+      {managedPlans.length === 0 && <p class="text-sm text-(--color-text-muted)">Plans are temporarily unavailable — please check back shortly or contact us directly.</p>}
     </div>
     <p class="mt-4 max-w-2xl text-xs text-(--color-text-muted)">
       Automated alert generation is never described as 24/7 human security operations here, and no plan guarantees detection or prevention of every attack — Managed Detection and Response means real analyst coverage, only once that coverage genuinely exists and is contractually agreed.
