@@ -1,0 +1,63 @@
+---
+title: "Securing RAG: The New Attack Surface Hiding Inside Your Company's AI Search"
+description: "Research shows just five crafted documents can manipulate a RAG system's answers with over 90% success — even in a knowledge base of millions. Most businesses haven't secured this layer at all."
+publishedAt: 2026-11-30
+tags: ['ai-security', 'llm-security', 'application-security']
+author: Shahid Iqbal
+relatedService: ai-automation
+relatedPosts: ['prompt-injection-attacks-explained', 'ai-application-security-checklist', 'ai-model-supply-chain-security', 'secrets-management-api-keys-credentials-guide']
+faqs:
+  - q: "What exactly is RAG, and why would a small business have one?"
+    a: "Retrieval-Augmented Generation (RAG) is the technique behind most practical business AI tools that need to answer questions using your own company's documents — an internal knowledge base assistant, a customer support bot trained on your actual policies, or an AI tool that searches your own files. Instead of relying only on the AI model's general training, RAG retrieves relevant chunks from your own document database and feeds them to the model as context before it answers. Any business that has set up an AI assistant to 'know about our own documents' is very likely running some form of RAG, whether or not anyone on the team uses that specific term for it."
+  - q: "How is this different from the prompt injection risks already covered elsewhere?"
+    a: "Prompt injection (covered in our dedicated guide) is about a malicious instruction hidden in content the AI reads at the moment it answers a question. RAG-specific risk is a layer earlier and often harder to notice: the knowledge base itself — the stored documents the system retrieves from — can be poisoned in advance, or can leak information to people who were never supposed to see it, regardless of whether any single query contains an injection attempt. The two risks compound: recent research specifically combines poisoning the knowledge base in advance with a prompt injection at query time, and the combination is more effective than either technique alone."
+  - q: "Do we need to be a large company with a dedicated AI team for this to matter?"
+    a: "No — if anything, the risk is proportionally higher for a smaller business, because dedicated AI security review is exactly the kind of specialized step that gets skipped when a company's first RAG-based tool is being stood up quickly, often by a small team focused on getting the feature working rather than securing the pipeline behind it. The fixes (checking document sources, enforcing per-user access at the retrieval layer, reviewing who can add content to the knowledge base) don't require a large team — they require knowing to ask the question before the system goes live."
+draft: false
+---
+
+Businesses building their first "AI that knows about our own documents" tool are adopting Retrieval-Augmented Generation (RAG) faster than most of them realize — and 2026 security research shows this specific architecture has its own, distinct attack surface that general AI security advice often misses entirely.
+
+## The core finding that should concern any business running RAG
+
+Research presented at USENIX Security found that **just five carefully crafted documents added to a knowledge base could manipulate a RAG system's answers to a targeted query with over 90% success — even inside a database containing millions of legitimate documents.** The attack doesn't need to compromise the AI model itself or find a clever prompt; it just needs a handful of poisoned documents to get into the system the retrieval step pulls from, after which the AI confidently repeats whatever the poisoned content says.
+
+## How attackers are actually doing this in 2026
+
+- **Corpus poisoning at the source.** Rather than attacking the AI directly, attackers target the documents or data sources the RAG system retrieves from — getting malicious or misleading content indexed into the knowledge base in the first place, so the poison is already there by the time anyone asks a question.
+- **Combined poisoning-and-injection attacks.** A technique disclosed in March 2026 pairs database poisoning at the point documents are added with a separate prompt injection at the moment of query — research shows the combination substantially outperforms either technique alone, since the poisoned content and the injected instruction reinforce each other.
+- **Poisoning without adding new documents at all.** A separate technique introduces subtle typos and low-level text perturbations into existing, already-trusted content through automated search — corrupting the knowledge base without ever needing to sneak in an obviously new malicious file.
+- **No native per-user access control at the retrieval layer.** This is arguably the most common real-world gap: vector search returns whichever stored content is mathematically closest to a query, with no built-in check for whether the person asking is actually authorized to see that content — OWASP's own 2025 LLM security guidance specifically names this as its own named weakness category.
+- **Data leakage through the vectors themselves.** Researchers have demonstrated reconstructing original source text from its vector (embedding) representation, and documented real multi-tenant cases where one customer's proprietary data surfaced in response to a different customer's query — a failure in the underlying architecture, not a prompt-level mistake.
+
+## Why this is easy for a growing business to miss entirely
+
+A RAG system is usually built to solve a practical problem — "let our team ask questions and get answers from our own documents" — and the team building it is naturally focused on getting retrieval working and answers sounding right. Security review of *what gets into the knowledge base in the first place*, and *who's allowed to retrieve what*, is a separate, specialized step that's easy to treat as an afterthought, especially since nothing about a working RAG demo visibly signals that either of these gaps exists.
+
+## What actually closes the gap
+
+- **Verify provenance at ingestion, not just at query time.** Treat adding a new document to the knowledge base the same way you'd treat adding a new software dependency — know where it came from and who approved it, rather than ingesting anything placed in a shared folder automatically.
+- **Build permission-aware retrieval, not a single shared knowledge base.** If different users should see different content, that access control needs to be enforced at the retrieval layer itself — logically partitioned by who's allowed to see what — not assumed to be handled elsewhere.
+- **Review who can add content to the knowledge base, and audit it periodically.** The source of truth for what your AI tool "knows" needs the same access discipline as any other sensitive company system.
+- **Combine this with prompt injection defenses, not instead of them.** Since poisoning and injection attacks are shown to compound each other, addressing only one leaves the combined attack path open — see our [prompt injection guide](/blog/prompt-injection-attacks-explained/) for the query-time half of this.
+- **Include the RAG pipeline specifically in any AI application security review** — our [AI application security checklist](/blog/ai-application-security-checklist/) covers the broader picture; RAG-specific knowledge base and retrieval access review deserves its own explicit line item, not an assumption that general AI security coverage already includes it.
+
+## RAG security checklist
+
+- [ ] Document provenance is verified before new content enters the knowledge base, not assumed safe by default
+- [ ] Retrieval is permission-aware — users only retrieve content they're actually authorized to see, enforced at the vector/retrieval layer
+- [ ] Access to add or edit knowledge base content is restricted and periodically reviewed
+- [ ] RAG-specific risks are explicitly included in AI security reviews, not assumed to be covered by general LLM security practices
+- [ ] Prompt injection defenses and knowledge-base integrity are treated as a combined problem, not addressed separately
+
+## Key takeaways
+
+RAG is what makes an AI tool genuinely useful for a specific business — answering questions from your own real documents rather than generic training data — and that exact mechanism is also its own distinct attack surface, demonstrated by research showing a handful of poisoned documents can hijack a system's answers with striking reliability. The fixes are concrete and don't require a dedicated AI security team: verify what goes into the knowledge base, enforce who can retrieve what, and treat this as its own explicit item in any AI security review rather than assuming general AI security advice already covers it.
+
+Shahid Security's [AI Automation](/services/ai-automation/) service builds and reviews RAG-based AI tools with this exact attack surface accounted for from the design stage, not discovered after deployment.
+
+**Want your company's AI knowledge base checked for exactly these gaps?** [Book a free consultation](/book/).
+
+---
+
+Sources: [Intigriti — RAG and Ruin: Why Your Existing Controls May Miss AI Poisoning Attacks](https://intigriti.com/blog/business-insights/why-your-existing-controls-may-miss-ai-poisoning-attacks), [Christian Schneider — RAG Security: The Forgotten Attack Surface](https://christian-schneider.net/blog/rag-security-forgotten-attack-surface/), [SC World — LLM Vector Flaws Threaten Data Security, Privacy and Model Integrity](https://www.scworld.com/feature/llm-vector-flaws-threaten-data-security-privacy-and-model-integrity), [Promptfoo — RAG Poisoning](https://promptfoo.dev/blog/rag-poisoning/), [OWASP LLM08:2025 — Vector and Embedding Weaknesses](https://jinnu92.github.io/ai-security-field-guide/part2-llm/llm08-vector-embedding-weaknesses).

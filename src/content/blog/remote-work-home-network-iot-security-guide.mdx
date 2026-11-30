@@ -1,0 +1,58 @@
+---
+title: "Your Remote Employees' Home Smart Devices Are Your Company's Network Now"
+description: "A botnet infected over 10 million IoT devices in a single wave, and roughly 38% of modern attacks now exploit remote-work infrastructure. Most policies still don't cover home networks at all."
+publishedAt: 2026-11-30
+tags: ['iot-security', 'remote-work', 'network-security']
+author: Shahid Iqbal
+relatedService: monitoring-training
+relatedPosts: ['byod-security-mobile-device-management-guide', 'identity-access-management-least-privilege-guide', 'zero-trust-architecture-smb-guide', 'smart-office-iot-security-guide']
+faqs:
+  - q: "We trust our remote employees — isn't this more about their personal choices than our business's security?"
+    a: "Trust in the employee isn't the issue — visibility into their home network is. A trustworthy employee working from home still shares their network with smart TVs, routers, cameras, and other devices they likely never configured securely and have no reason to think of as a business risk, because they aren't the business's equipment. The risk isn't that your employee would do something wrong; it's that a compromised smart device sharing their home network can reach their work laptop without the employee doing anything wrong at all."
+  - q: "What's actually new about this risk in 2026, versus the general work-from-home risk everyone already knows about?"
+    a: "Scale and exploitation rate. A single 2025 botnet wave infected more than 10 million IoT devices, demonstrating how quickly a vulnerability in one common device type can be weaponized at scale once discovered. Separately, a regional cybersecurity authority has attributed roughly 38% of modern cyberattacks to weaknesses specifically in remote-work infrastructure — VPNs, home networks, and personal devices — a meaningfully large and current share, not a residual edge case."
+  - q: "Is a VPN enough to protect a remote worker's connection to our systems?"
+    a: "A VPN protects the data in transit between the employee's device and your systems, but it does nothing about what else is sitting on the same home network as that device. If a compromised smart device on the home network can reach the work laptop directly — through the local network itself, before the VPN tunnel is even involved — the VPN's protection doesn't apply to that attack path at all. Network segmentation on the home side, not just encryption on the connection side, is the piece most policies miss."
+draft: false
+---
+
+A remote employee's work laptop doesn't operate in isolation — it shares a network with whatever smart TV, camera, router, or speaker happens to be on the same home Wi-Fi. Most remote-work security policies focus on the laptop itself and the connection it makes outward, and have almost nothing to say about the dozen other devices sitting on that same local network.
+
+## The scale of the problem, in current numbers
+
+- **A single botnet wave infected more than 10 million IoT devices** in a documented 2025 incident, showing how fast a single common vulnerability can be weaponized across a huge number of consumer devices once discovered — devices that, for a remote workforce, sit on the same networks as company laptops.
+- **Roughly 38% of modern cyberattacks exploit weaknesses in remote-work infrastructure specifically** — including VPNs, home networks, and personal devices — according to a regional cybersecurity authority's 2026 reporting, a figure that frames this as a mainstream attack path rather than a rare edge case.
+- **There's a significant perception gap between staff and IT.** Recent survey data finds a majority of employees believe remote work is safe, while the large majority of IT professionals believe the opposite — a disconnect that matters because employee behavior tends to follow employee perception, not IT's actual risk assessment.
+- **Basic device hygiene gaps persist at the household level** — many home networks still run routers with unchanged default credentials, and IoT devices that rarely, if ever, receive a manual security update, sitting on the exact same network segment as a company laptop with no separation between them.
+
+## Why a VPN alone doesn't close this gap
+
+A VPN secures the connection between a remote employee's device and company systems — it says nothing about the other devices already sharing that employee's home network. If a compromised smart device on the same Wi-Fi can reach the work laptop directly over the local network, that attack path exists entirely outside whatever the VPN protects, and most standard remote-work security policies simply don't address it, because the policy focuses on the connection rather than the network the connection originates from.
+
+## What a business can realistically ask of remote employees
+
+- **Provide clear, simple guidance on home network segmentation** — most consumer routers now support a guest network feature, and having smart home devices on that guest network while the work laptop stays on the main network is a meaningful, low-effort improvement most employees have never been told to set up.
+- **Set a basic baseline for the router itself**: changed default admin credentials and current firmware, at minimum — two of the most common, most fixable gaps in a typical home network.
+- **Extend device management to the work laptop specifically**, regardless of what else shares its network — current OS updates, endpoint protection, and the same access controls that would apply on-site, so the laptop itself is hardened even if the surrounding network isn't fully trusted.
+- **Communicate this as a practical, specific policy, not a vague reminder.** Given the gap between how safe employees feel working remotely and how risky IT professionals rate it, a specific, written checklist does more than a general "be careful on your home network" message ever will.
+- **Treat this as part of your BYOD and remote-work policy, not a separate conversation** — our [BYOD security guide](/blog/byod-security-mobile-device-management-guide/) and this article cover closely related halves of the same real-world risk: the devices employees use for work, and the networks those devices sit on.
+
+## Remote-work network security checklist
+
+- [ ] Remote employees have clear, specific guidance on segmenting smart home devices onto a guest network, separate from their work device
+- [ ] A basic router security baseline (changed default credentials, current firmware) is part of your remote-work policy, not assumed
+- [ ] Work laptops are hardened independently (updates, endpoint protection) regardless of what else shares their home network
+- [ ] Remote-work security guidance is specific and written, not a general reminder to "be careful"
+- [ ] Home network risk is treated as part of the same policy conversation as device (BYOD) risk, not handled separately
+
+## Key takeaways
+
+A remote employee's home network has quietly become an extension of company infrastructure, sharing space with smart TVs, routers, and IoT devices the business has no visibility into and the employee has little reason to think of as a security concern. With a documented 10-million-device botnet wave and a reported 38% of modern attacks exploiting remote-work infrastructure specifically, this isn't a residual, low-priority risk — it's a current, sizable attack path that most remote-work policies still don't explicitly address. The fix is specific, practical guidance (network segmentation, a router baseline) rather than a general reminder that doesn't change what anyone actually does at home.
+
+Shahid Security's [Security Monitoring & Awareness Training](/services/monitoring-training/) service includes practical, specific guidance for distributed and remote teams, not just office-based security awareness content.
+
+**Want a remote-work security policy that actually accounts for what's sitting on your team's home networks?** [Book a free consultation](/book/).
+
+---
+
+Sources: [HP — Best Ways to Secure Your Home Network for Remote Work in 2026](https://www.hp.com/au-en/shop/tech-takes/post/secure-home-network-remote-work-guide), [CyberDaily — Remote Work: A Cyber Vulnerability, But It Doesn't Have to Be](https://www.cyberdaily.au/security/13370-op-ed-remote-work-a-cyber-vulnerability-but-it-doesnt-have-to-be), [StationX — Remote Work Cybersecurity Statistics and Risks](https://app.stationx.net/articles/remote-work-cybersecurity-statistics), [CSO Online — Remote Work Raises Threats From Consumer IoT Devices](https://www.csoonline.com/article/3604701/remote-work-raises-threats-from-consumer-iot-devices.html).
