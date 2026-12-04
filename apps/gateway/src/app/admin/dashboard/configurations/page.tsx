@@ -7,7 +7,7 @@ import { getLatestPublication } from '@/admin-core/lib/publish/publications';
 import { isGitHubPublishConfigured } from '@/admin-core/lib/github/client';
 import { googleOAuthConfigured } from '@/admin-core/lib/google/oauth';
 
-const SITE_HEALTH_CHECK_URL = 'https://shahidiqbal.com/';
+const SITE_HEALTH_CHECK_URL = 'https://shahidsecurity.com/';
 const SITE_HEALTH_CHECK_TIMEOUT_MS = 4000;
 
 type HealthStatus = 'ok' | 'error' | 'needs_configuration' | 'unknown';
@@ -66,7 +66,7 @@ export default async function ConfigurationsPage() {
         <h2 className="font-medium text-text-muted">Website &amp; publishing</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <HealthCard
-            title="Public website (shahidiqbal.com)"
+            title="Public website (shahidsecurity.com)"
             status={websiteHealth.status}
             detail={websiteHealth.status === 'unknown' ? `Live check failed: ${websiteHealth.detail}` : websiteHealth.detail}
           />

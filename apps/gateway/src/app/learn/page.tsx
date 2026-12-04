@@ -81,7 +81,7 @@ export default async function HomePage() {
           <Link href="/courses" className="rounded-md bg-neon px-5 py-2.5 font-medium text-bg">
             Browse Courses
           </Link>
-          <a href="https://shahidiqbal.com/learn/roadmap" className="rounded-md border border-border-strong px-5 py-2.5 font-medium text-text hover:border-neon">
+          <a href="https://shahidsecurity.com/learn/roadmap" className="rounded-md border border-border-strong px-5 py-2.5 font-medium text-text hover:border-neon">
             Explore Learning Roadmap
           </a>
         </div>
@@ -192,7 +192,7 @@ export default async function HomePage() {
       <footer className="relative z-10 border-t border-border px-6 py-8 text-center text-sm text-text-muted">
         <p>
           Learn with Shahid is the education arm of{' '}
-          <a href="https://shahidiqbal.com" className="text-neon hover:underline">
+          <a href="https://shahidsecurity.com" className="text-neon hover:underline">
             Shahid Security
           </a>
           .
@@ -209,8 +209,8 @@ export default async function HomePage() {
               {
                 '@type': 'WebSite',
                 name: 'Learn with Shahid',
-                url: 'https://shahidiqbal.com/learn/',
-                publisher: { '@type': 'Organization', name: 'Shahid Security', url: 'https://shahidiqbal.com' },
+                url: 'https://shahidsecurity.com/learn/',
+                publisher: { '@type': 'Organization', name: 'Shahid Security', url: 'https://shahidsecurity.com' },
               },
               {
                 '@type': 'FAQPage',

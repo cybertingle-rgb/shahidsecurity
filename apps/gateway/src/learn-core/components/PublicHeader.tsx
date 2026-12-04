@@ -34,16 +34,16 @@ export default async function PublicHeader() {
         <Link href="/personal-training" className="text-text-muted hover:text-text">
           Personal Training
         </Link>
-        <a href="https://shahidiqbal.com/learn/roadmap" className="hidden text-text-muted hover:text-text sm:inline">
+        <a href="https://shahidsecurity.com/learn/roadmap" className="hidden text-text-muted hover:text-text sm:inline">
           Learning Roadmap
         </a>
         <Link href="/dashboard/membership" className="hidden text-text-muted hover:text-text sm:inline">
           Membership
         </Link>
-        <a href="https://shahidiqbal.com/about" className="hidden text-text-muted hover:text-text sm:inline">
+        <a href="https://shahidsecurity.com/about" className="hidden text-text-muted hover:text-text sm:inline">
           About
         </a>
-        <a href="https://shahidiqbal.com/contact" className="hidden text-text-muted hover:text-text sm:inline">
+        <a href="https://shahidsecurity.com/contact" className="hidden text-text-muted hover:text-text sm:inline">
           Contact
         </a>
         {user ? (

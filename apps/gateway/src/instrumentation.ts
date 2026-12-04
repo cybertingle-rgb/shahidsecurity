@@ -40,10 +40,25 @@ export async function register() {
   // way to read the current value back and confirm it; overriding it
   // here, permanently, at the one place it's actually consumed, fixes it
   // regardless of what's stored and needs no access to the real secret.
-  const correctLearnAppUrl = 'https://shahidiqbal.com/learn';
+  const correctLearnAppUrl = 'https://shahidsecurity.com/learn';
   if (process.env.LEARN_APP_URL !== correctLearnAppUrl) {
     console.log(`[instrumentation] Overriding LEARN_APP_URL (was "${process.env.LEARN_APP_URL}") to "${correctLearnAppUrl}"`);
     process.env.LEARN_APP_URL = correctLearnAppUrl;
+  }
+
+  // Domain migration (docs/DOMAIN-MIGRATION-REPORT.md): NEXT_PUBLIC_APP_URL
+  // is read server-side (env.NEXT_PUBLIC_APP_URL, src/admin-core/lib/env.ts
+  // and src/learn-core/lib/env.ts) to build password-reset links, email
+  // verification links, Google OAuth redirect URIs, media URLs, and the
+  // Learn site's metadataBase/sitemap — a stale value there breaks all of
+  // those the same way a stale LEARN_APP_URL above breaks invite emails.
+  // Same fix, same reason: the stored value can't be read back to confirm
+  // or safely replace via Hostinger's masked, full-replace-only env var
+  // API, so it's corrected here instead, at every place it's actually used.
+  const correctAppUrl = 'https://shahidsecurity.com';
+  if (process.env.NEXT_PUBLIC_APP_URL !== correctAppUrl) {
+    console.log(`[instrumentation] Overriding NEXT_PUBLIC_APP_URL (was "${process.env.NEXT_PUBLIC_APP_URL}") to "${correctAppUrl}"`);
+    process.env.NEXT_PUBLIC_APP_URL = correctAppUrl;
   }
 
   // Last-resort production safety net: an uncaught exception or

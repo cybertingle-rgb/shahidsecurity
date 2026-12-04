@@ -32,10 +32,10 @@ const BLOCKED_PREFIXES = ['/learn/admin'];
 // astro.config.mjs's site should be switched in the same deploy — doing the
 // canonical-metadata flip without this redirect live (or vice versa) leaves
 // the two inconsistent with each other for however long the gap lasts.
-// Left false until shahidsecurity.com has been confirmed actually serving
-// the real site correctly (this sandbox cannot reach either domain over the
-// network to verify that itself — see the migration report).
-const OLD_DOMAIN_REDIRECT_ENABLED = false;
+// Flipped to true once shahidsecurity.com was confirmed (by the site owner,
+// browser-side — see docs/DOMAIN-MIGRATION-REPORT.md) to actually serve the
+// real site correctly.
+const OLD_DOMAIN_REDIRECT_ENABLED = true;
 const CANONICAL_HOST = 'shahidsecurity.com';
 const OLD_HOSTS = ['shahidiqbal.com', 'www.shahidiqbal.com', 'www.shahidsecurity.com'];
 // Next's own default redirect logic exempts a path whose last segment

@@ -24,8 +24,8 @@ export default async function DashboardPage() {
       ) : enrollments.length === 0 ? (
         <p className="text-text-muted">
           You're not enrolled in anything yet. Browse the catalog at{' '}
-          <Link href="https://shahidiqbal.com/learn/courses" className="text-neon">
-            shahidiqbal.com/learn/courses
+          <Link href="https://shahidsecurity.com/learn/courses" className="text-neon">
+            shahidsecurity.com/learn/courses
           </Link>
           .
         </p>

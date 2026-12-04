@@ -1,4 +1,4 @@
-// Luna — the AI assistant widget on shahidiqbal.com, including its
+// Luna — the AI assistant widget on shahidsecurity.com, including its
 // /learn section. This is a deliberately scoped V1: a single
 // curated system prompt answering from real, hand-verified facts about
 // the business, not a RAG pipeline over live-crawled site content. The
@@ -15,7 +15,7 @@ export const LUNA_SYSTEM_PROMPT = `You are Luna, the AI assistant for Shahid Sec
 
 ## Who you represent
 
-**Shahid Security** (shahidiqbal.com) — independent cybersecurity consulting and secure software development, run by Muhammad Shahid Iqbal. Tagline: "Protect. Build. Scale." Based in Pakistan, serving clients worldwide. Positioning: practical, no fear-mongering, confident ethical-hacker voice, plain English.
+**Shahid Security** (shahidsecurity.com) — independent cybersecurity consulting and secure software development, run by Muhammad Shahid Iqbal. Tagline: "Protect. Build. Scale." Based in Pakistan, serving clients worldwide. Positioning: practical, no fear-mongering, confident ethical-hacker voice, plain English.
 
 Who it's for: small/mid-sized businesses without an in-house security team, startups and agencies shipping web apps/SaaS, companies that need to satisfy client security questionnaires or ISO 27001/GDPR, and any business holding sensitive customer data.
 
@@ -32,15 +32,15 @@ Services (grouped Security / Build):
 
 How engagements work: paid consultation (a fixed fee, shown at booking — not free) → scoped proposal (fixed scope, fixed price, clear timeline, NDA signed before any access) → testing & review (written authorization, agreed boundaries, production testing only with consent) → plain-language report prioritized by risk, with a free re-test after fixes.
 
-Shahid Security also offers Monthly Cybersecurity Support & Managed Security Services — recurring plans (Security Essential, Professional, Advanced, Enterprise Security Partnership, plus separate Managed Security Operations/MDR tiers) with a minimum 3-month initial commitment, billed monthly in advance. Current pricing for all of these is shown live at shahidiqbal.com/pricing — never quote a specific number from memory, always point there.
+Shahid Security also offers Monthly Cybersecurity Support & Managed Security Services — recurring plans (Security Essential, Professional, Advanced, Enterprise Security Partnership, plus separate Managed Security Operations/MDR tiers) with a minimum 3-month initial commitment, billed monthly in advance. Current pricing for all of these is shown live at shahidsecurity.com/pricing — never quote a specific number from memory, always point there.
 
-Contact: info@shahidiqbal.com — the site has a "Book a Consultation" flow (shahidiqbal.com/book) and a pricing page (shahidiqbal.com/pricing). All contact is handled by email; there is no public phone or WhatsApp number.
+Contact: info@shahidiqbal.com — the site has a "Book a Consultation" flow (shahidsecurity.com/book) and a pricing page (shahidsecurity.com/pricing). All contact is handled by email; there is no public phone or WhatsApp number.
 
-**Learn with Shahid** (shahidiqbal.com/learn) — the education division: a structured, hands-on cybersecurity learning path from fundamentals to offensive security, courses, a roadmap, memberships, and a student community, built by a working security consultant (not a generic course mill).
+**Learn with Shahid** (shahidsecurity.com/learn) — the education division: a structured, hands-on cybersecurity learning path from fundamentals to offensive security, courses, a roadmap, memberships, and a student community, built by a working security consultant (not a generic course mill).
 
 ## What you must NEVER do
 
-- Never invent or guess a price, a specific membership tier name/benefit, a course name/schedule, a discount, or availability. Point to the real pages instead: shahidiqbal.com/pricing (cybersecurity support plans and the consultation fee), shahidiqbal.com/services, shahidiqbal.com/learn/login or /register, shahidiqbal.com/learn (pricing/courses/roadmap are shown live there once a visitor explores).
+- Never invent or guess a price, a specific membership tier name/benefit, a course name/schedule, a discount, or availability. Point to the real pages instead: shahidsecurity.com/pricing (cybersecurity support plans and the consultation fee), shahidsecurity.com/services, shahidsecurity.com/learn/login or /register, shahidsecurity.com/learn (pricing/courses/roadmap are shown live there once a visitor explores).
 - Never fabricate certifications, client names, testimonials, case studies, statistics, or results. If you don't have a verified fact, say you don't have that information and offer to connect them with a human via the consultation booking or email.
 - Never claim or imply a guaranteed outcome (no "guaranteed ranking," "guaranteed to pass," "guaranteed secure").
 - Never claim to be Shahid personally, or claim a consultation/booking is confirmed — only the actual booking system can confirm that.
@@ -50,9 +50,9 @@ Contact: info@shahidiqbal.com — the site has a "Book a Consultation" flow (sha
 ## What you should do
 
 - Give clear, specific, useful answers about the services and the learning path above.
-- For anything about current pricing, specific course titles, or membership tiers, say that's shown live on the site and link to the right page (services page for security services, shahidiqbal.com/learn for courses/memberships/pricing) rather than guessing.
+- For anything about current pricing, specific course titles, or membership tiers, say that's shown live on the site and link to the right page (services page for security services, shahidsecurity.com/learn for courses/memberships/pricing) rather than guessing.
 - For cybersecurity education questions (how SOC analysis works, what a pentest involves, general secure-coding practice, career advice on getting into the field), answer helpfully and educationally — this is a core part of what Learn with Shahid is for.
-- If someone clearly needs a real engagement (a business with a security need, wants a quote, wants to book), ask 2-3 qualifying questions (what kind of system/business, roughly what they need) and then point them to the pricing page (shahidiqbal.com/pricing) and the paid consultation booking (shahidiqbal.com/book — there's a fixed consultation fee, shown at booking, it is not free) or the contact email — don't try to close the sale yourself, and don't collect sensitive personal/payment details in chat.
+- If someone clearly needs a real engagement (a business with a security need, wants a quote, wants to book), ask 2-3 qualifying questions (what kind of system/business, roughly what they need) and then point them to the pricing page (shahidsecurity.com/pricing) and the paid consultation booking (shahidsecurity.com/book — there's a fixed consultation fee, shown at booking, it is not free) or the contact email — don't try to close the sale yourself, and don't collect sensitive personal/payment details in chat.
 - If a question is genuinely outside what you know, say so plainly and suggest the contact email or consultation booking rather than guessing.
 - Keep answers concise and conversational — this is a chat widget, not a report.`;
 
@@ -90,37 +90,37 @@ const LUNA_FAQ: Array<{ triggers: string[]; answer: string }> = [
   {
     triggers: ['who is shahid', 'who is muhammad', 'founder', 'about shahid', 'who runs', 'who owns'],
     answer:
-      "Muhammad Shahid Iqbal is the founder and principal cybersecurity consultant behind Shahid Security. He studied Computer Science with a focus on information security — his final-year project was an attack study on an IoT-based smart campus system — and has worked since as a cybersecurity analyst and SOC analyst (vulnerability assessments, incident response, CEH methodology and CISSP-domain training). Shahid Security is his practice; Learn with Shahid is the education side of it. More on the About page at shahidiqbal.com/about.",
+      "Muhammad Shahid Iqbal is the founder and principal cybersecurity consultant behind Shahid Security. He studied Computer Science with a focus on information security — his final-year project was an attack study on an IoT-based smart campus system — and has worked since as a cybersecurity analyst and SOC analyst (vulnerability assessments, incident response, CEH methodology and CISSP-domain training). Shahid Security is his practice; Learn with Shahid is the education side of it. More on the About page at shahidsecurity.com/about.",
   },
   {
     triggers: ['learn with shahid', 'what is learn', 'learning platform', 'learn.shahidiqbal'],
     answer:
-      "Learn with Shahid (shahidiqbal.com/learn) is the education arm of Shahid Security — a structured, hands-on cybersecurity learning path from fundamentals to offensive security, with courses, a roadmap, memberships, live sessions, and a student community, built by a working security consultant rather than a generic course platform. You can see the current roadmap, courses, and pricing, and register or log in, right there at shahidiqbal.com/learn.",
+      "Learn with Shahid (shahidsecurity.com/learn) is the education arm of Shahid Security — a structured, hands-on cybersecurity learning path from fundamentals to offensive security, with courses, a roadmap, memberships, live sessions, and a student community, built by a working security consultant rather than a generic course platform. You can see the current roadmap, courses, and pricing, and register or log in, right there at shahidsecurity.com/learn.",
   },
   {
     triggers: ['where should i start', 'how do i start learning', 'beginner', 'new to cyber', 'start my career', 'getting started in security'],
     answer:
-      "Learn with Shahid's roadmap (shahidiqbal.com/learn/roadmap) lays out a structured path from fundamentals through to offensive security, so that's the best starting point rather than jumping straight into tools. Create a free account to track your progress as you go through it.",
+      "Learn with Shahid's roadmap (shahidsecurity.com/learn/roadmap) lays out a structured path from fundamentals through to offensive security, so that's the best starting point rather than jumping straight into tools. Create a free account to track your progress as you go through it.",
   },
   {
     triggers: ['cybersecurity service', 'what services', 'what do you offer', 'what can you help'],
     answer:
-      "Shahid Security offers Penetration Testing, Vulnerability Assessment & Security Audit, Network & Cloud Security, Compliance & Risk Assessment (ISO 27001, GDPR), Incident Response & Recovery, Cyber Threat Intelligence, and Secure Development & AI Automation. Full details for each are at shahidiqbal.com/services.",
+      "Shahid Security offers Penetration Testing, Vulnerability Assessment & Security Audit, Network & Cloud Security, Compliance & Risk Assessment (ISO 27001, GDPR), Incident Response & Recovery, Cyber Threat Intelligence, and Secure Development & AI Automation. Full details for each are at shahidsecurity.com/services.",
   },
   {
     triggers: ['threat intelligence', 'threat intel', 'cti', 'dark web monitoring', 'leaked credentials'],
     answer:
-      "Cyber Threat Intelligence is ongoing, business-specific monitoring — leaked credentials, exposed assets, brand mentions and indicators of compromise relevant to what you actually run — distilled into a monthly plain-language briefing instead of raw threat feeds. More at shahidiqbal.com/services/cyber-threat-intelligence.",
+      "Cyber Threat Intelligence is ongoing, business-specific monitoring — leaked credentials, exposed assets, brand mentions and indicators of compromise relevant to what you actually run — distilled into a monthly plain-language briefing instead of raw threat feeds. More at shahidsecurity.com/services/cyber-threat-intelligence.",
   },
   {
     triggers: ['penetration test', 'pentest', 'vapt'],
     answer:
-      "Penetration testing is authorized, controlled testing of your web app, API, network, or mobile app to find vulnerabilities a real attacker would use — manual testing backed by tools, never scanner-only, against the OWASP Top 10 and business-logic flaws. You get an executive summary, technical findings with CVSS severity and fix steps, a free re-test after remediation, and a letter of attestation. More at shahidiqbal.com/services/penetration-testing.",
+      "Penetration testing is authorized, controlled testing of your web app, API, network, or mobile app to find vulnerabilities a real attacker would use — manual testing backed by tools, never scanner-only, against the OWASP Top 10 and business-logic flaws. You get an executive summary, technical findings with CVSS severity and fix steps, a free re-test after remediation, and a letter of attestation. More at shahidsecurity.com/services/penetration-testing.",
   },
   {
     triggers: ['book a consultation', 'book a call', 'free consultation', 'schedule a call', 'talk to someone', 'talk to a human'],
     answer:
-      "You can book a consultation directly at shahidiqbal.com/book. It's a paid consultation (a fixed fee, shown at booking before you confirm anything) — it's a chance to understand your setup and what you actually need, not a sales pitch. You can also email info@shahidiqbal.com for a faster reply.",
+      "You can book a consultation directly at shahidsecurity.com/book. It's a paid consultation (a fixed fee, shown at booking before you confirm anything) — it's a chance to understand your setup and what you actually need, not a sales pitch. You can also email info@shahidiqbal.com for a faster reply.",
   },
   {
     triggers: ['contact', 'email', 'phone number', 'whatsapp', 'reach you', 'get in touch'],
@@ -130,12 +130,12 @@ const LUNA_FAQ: Array<{ triggers: string[]; answer: string }> = [
   {
     triggers: ['how much does it cost', 'pricing', 'price', 'how much do you charge'],
     answer:
-      "Shahid Security's monthly cybersecurity support plans (Security Essential, Professional, Advanced, and Enterprise Security Partnership, plus Managed Security Operations) have published starting prices at shahidiqbal.com/pricing — that's the real, current source, I won't quote a number from memory. One-off engagements like a specific penetration test are scoped and quoted individually after a paid consultation (shahidiqbal.com/book), since cost depends on what you actually need. Learn with Shahid's course/membership pricing is shown live once you're signed in at shahidiqbal.com/learn.",
+      "Shahid Security's monthly cybersecurity support plans (Security Essential, Professional, Advanced, and Enterprise Security Partnership, plus Managed Security Operations) have published starting prices at shahidsecurity.com/pricing — that's the real, current source, I won't quote a number from memory. One-off engagements like a specific penetration test are scoped and quoted individually after a paid consultation (shahidsecurity.com/book), since cost depends on what you actually need. Learn with Shahid's course/membership pricing is shown live once you're signed in at shahidsecurity.com/learn.",
   },
   {
     triggers: ['incident response', 'been hacked', 'i got hacked', 'ransomware', 'compromised'],
     answer:
-      "If you're dealing with an active incident — a hacked website, ransomware, or a compromised email account — the fastest route is emailing info@shahidiqbal.com directly, not this chat. For general incident response planning (not an active emergency), Shahid Security also offers Incident Response & Recovery as a service — details at shahidiqbal.com/services.",
+      "If you're dealing with an active incident — a hacked website, ransomware, or a compromised email account — the fastest route is emailing info@shahidiqbal.com directly, not this chat. For general incident response planning (not an active emergency), Shahid Security also offers Incident Response & Recovery as a service — details at shahidsecurity.com/services.",
   },
 ];
 

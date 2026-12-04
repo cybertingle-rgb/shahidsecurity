@@ -13,8 +13,8 @@ export default async function MyCoursesPage() {
       {enrollments.length === 0 && (
         <p className="text-text-muted">
           No active courses yet. Browse the catalog at{' '}
-          <Link href="https://shahidiqbal.com/learn/courses" className="text-neon">
-            shahidiqbal.com/learn/courses
+          <Link href="https://shahidsecurity.com/learn/courses" className="text-neon">
+            shahidsecurity.com/learn/courses
           </Link>
           .
         </p>
