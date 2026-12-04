@@ -7,11 +7,13 @@
  * safety net has been dead code in production since the merge. This file
  * restores it at the one place Next.js actually loads it from.
  *
- * This used to also carry two one-time production bootstraps (seeding
- * pricing data / the $50 consultation fee, and creating a Claude admin
- * account) — both confirmed via runtime logs to have run successfully
- * and removed here per their own comments, since there's no reason to
- * leave one-time setup code running on every boot indefinitely.
+ * This used to also carry three one-time production bootstraps (seeding
+ * pricing data / the $50 consultation fee, creating a Claude admin
+ * account, and creating the admin@shahidsecurity.com Super Admin login
+ * for the shahidsecurity.com domain migration) — all three confirmed via
+ * runtime logs to have run successfully and removed here per their own
+ * comments, since there's no reason to leave one-time setup code running
+ * on every boot indefinitely.
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return;
@@ -60,32 +62,6 @@ export async function register() {
     console.log(`[instrumentation] Overriding NEXT_PUBLIC_APP_URL (was "${process.env.NEXT_PUBLIC_APP_URL}") to "${correctAppUrl}"`);
     process.env.NEXT_PUBLIC_APP_URL = correctAppUrl;
   }
-
-  // One-time bootstrap: creates the admin@shahidsecurity.com Super Admin
-  // login (domain migration — docs/DOMAIN-MIGRATION-REPORT.md). Same
-  // pattern this file used before for the original Claude admin account
-  // and the pricing-data seed (see this file's own module docstring) —
-  // run over HTTP via /admin/api/internal/seed-super-admin instead, since
-  // SEED_SECRET's real value can't be read back through Hostinger's
-  // masked env var API either. The password is generated here, at
-  // runtime, and only ever appears in this boot's console log — never in
-  // source control — precisely so this file can be committed safely.
-  // seedSuperAdmin() is idempotent and never overwrites an existing
-  // account, so this is harmless to run on every boot, but per that same
-  // precedent it's removed here once a runtime log confirms it ran.
-  const tempPassword = Buffer.from(crypto.getRandomValues(new Uint8Array(18))).toString('base64url');
-  import('@/admin-core/lib/seedSuperAdmin')
-    .then(({ seedSuperAdmin }) => seedSuperAdmin('admin@shahidsecurity.com', tempPassword))
-    .then((result) => {
-      console.log(
-        result.created
-          ? `[instrumentation] Bootstrapped Super Admin account for ${result.email} — temporary password: ${tempPassword}`
-          : `[instrumentation] Super Admin account ${result.email} already exists — left as is.`,
-      );
-    })
-    .catch((err) => {
-      console.error('[instrumentation] Super Admin bootstrap failed (non-fatal):', err);
-    });
 
   // Last-resort production safety net: an uncaught exception or
   // unhandled rejection otherwise kills the whole Node process silently,
