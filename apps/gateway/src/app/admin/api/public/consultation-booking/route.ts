@@ -71,6 +71,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, ...result }, { headers: CORS_HEADERS });
   } catch (err) {
     console.error('[consultation-booking] failed:', err);
-    return NextResponse.json({ error: 'Something went wrong. Please try again or email info@shahidiqbal.com.' }, { status: 500, headers: CORS_HEADERS });
+    return NextResponse.json({ error: 'Something went wrong. Please try again or email info@shahidsecurity.com.' }, { status: 500, headers: CORS_HEADERS });
   }
 }

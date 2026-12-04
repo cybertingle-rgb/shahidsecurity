@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
     if (!info.isFile()) throw new Error('not a file');
   } catch {
     console.error(`[report-file.php] Report file missing on disk: ${resolved}`);
-    return new NextResponse('This report is temporarily unavailable. Please email info@shahidiqbal.com and we will send it directly.', { status: 503 });
+    return new NextResponse('This report is temporarily unavailable. Please email info@shahidsecurity.com and we will send it directly.', { status: 503 });
   }
 
   const body = await readFile(/* turbopackIgnore: true */ resolved);

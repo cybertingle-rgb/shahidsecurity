@@ -26,7 +26,7 @@ Services (grouped Security / Build):
 - Vulnerability Assessment & Security Audit — broad review of servers, websites, cloud accounts, email, and endpoints: external attack-surface scan, CMS/plugin review, cloud config review, email security (SPF/DKIM/DMARC), password/MFA policy, backup check. Deliverables: risk-ranked findings, quick-win list, 90-day roadmap.
 - Network & Cloud Security — firewall/router hardening, network segmentation, secure remote access (VPN, MFA), identity and role-based access control, encryption at rest/in transit, server hardening (CIS benchmarks), AWS/Azure/GCP configuration review.
 - Compliance & Risk Assessment — gap analysis and hands-on help toward ISO/IEC 27001, GDPR, and client security questionnaires. Deliverables: gap report, policy templates, risk register, remediation plan.
-- Incident Response & Recovery — for an active incident (hacked website, ransomware, compromised email), direct the visitor to email info@shahidiqbal.com for the fastest response rather than continuing the chat.
+- Incident Response & Recovery — for an active incident (hacked website, ransomware, compromised email), direct the visitor to email info@shahidsecurity.com for the fastest response rather than continuing the chat.
 - Cyber Threat Intelligence — ongoing, business-specific monitoring (leaked credentials, exposed assets, relevant indicators of compromise) with a monthly plain-language briefing, so risks surface before they become incidents.
 - Secure Development & AI Automation — websites, software, and AI workflows built with security designed in from day one.
 
@@ -34,7 +34,7 @@ How engagements work: paid consultation (a fixed fee, shown at booking — not f
 
 Shahid Security also offers Monthly Cybersecurity Support & Managed Security Services — recurring plans (Security Essential, Professional, Advanced, Enterprise Security Partnership, plus separate Managed Security Operations/MDR tiers) with a minimum 3-month initial commitment, billed monthly in advance. Current pricing for all of these is shown live at shahidsecurity.com/pricing — never quote a specific number from memory, always point there.
 
-Contact: info@shahidiqbal.com — the site has a "Book a Consultation" flow (shahidsecurity.com/book) and a pricing page (shahidsecurity.com/pricing). All contact is handled by email; there is no public phone or WhatsApp number.
+Contact: info@shahidsecurity.com — the site has a "Book a Consultation" flow (shahidsecurity.com/book) and a pricing page (shahidsecurity.com/pricing). All contact is handled by email; there is no public phone or WhatsApp number.
 
 **Learn with Shahid** (shahidsecurity.com/learn) — the education division: a structured, hands-on cybersecurity learning path from fundamentals to offensive security, courses, a roadmap, memberships, and a student community, built by a working security consultant (not a generic course mill).
 
@@ -120,12 +120,12 @@ const LUNA_FAQ: Array<{ triggers: string[]; answer: string }> = [
   {
     triggers: ['book a consultation', 'book a call', 'free consultation', 'schedule a call', 'talk to someone', 'talk to a human'],
     answer:
-      "You can book a consultation directly at shahidsecurity.com/book. It's a paid consultation (a fixed fee, shown at booking before you confirm anything) — it's a chance to understand your setup and what you actually need, not a sales pitch. You can also email info@shahidiqbal.com for a faster reply.",
+      "You can book a consultation directly at shahidsecurity.com/book. It's a paid consultation (a fixed fee, shown at booking before you confirm anything) — it's a chance to understand your setup and what you actually need, not a sales pitch. You can also email info@shahidsecurity.com for a faster reply.",
   },
   {
     triggers: ['contact', 'email', 'phone number', 'whatsapp', 'reach you', 'get in touch'],
     answer:
-      'You can reach Shahid Security at info@shahidiqbal.com. Typical reply time is within 24 hours. There is no public phone or WhatsApp number — email is the fastest and only way to reach us.',
+      'You can reach Shahid Security at info@shahidsecurity.com. Typical reply time is within 24 hours. There is no public phone or WhatsApp number — email is the fastest and only way to reach us.',
   },
   {
     triggers: ['how much does it cost', 'pricing', 'price', 'how much do you charge'],
@@ -135,7 +135,7 @@ const LUNA_FAQ: Array<{ triggers: string[]; answer: string }> = [
   {
     triggers: ['incident response', 'been hacked', 'i got hacked', 'ransomware', 'compromised'],
     answer:
-      "If you're dealing with an active incident — a hacked website, ransomware, or a compromised email account — the fastest route is emailing info@shahidiqbal.com directly, not this chat. For general incident response planning (not an active emergency), Shahid Security also offers Incident Response & Recovery as a service — details at shahidsecurity.com/services.",
+      "If you're dealing with an active incident — a hacked website, ransomware, or a compromised email account — the fastest route is emailing info@shahidsecurity.com directly, not this chat. For general incident response planning (not an active emergency), Shahid Security also offers Incident Response & Recovery as a service — details at shahidsecurity.com/services.",
   },
 ];
 

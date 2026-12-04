@@ -16,7 +16,7 @@ export const site = {
     'Independent cybersecurity consulting for businesses worldwide: penetration testing, vulnerability assessments, security audits and incident response. Book a consultation.',
   // All client-facing contact — bookings, consultations, incidents, the
   // works — goes through this one address, not a phone/WhatsApp number.
-  email: 'info@shahidiqbal.com',
+  email: 'info@shahidsecurity.com',
   // Public-facing location shown on the Contact page.
   address: {
     locality: 'Islamabad',

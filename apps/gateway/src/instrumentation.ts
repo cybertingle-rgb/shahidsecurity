@@ -61,6 +61,32 @@ export async function register() {
     process.env.NEXT_PUBLIC_APP_URL = correctAppUrl;
   }
 
+  // One-time bootstrap: creates the admin@shahidsecurity.com Super Admin
+  // login (domain migration — docs/DOMAIN-MIGRATION-REPORT.md). Same
+  // pattern this file used before for the original Claude admin account
+  // and the pricing-data seed (see this file's own module docstring) —
+  // run over HTTP via /admin/api/internal/seed-super-admin instead, since
+  // SEED_SECRET's real value can't be read back through Hostinger's
+  // masked env var API either. The password is generated here, at
+  // runtime, and only ever appears in this boot's console log — never in
+  // source control — precisely so this file can be committed safely.
+  // seedSuperAdmin() is idempotent and never overwrites an existing
+  // account, so this is harmless to run on every boot, but per that same
+  // precedent it's removed here once a runtime log confirms it ran.
+  const tempPassword = Buffer.from(crypto.getRandomValues(new Uint8Array(18))).toString('base64url');
+  import('@/admin-core/lib/seedSuperAdmin')
+    .then(({ seedSuperAdmin }) => seedSuperAdmin('admin@shahidsecurity.com', tempPassword))
+    .then((result) => {
+      console.log(
+        result.created
+          ? `[instrumentation] Bootstrapped Super Admin account for ${result.email} — temporary password: ${tempPassword}`
+          : `[instrumentation] Super Admin account ${result.email} already exists — left as is.`,
+      );
+    })
+    .catch((err) => {
+      console.error('[instrumentation] Super Admin bootstrap failed (non-fatal):', err);
+    });
+
   // Last-resort production safety net: an uncaught exception or
   // unhandled rejection otherwise kills the whole Node process silently,
   // with no application-level log line. This stops that and logs the

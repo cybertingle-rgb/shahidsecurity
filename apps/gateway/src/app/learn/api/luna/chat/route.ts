@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
       messages: parsed.data.messages.map((m) => ({ role: m.role, content: m.content })),
     });
 
-    const text = response.content.find((block) => block.type === 'text')?.text ?? "Sorry, I couldn't put together an answer for that — try rephrasing, or reach out at info@shahidiqbal.com.";
+    const text = response.content.find((block) => block.type === 'text')?.text ?? "Sorry, I couldn't put together an answer for that — try rephrasing, or reach out at info@shahidsecurity.com.";
 
     // Fire-and-forget: this question fell through the curated FAQ fast
     // path, which is exactly the real-gap signal the admin review queue

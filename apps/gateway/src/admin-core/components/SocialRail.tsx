@@ -3,7 +3,7 @@
 // hover accent. Used only on the public-facing pages (home, courses, auth
 // forms), not inside /dashboard or /admin — those already have the portal
 // sidebar docked at the same left edge. No phone/WhatsApp entry here
-// deliberately — all contact is email-only (info@shahidiqbal.com).
+// deliberately — all contact is email-only (info@shahidsecurity.com).
 const FACEBOOK_LINK = 'https://www.facebook.com/shahidsecurityofficial';
 const INSTAGRAM_LINK = 'https://www.instagram.com/shahidsecurityofficial';
 const X_LINK = 'https://x.com/shahidsecurity';

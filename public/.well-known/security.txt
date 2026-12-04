@@ -1,4 +1,4 @@
-Contact: mailto:info@shahidiqbal.com
+Contact: mailto:info@shahidsecurity.com
 Expires: 2027-09-22T00:00:00.000Z
 Policy: https://shahidsecurity.com/responsible-disclosure/
 Preferred-Languages: en

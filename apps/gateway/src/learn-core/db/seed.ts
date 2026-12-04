@@ -227,7 +227,7 @@ async function main() {
     if (!existing) await db.insert(schema.settings).values({ id: crypto.randomUUID(), key, value });
   }
   await upsertSetting('default_enrollment_product_id', enrollmentProductId);
-  await upsertSetting('support_email', 'support@shahidiqbal.com');
+  await upsertSetting('support_email', 'learn@shahidsecurity.com');
 
   console.log('Seed complete.');
   console.log(`Dev password for all seeded accounts: ${DEV_PASSWORD}`);

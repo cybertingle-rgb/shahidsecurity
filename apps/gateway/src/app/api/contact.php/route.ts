@@ -48,7 +48,7 @@ const ALLOWED_SERVICES = [
   'Not sure',
 ];
 
-const CONTACT_TO_EMAIL = 'info@shahidiqbal.com';
+const CONTACT_TO_EMAIL = 'info@shahidsecurity.com';
 
 function cleanField(value: FormDataEntryValue | null, maxLength: number): string {
   const str = typeof value === 'string' ? value : '';
@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (err) {
     console.error('[contact.php] Failed to record lead:', err);
-    return NextResponse.json({ success: false, message: 'Sorry, something went wrong on our end. Please email info@shahidiqbal.com instead.' }, { status: 500 });
+    return NextResponse.json({ success: false, message: 'Sorry, something went wrong on our end. Please email info@shahidsecurity.com instead.' }, { status: 500 });
   }
 
   try {

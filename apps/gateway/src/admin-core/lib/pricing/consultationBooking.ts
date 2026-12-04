@@ -161,7 +161,7 @@ async function notifyNewConsultationBooking(details: {
 }): Promise<void> {
   try {
     const business = await getOrCreateBusinessSettings();
-    const staffEmail = business.email || 'info@shahidiqbal.com';
+    const staffEmail = business.email || 'info@shahidsecurity.com';
     const amountLine =
       details.displayedCurrency === 'USD'
         ? formatCurrencyAmount(details.feeUsd, 'USD')

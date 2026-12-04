@@ -136,12 +136,12 @@ export async function POST(request: NextRequest) {
     });
   } catch (err) {
     console.error('[report-download.php] Failed to record lead:', err);
-    return NextResponse.json({ success: false, message: 'Sorry, something went wrong on our end. Please email info@shahidiqbal.com instead.' }, { status: 500 });
+    return NextResponse.json({ success: false, message: 'Sorry, something went wrong on our end. Please email info@shahidsecurity.com instead.' }, { status: 500 });
   }
 
   try {
     await sendEmail(
-      'info@shahidiqbal.com',
+      'info@shahidsecurity.com',
       `Report download: ${report.title}`,
       [`Report: ${report.title} (${slug})`, `Requester email: ${emailRaw}`, `Purpose: ${purpose}`, '', 'Details:', details].join('\n'),
     );

@@ -3,7 +3,7 @@ import nodemailer, { type Transporter } from 'nodemailer';
 /**
  * Transactional email over the same Hostinger SMTP mailbox pattern
  * apps/learn already uses (see that app's src/lib/email.ts) — just this
- * app's own mailbox (info@shahidiqbal.com). Falls back to console
+ * app's own mailbox (info@shahidsecurity.com). Falls back to console
  * logging when SMTP_* isn't configured — local dev never needs real
  * credentials, and a misconfigured production deploy fails loud (an
  * error log) rather than silently dropping a password reset email.
