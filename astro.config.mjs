@@ -8,6 +8,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 
+// Domain migration (docs/DOMAIN-MIGRATION-REPORT.md): flip to
+// 'https://shahidsecurity.com' in the same deploy that flips
+// apps/gateway/src/proxy.ts's OLD_DOMAIN_REDIRECT_ENABLED to true and
+// updates src/lib/site.ts's domain/url — this value seeds every page's
+// sitemap entry and canonical URL.
 const site = 'https://shahidiqbal.com';
 
 const srcDir = fileURLToPath(new URL('./src', import.meta.url));

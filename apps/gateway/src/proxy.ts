@@ -22,6 +22,22 @@ const EXEMPT_PREFIXES = ['/admin', '/learn'];
 // proxy. Removing this block makes it reachable again with no redeploy
 // elsewhere, if that ever turns out to be wrong.
 const BLOCKED_PREFIXES = ['/learn/admin'];
+
+// Domain migration (docs/DOMAIN-MIGRATION-REPORT.md): shahidsecurity.com is
+// the new canonical domain, parked alongside shahidiqbal.com on the same
+// Hostinger website/app — both currently serve identical content. This flag
+// is the single cutover switch: flipping it to true (and deploying) makes
+// every request to an old-domain hostname 301 to the same path+query on the
+// canonical domain, which is also when src/lib/site.ts's domain/url and
+// astro.config.mjs's site should be switched in the same deploy — doing the
+// canonical-metadata flip without this redirect live (or vice versa) leaves
+// the two inconsistent with each other for however long the gap lasts.
+// Left false until shahidsecurity.com has been confirmed actually serving
+// the real site correctly (this sandbox cannot reach either domain over the
+// network to verify that itself — see the migration report).
+const OLD_DOMAIN_REDIRECT_ENABLED = false;
+const CANONICAL_HOST = 'shahidsecurity.com';
+const OLD_HOSTS = ['shahidiqbal.com', 'www.shahidiqbal.com', 'www.shahidsecurity.com'];
 // Next's own default redirect logic exempts a path whose last segment
 // contains a dot (treated as a filename, e.g. /favicon.ico, /robots.txt,
 // /sitemap-index.xml) — matched here for the same reason: those are real
@@ -35,6 +51,11 @@ function matchesPrefix(pathname: string, prefixes: string[]): boolean {
 
 export default function proxy(request: NextRequest): NextResponse | undefined {
   const { pathname } = request.nextUrl;
+
+  if (OLD_DOMAIN_REDIRECT_ENABLED && OLD_HOSTS.includes(request.nextUrl.hostname)) {
+    const target = new URL(request.nextUrl.pathname + request.nextUrl.search, `https://${CANONICAL_HOST}`);
+    return NextResponse.redirect(target, 301);
+  }
 
   if (matchesPrefix(pathname, BLOCKED_PREFIXES)) {
     return new NextResponse('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

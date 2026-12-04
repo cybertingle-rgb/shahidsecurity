@@ -7,6 +7,12 @@ export const site = {
   tagline: 'Protect. Build. Scale.',
   // Secondary line: About pull-quote and CTA bands.
   taglineSecondary: 'Prevention is cheaper than a breach.',
+  // Domain migration (docs/DOMAIN-MIGRATION-REPORT.md): switch these two
+  // values to shahidsecurity.com in the same deploy that flips
+  // apps/gateway/src/proxy.ts's OLD_DOMAIN_REDIRECT_ENABLED to true — not
+  // before, since that would make every canonical/OG/sitemap/JSON-LD URL
+  // site-wide point at a domain that isn't yet redirecting visitors or
+  // search engines away from the old one.
   domain: 'shahidiqbal.com',
   url: 'https://shahidiqbal.com',
   description:
