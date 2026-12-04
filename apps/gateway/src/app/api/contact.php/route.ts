@@ -6,7 +6,7 @@ import { sendEmail } from '@/admin-core/lib/email';
 
 /**
  * Replaces public/api/contact.php (a real PHP+PHPMailer script) after the
- * platform-consolidation merge moved shahidiqbal.com from PHP/Apache shared
+ * platform-consolidation merge moved shahidsecurity.com from PHP/Apache shared
  * hosting to this Node.js app. The static .php file is still copied into
  * astro-dist/ by the Astro build, but a Node.js host has no PHP runtime
  * behind it: that file was only ever served as a static asset from here on

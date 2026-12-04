@@ -13,7 +13,7 @@ const SECTIONS = [
   { href: '/admin/payment-methods', label: 'Payment Methods', description: 'Bank transfer, crypto wallets, mobile wallets — add as many as you need' },
   { href: '/admin/exchange-rates', label: 'Exchange Rates', description: "Set today's USD conversion rate per currency — stays fixed until you change it" },
   { href: '/admin/settings', label: 'Settings', description: 'Support email' },
-  { href: '/admin/roadmap', label: 'Roadmap', description: 'The 18-stage cybersecurity roadmap shown on shahidiqbal.com/learn/roadmap' },
+  { href: '/admin/roadmap', label: 'Roadmap', description: 'The 18-stage cybersecurity roadmap shown on shahidsecurity.com/learn/roadmap' },
 ];
 
 export default async function AdminDashboardPage() {

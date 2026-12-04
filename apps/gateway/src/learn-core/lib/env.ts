@@ -15,8 +15,8 @@ const envSchema = z.object({
   // environment (local dev, test) needs it configured.
   LEARN_GOOGLE_CLIENT_ID: z.string().optional(),
   LEARN_GOOGLE_CLIENT_SECRET: z.string().optional(),
-  // Luna (the AI assistant widget on both shahidiqbal.com and
-  // learn.shahidiqbal.com) — unset simply disables the chat endpoint
+  // Luna (the AI assistant widget on both shahidsecurity.com and
+  // learn.shahidsecurity.com) — unset simply disables the chat endpoint
   // (it responds with a clear "not configured" error) rather than
   // breaking every other unrelated env var check.
   ANTHROPIC_API_KEY: z.string().optional(),

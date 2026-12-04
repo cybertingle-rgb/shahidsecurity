@@ -9,7 +9,7 @@ export default async function NewSeoPageOverride({ searchParams }: { searchParam
         <Field label="Path" name="path" placeholder="/services/penetration-testing/" defaultValue={path} required />
         <Field label="Title override" name="title" />
         <Field label="Description override" name="description" />
-        <Field label="Canonical URL" name="canonicalUrl" placeholder="https://shahidiqbal.com/..." />
+        <Field label="Canonical URL" name="canonicalUrl" placeholder="https://shahidsecurity.com/..." />
         <Field label="Robots directive" name="robotsDirective" placeholder="e.g. noindex, nofollow" />
         <button type="submit" className="rounded-md bg-neon px-4 py-2 text-sm font-medium text-bg">
           Create

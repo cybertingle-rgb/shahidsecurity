@@ -13,7 +13,7 @@ const SECTIONS = [
   { href: '/dashboard/learn/payment-methods', label: 'Payment Methods', description: 'Bank transfer, crypto wallets, mobile wallets' },
   { href: '/dashboard/learn/exchange-rates', label: 'Exchange Rates', description: "Set today's USD conversion rate per currency" },
   { href: '/dashboard/learn/settings', label: 'Settings', description: 'Support email' },
-  { href: '/dashboard/learn/roadmap', label: 'Roadmap', description: 'The 18-stage cybersecurity roadmap shown on shahidiqbal.com/learn/roadmap' },
+  { href: '/dashboard/learn/roadmap', label: 'Roadmap', description: 'The 18-stage cybersecurity roadmap shown on shahidsecurity.com/learn/roadmap' },
 ];
 
 export default async function LearnOverviewPage() {
@@ -23,7 +23,7 @@ export default async function LearnOverviewPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Learn with Shahid — Admin</h1>
-        <p className="text-text-muted">Managed from this one admin panel, reading and writing the Learn (shahidiqbal.com/learn) database directly.</p>
+        <p className="text-text-muted">Managed from this one admin panel, reading and writing the Learn (shahidsecurity.com/learn) database directly.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

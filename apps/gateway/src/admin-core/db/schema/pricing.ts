@@ -3,7 +3,7 @@ import { idColumn, fkColumn } from './columns';
 
 /**
  * Monthly cybersecurity support plans shown on the public /pricing page
- * (shahidiqbal.com) — the single source of truth for every USD price
+ * (shahidsecurity.com) — the single source of truth for every USD price
  * quoted there (per docs/PRICING.md: "the price shown here always
  * comes from the same server-side value, never a hardcoded number" —
  * same discipline as apps/learn/docs/LMS_DECISIONS.md #8). `category`

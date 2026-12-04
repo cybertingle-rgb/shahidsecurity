@@ -38,7 +38,7 @@ const bookingSchema = z.object({
 
 /**
  * Public, unauthenticated, cross-origin — the pricing page's booking
- * form on shahidiqbal.com calls this directly from the visitor's
+ * form on shahidsecurity.com calls this directly from the visitor's
  * browser (same reasoning as every other /api/public/* route in this
  * app). Creates a real lead + consultation + invoice + pending payment
  * — see bookPaidConsultation's own comment for why payment is always

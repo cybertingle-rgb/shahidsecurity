@@ -151,7 +151,7 @@ tbody tr:hover {
 /* Primary CTA buttons (bg-neon) — every "Save"/"Add"/"Approve" action
    across both portals shares this class already. Fully rounded (Apple-style
    pill), mono-font label and a diagonal shine sweep on hover — the exact
-   same .btn/.btn-primary treatment the public site (shahidiqbal.com) uses,
+   same .btn/.btn-primary treatment the public site (shahidsecurity.com) uses,
    so a button looks identical whether it's on the marketing site or inside
    a portal. Dark text comes from the text-bg utility every call site
    already carries (no color override here) — it hits 8:1+ contrast on this

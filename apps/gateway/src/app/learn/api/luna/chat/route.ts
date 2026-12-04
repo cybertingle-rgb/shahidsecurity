@@ -9,7 +9,7 @@ import { notifyAdminUnansweredQuestion } from '@/learn-core/lib/admin/aiQuestion
 // Public, unauthenticated, cross-origin by design — this is the one real
 // server in the project (the Astro marketing site is static, with no
 // backend of its own), so its widget calls this endpoint directly from
-// shahidiqbal.com. No cookies/credentials are involved, so an open CORS
+// shahidsecurity.com. No cookies/credentials are involved, so an open CORS
 // policy (matching /api/public/pricing's convention) is the right call,
 // not a security gap.
 const CORS_HEADERS = {

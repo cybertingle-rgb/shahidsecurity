@@ -19,7 +19,7 @@ import { BASE_PATH } from '@/learn-core/lib/basePath';
 // adds the learn-specific chrome around {children}. icons/openGraph.images
 // now need the explicit /learn prefix — this app never had a working
 // basePath config to begin with (confirmed: the pre-merge version of this
-// file used a bare '/icon.png', so learn.shahidiqbal.com's favicon was
+// file used a bare '/icon.png', so learn.shahidsecurity.com's favicon was
 // already broken before the merge; fixed here instead of carried over).
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),

@@ -17,7 +17,7 @@ export default async function PricingPlansPage() {
         </Link>
         <h1 className="mt-2 text-xl font-semibold">Pricing plans</h1>
         <p className="text-sm text-text-muted">
-          Every plan shown on shahidiqbal.com/pricing comes from here — nothing is hardcoded on the page itself. Only{' '}
+          Every plan shown on shahidsecurity.com/pricing comes from here — nothing is hardcoded on the page itself. Only{' '}
           <strong className="text-text">active</strong> plans appear publicly. A plan with “Requires 24/7 readiness” checked is never shown as
           purchasable unless 24/7 SOC availability (set on the Pricing overview page) is Active.
         </p>

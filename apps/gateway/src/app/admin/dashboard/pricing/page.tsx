@@ -21,7 +21,7 @@ export default async function PricingOverviewPage() {
       <div>
         <h1 className="text-xl font-semibold">Pricing</h1>
         <p className="text-sm text-text-muted">
-          Everything shown on shahidiqbal.com/pricing — monthly support plans, add-on services, the paid consultation fee, and whether 24/7
+          Everything shown on shahidsecurity.com/pricing — monthly support plans, add-on services, the paid consultation fee, and whether 24/7
           managed monitoring is actually for sale — is managed from here.
         </p>
       </div>

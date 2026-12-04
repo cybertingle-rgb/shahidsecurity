@@ -12,7 +12,7 @@ function hashToken(token: string): string {
  * Ported from apps/learn/src/lib/auth/tokens.ts (password-reset half
  * only — this app never needs email verification tokens). The resulting
  * token is consumed by Learn's own /reset-password page on
- * learn.shahidiqbal.com, which is why inviteStudent builds its activation
+ * learn.shahidsecurity.com, which is why inviteStudent builds its activation
  * link from LEARN_APP_URL, not this app's own URL.
  */
 export async function createLearnPasswordResetToken(userId: string): Promise<string> {

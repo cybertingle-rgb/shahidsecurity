@@ -23,7 +23,7 @@ type LegacyPost = {
  * One-time import of the 21 blog posts that already existed as .mdx
  * files in the Astro site's src/content/blog/ before this admin's Blog
  * CMS existed — those files are the live, published source of truth on
- * shahidiqbal.com already (this import never touches them or commits
+ * shahidsecurity.com already (this import never touches them or commits
  * anything to GitHub), but they had no corresponding row in this app's
  * own blog_posts table, so the CMS list showed nothing. The post data
  * was extracted once from the real .mdx frontmatter+body into

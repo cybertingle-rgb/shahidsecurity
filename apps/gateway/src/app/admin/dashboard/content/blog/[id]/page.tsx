@@ -110,7 +110,7 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
               aria-disabled={!githubConfigured}
               className="rounded-md bg-neon px-4 py-2 text-sm font-medium text-bg disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Publish to shahidiqbal.com
+              Publish to shahidsecurity.com
             </button>
           </form>
         </div>

@@ -10,7 +10,7 @@ export default async function LearnRoadmapPage() {
       <div>
         <h1 className="text-2xl font-semibold">Roadmap</h1>
         <p className="text-sm text-text-muted">
-          Feeds shahidiqbal.com/learn/roadmap — a map, not a mandate. Edits here are picked up on the marketing site's next build.
+          Feeds shahidsecurity.com/learn/roadmap — a map, not a mandate. Edits here are picked up on the marketing site's next build.
         </p>
       </div>
 

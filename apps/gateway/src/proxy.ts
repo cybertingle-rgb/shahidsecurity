@@ -24,7 +24,7 @@ const EXEMPT_PREFIXES = ['/admin', '/learn'];
 const BLOCKED_PREFIXES = ['/learn/admin'];
 
 // Domain migration (docs/DOMAIN-MIGRATION-REPORT.md): shahidsecurity.com is
-// the new canonical domain, parked alongside shahidiqbal.com on the same
+// the new canonical domain, parked alongside shahidsecurity.com on the same
 // Hostinger website/app — both currently serve identical content. This flag
 // is the single cutover switch: flipping it to true (and deploying) makes
 // every request to an old-domain hostname 301 to the same path+query on the
@@ -37,7 +37,7 @@ const BLOCKED_PREFIXES = ['/learn/admin'];
 // real site correctly.
 const OLD_DOMAIN_REDIRECT_ENABLED = true;
 const CANONICAL_HOST = 'shahidsecurity.com';
-const OLD_HOSTS = ['shahidiqbal.com', 'www.shahidiqbal.com', 'www.shahidsecurity.com'];
+const OLD_HOSTS = ['shahidsecurity.com', 'www.shahidsecurity.com', 'www.shahidsecurity.com'];
 // Next's own default redirect logic exempts a path whose last segment
 // contains a dot (treated as a filename, e.g. /favicon.ico, /robots.txt,
 // /sitemap-index.xml) — matched here for the same reason: those are real
@@ -69,7 +69,7 @@ export default function proxy(request: NextRequest): NextResponse | undefined {
     // the whole app, so without this, that trailing-slash request
     // matches no route here and falls straight through to the Astro
     // catch-all's 404 page instead of ever reaching /admin or /learn —
-    // confirmed in production (shahidiqbal.com/admin/ served the
+    // confirmed in production (shahidsecurity.com/admin/ served the
     // Astro site's branded 404, not this app). 308 preserves the
     // request method, so a POST to e.g. /admin/api/auth/login/ still
     // arrives as a POST, not downgraded to GET like a 301/302 would.

@@ -1,7 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
-// Serves the Astro site's static build (shahidiqbal.com's actual content —
+// Serves the Astro site's static build (shahidsecurity.com's actual content —
 // homepage, blog, services, etc.) directly out of astro-dist/, copied in
 // at build time by scripts/copy-astro-dist.mjs. /admin/* and /learn/* never
 // reach this handler — next.config.mjs's rewrites() intercept those first

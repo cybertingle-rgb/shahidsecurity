@@ -23,7 +23,7 @@ export default async function SeoRedirectsPage() {
           <label className="text-xs text-text-muted" htmlFor="toUrl">
             To URL
           </label>
-          <input id="toUrl" name="toUrl" placeholder="https://shahidiqbal.com/new-page/" required className="w-64 rounded-md border border-border bg-bg px-3 py-2 text-sm" />
+          <input id="toUrl" name="toUrl" placeholder="https://shahidsecurity.com/new-page/" required className="w-64 rounded-md border border-border bg-bg px-3 py-2 text-sm" />
         </div>
         <div className="space-y-1">
           <label className="text-xs text-text-muted" htmlFor="statusCode">

@@ -16,7 +16,7 @@ const envSchema = z.object({
   // apps/learn's own public URL — the unified /dashboard/learn section
   // still reads/writes that app's database directly, but any link a
   // *student* follows (an invite/activation email, a password-reset
-  // link) must point at learn.shahidiqbal.com, where that account
+  // link) must point at learn.shahidsecurity.com, where that account
   // actually logs in, never at this app's own domain.
   LEARN_APP_URL: z.string().url().default('http://localhost:3000'),
 

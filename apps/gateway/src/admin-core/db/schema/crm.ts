@@ -183,7 +183,7 @@ export const payments = mysqlTable('payments', {
  * shape and purpose as apps/learn's payment_methods table (a deliberate
  * naming distinction: this app's existing `paymentMethods` table above
  * is unrelated scaffolding for a tokenized gateway reference, not this
- * concept). Not surfaced to the public; shahidiqbal.com has no
+ * concept). Not surfaced to the public; shahidsecurity.com has no
  * self-serve checkout of its own.
  */
 export const manualPaymentMethods = mysqlTable('manual_payment_methods', {

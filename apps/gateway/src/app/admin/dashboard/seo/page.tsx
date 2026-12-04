@@ -5,7 +5,7 @@ export default function SeoIndexPage() {
     <div className="max-w-2xl space-y-4">
       <h1 className="text-xl font-semibold">SEO control center</h1>
       <div className="rounded-lg border border-warn/40 bg-warn/5 p-4 text-sm text-text-muted">
-        <strong className="text-warn">Not yet wired to the live site.</strong> shahidiqbal.com is a statically-generated
+        <strong className="text-warn">Not yet wired to the live site.</strong> shahidsecurity.com is a statically-generated
         Astro site, built and deployed separately from this admin app. The overrides and redirects managed here are stored
         correctly, but they only take effect once the Astro site's build process is updated to read from this app (a
         documented follow-up, not yet implemented — see docs/SEO_CONTROL_CENTER.md). Treat this as the system of record

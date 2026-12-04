@@ -35,7 +35,7 @@ export const seoFindings: SeoFinding[] = [
   {
     id: 'F2',
     priority: 'P0',
-    finding: 'No live network access to shahidiqbal.com from the research session',
+    finding: 'No live network access to shahidsecurity.com from the research session',
     impact: 'Every crawl was of the local build, not confirmed against production.',
     effort: 'None (owner action, or a future session with access)',
     phase: 'Owner runs a live crawl and compares to SEO_URL_INVENTORY.csv',

@@ -32,7 +32,7 @@ export async function register() {
 
   // LEARN_APP_URL (src/admin-core/lib/env.ts) was almost certainly set
   // during the platform-consolidation merge, before the
-  // admin.shahidiqbal.com/learn.shahidiqbal.com subdomains were later
+  // admin.shahidsecurity.com/learn.shahidsecurity.com subdomains were later
   // deleted — it's used to build the link in every student
   // invite/password-reset email (src/admin-core/lib/learn/tokens.ts), so
   // a stale value there silently breaks those emails, not just a page.

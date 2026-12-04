@@ -92,7 +92,7 @@ export default async function ConsultationsPage() {
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Consultation requests</h1>
       <p className="text-sm text-text-muted">
-        From the pricing page's paid consultation booking and the legacy shahidiqbal.com booking form. Payment is never marked paid here — verify
+        From the pricing page's paid consultation booking and the legacy shahidsecurity.com booking form. Payment is never marked paid here — verify
         and record it from the linked invoice (Payments) once it's actually received.
       </p>
 

@@ -3,7 +3,7 @@ import { fkColumn, idColumn } from './columns';
 
 /**
  * Per-page SEO metadata overrides, keyed by the real public path on
- * shahidiqbal.com (e.g. '/services/penetration-testing/'). A row here
+ * shahidsecurity.com (e.g. '/services/penetration-testing/'). A row here
  * only overrides title/description/canonical for that path; it does not
  * create pages, so it can never be used to spin up thin/fabricated
  * content under the guise of an "SEO page".

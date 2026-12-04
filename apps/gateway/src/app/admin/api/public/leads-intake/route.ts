@@ -6,7 +6,7 @@ import { checkRateLimit } from '@/admin-core/lib/auth/rateLimit';
 
 /**
  * Secret-gated intake endpoint for the real lead/consultation forms on
- * shahidiqbal.com (public/api/contact.php and public/api/book.php),
+ * shahidsecurity.com (public/api/contact.php and public/api/book.php),
  * which have no server-side database access of their own (static
  * Astro + PHP mail scripts on Hostinger shared hosting). Those scripts
  * call this best-effort, AFTER already sending the real email — a

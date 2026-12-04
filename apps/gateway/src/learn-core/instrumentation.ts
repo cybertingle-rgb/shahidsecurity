@@ -35,7 +35,7 @@
 export function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     // Server Action redirects make an internal "self-fetch" back to the
-    // app's own public URL (e.g. https://learn.shahidiqbal.com) to stream
+    // app's own public URL (e.g. https://learn.shahidsecurity.com) to stream
     // the next page's content without a full reload. On this host that
     // outbound request has to hairpin back out through whatever sits in
     // front of the app (reverse proxy / CDN) and has been failing

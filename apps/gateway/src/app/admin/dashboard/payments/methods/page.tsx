@@ -22,7 +22,7 @@ export default async function PaymentMethodsPage() {
         <h1 className="mt-2 text-xl font-semibold">Payment methods</h1>
         <p className="text-sm text-text-muted">
           Bank/crypto/wallet options staff can give a client when recording a manual payment. Only active ones are relevant
-          — the ones below are reference info for your own team, not shown publicly on shahidiqbal.com.
+          — the ones below are reference info for your own team, not shown publicly on shahidsecurity.com.
         </p>
       </div>
 
