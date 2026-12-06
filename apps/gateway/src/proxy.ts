@@ -24,7 +24,7 @@ const EXEMPT_PREFIXES = ['/admin', '/learn'];
 const BLOCKED_PREFIXES = ['/learn/admin'];
 
 // Domain migration (docs/DOMAIN-MIGRATION-REPORT.md): shahidsecurity.com is
-// the new canonical domain, parked alongside shahidsecurity.com on the same
+// the new canonical domain, parked alongside shahidiqbal.com on the same
 // Hostinger website/app — both currently serve identical content. This flag
 // is the single cutover switch: flipping it to true (and deploying) makes
 // every request to an old-domain hostname 301 to the same path+query on the
@@ -35,9 +35,19 @@ const BLOCKED_PREFIXES = ['/learn/admin'];
 // Flipped to true once shahidsecurity.com was confirmed (by the site owner,
 // browser-side — see docs/DOMAIN-MIGRATION-REPORT.md) to actually serve the
 // real site correctly.
+//
+// OLD_HOSTS previously got its own entries silently overwritten with
+// CANONICAL_HOST during a repo-wide shahidiqbal.com -> shahidsecurity.com
+// find-and-replace (the domain-migration email/content sweep) — making
+// this a no-op (a host redirecting to itself) for as long as the domain
+// ran on Hostinger's native DNS-level forwarding instead of this app, so
+// nothing actually exercised the bug. Restored to the real old hostnames
+// now that shahidiqbal.com is parked on this app again specifically so
+// this redirect can give it working HTTPS, which Hostinger's DNS-only
+// forwarding never provided.
 const OLD_DOMAIN_REDIRECT_ENABLED = true;
 const CANONICAL_HOST = 'shahidsecurity.com';
-const OLD_HOSTS = ['shahidsecurity.com', 'www.shahidsecurity.com', 'www.shahidsecurity.com'];
+const OLD_HOSTS = ['shahidiqbal.com', 'www.shahidiqbal.com', 'www.shahidsecurity.com'];
 // Next's own default redirect logic exempts a path whose last segment
 // contains a dot (treated as a filename, e.g. /favicon.ico, /robots.txt,
 // /sitemap-index.xml) — matched here for the same reason: those are real
