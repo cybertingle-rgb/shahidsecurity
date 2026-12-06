@@ -1,0 +1,59 @@
+---
+title: 'Russian State Hackers Are Phishing Signal and Telegram Accounts — Not Breaking Them'
+description: "A Kremlin-linked group tracked as UNC5792 hijacked journalists' and a French MP's Signal and Telegram accounts through fake video-call links in November 2026. How the technique works, and why it matters beyond journalism."
+publishedAt: 2026-11-24
+tags: ['nation-state', 'secure-messaging', 'phishing', 'threat-intelligence']
+author: Shahid Iqbal
+relatedService: cyber-threat-intelligence
+relatedPosts: ['helpdesk-vishing-social-engineering-2026', 'deepfake-attacks-business-defense', 'binance-hack-north-korea-attribution-explained', 'nvidia-ceo-china-spy-scandal-business-lessons', 'quishing-qr-code-phishing-business-guide']
+faqs:
+  - q: Did the attackers actually break Signal's encryption?
+    a: "No. Neither UNC5792 nor the related group UNC4221 has broken Signal's end-to-end encryption or compromised the app itself. The attack targets the device-linking feature that lets you add a new device to your account — trick someone into approving that on an attacker-controlled device, and the attacker reads everything going forward without ever touching Signal's cryptography."
+  - q: Why would attackers target a messaging app instead of email?
+    a: "Precisely because people trust it more. Signal and Telegram have a reputation for being the secure option, which means users are less suspicious of unusual activity there than they've learned to be with email. Google's threat intelligence lead has noted the group specifically targets people whose work involves Russia — journalists, politicians, and people in defense — where a conversation on a 'secure' app feels inherently safer than it is."
+  - q: Is this relevant to a business that isn't a media organization or government target?
+    a: "Yes, for two reasons. First, the same device-linking phishing technique works against any Signal or Telegram account, and plenty of businesses now use these apps for sensitive internal or client communication specifically because they're perceived as more secure than email. Second, today's journalist or activist target list has a way of becoming tomorrow's broader campaign once a technique is proven to work."
+draft: false
+---
+
+Encrypted messaging apps like Signal and Telegram are supposed to be the safe option — the place a sensitive conversation goes when email feels too exposed. A Russian state-linked hacking group has spent the past several weeks proving that the weak point isn't the encryption at all. It's the much more mundane feature that lets you add a new device to your account.
+
+## What happened
+
+Reporting from Le Monde, corroborated by European security agencies, describes a phishing campaign running from **mid-October through November 19, 2026**, targeting journalists and a sitting politician. On **November 17**, three Le Monde journalists received Signal messages appearing to come from a European journalist contact they had communicated with before. Other reported targets include investigative journalist **Christo Grozev**, Panama Papers reporter **Bastian Obermayer**, and French MP **Éric Bothorel**, whose Telegram account was specifically targeted.
+
+The lures offered video calls or invitations to Telegram groups — plausible, low-pressure pretexts consistent with how journalists and politicians are routinely contacted. Clicking through led to a phishing page designed not to steal a password in the traditional sense, but to **link an attacker-controlled device to the victim's real Signal or Telegram account**. Grozev has described one such link leading to a convincing fake Telegram login page built to capture account access this way.
+
+## Who's behind it
+
+European security sources told Le Monde the campaign was carried out by a group tracked in the security industry as **UNC5792**, also known as **Frontier Blizzard** or **Sentry Bear**. US authorities have linked the group to a specialized border-service unit of Russia's **FSB**. Google's John Hultquist, who leads threat intelligence at the company, described the group's typical targeting as "people in journalism, politics, and defense whose work involves Russia" — a description that fits this wave precisely.
+
+This isn't an isolated discovery. A joint **FBI/CISA advisory on June 26, 2026** had already publicly named UNC5792 alongside a related group, **UNC4221**, warning that both were escalating a broader Signal phishing campaign. The November wave is an extension and refinement of a technique these groups had already been using for months.
+
+## Why the "no encryption broken" detail is the important part, not a footnote
+
+It would be easy to read "Signal's encryption wasn't broken" as reassuring. It's actually the more concerning detail. Device-linking is a legitimate, necessary feature — it's how you add Signal to a new phone or a desktop client without losing your message history. Phishing someone into approving that step for an attacker's device is, from the app's perspective, indistinguishable from the user legitimately adding their own new device. There's no cryptographic flaw to patch here, because nothing in the cryptography failed. The failure is entirely at the human-approval layer, which means the fix has to be human-side vigilance and process, not a software update from Signal or Telegram.
+
+## Why this matters beyond journalism and politics
+
+It's tempting for a business to read this as "interesting, but not about us" — journalists and a French MP aren't a typical SME's threat model. But the relevant fact isn't who was targeted this time, it's that **the technique works regardless of target**, and increasingly, businesses are moving sensitive communication onto Signal or Telegram precisely because they're perceived as the secure alternative to email. An executive team discussing a deal, a legal matter, or incident response over Signal is exposed to exactly the same device-linking phishing approach — and arguably more exposed, because the app's secure reputation lowers the suspicion a well-trained employee would otherwise bring to an unexpected email.
+
+## Security recommendations
+
+- **Treat unexpected video-call or group-invite links on Signal and Telegram with the same suspicion you'd apply to an unexpected email link** — the trust advantage these apps carry is exactly what attackers are exploiting.
+- **Check your linked-devices list periodically** on both apps (Signal: Settings > Linked Devices; Telegram: Settings > Devices) and remove anything you don't recognize immediately.
+- **Enable Signal's registration lock / PIN** and Telegram's two-step verification, which add friction specifically against unauthorized device-linking attempts.
+- **Brief any executives, legal counsel, or staff who use encrypted messaging for sensitive business matters** on this specific technique — most phishing-awareness training still focuses almost entirely on email.
+- **If you suspect a device-linking compromise, unlink all unrecognized devices and change your associated phone number's security settings immediately** — unlike a password reset, this directly severs the attacker's access.
+
+## Key takeaways
+
+UNC5792's campaign is a reminder that "encrypted" and "secure from account takeover" aren't the same guarantee, and that attackers go after the feature users trust most, not the cryptography they can't break. Any business treating Signal or Telegram as its secure channel for sensitive conversations should extend the same phishing awareness to those apps that it (hopefully) already applies to email.
+
+Shahid Security's [Cyber Threat Intelligence](/services/cyber-threat-intelligence/) service tracks exactly this kind of nation-state technique shift, so your team's awareness training reflects how attacks actually work today, not how they worked two years ago.
+
+**Want your team briefed on the secure-messaging risks specific to your business?** [Book a free consultation](/book/).
+
+---
+
+Sources: [United24 Media — FSB Hackers Pose as Pro-Ukraine NGO to Target French Journalists and MP](https://united24media.com/world/fsb-hackers-pose-as-pro-ukraine-ngo-to-target-french-journalists-and-mp-24577), [Meduza — Russia's FSB hackers launch new phishing attacks on journalists, targeting Christo Grozev and a reporter behind the Panama Papers](https://meduza.io/en/feature/2026/11/23/russia-s-fsb-hackers-launch-new-phishing-attacks-on-journalists-targeting-christo-grozev-and-a-reporter-behind-the-panama-papers), [TechTimes — Russian Intelligence Campaign Targets Signal Backup Keys: FBI Names Groups, Posts $10M Bounty](https://www.techtimes.com/articles/319310/20260629/russian-intelligence-campaign-targets-signal-backup-keys-fbi-names-groups-posts-10m-bounty.htm).

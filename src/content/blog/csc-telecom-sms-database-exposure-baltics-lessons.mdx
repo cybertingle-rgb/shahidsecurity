@@ -1,0 +1,59 @@
+---
+title: "A Latvian SMS Provider Left 125 Million Messages Exposed — Including the Codes Meant to Prove It Was You"
+description: "CSCTelecom's unsecured database exposed years of business SMS traffic from Swedbank, SEB, airBaltic and dozens of others. What it means for any business still relying on SMS for verification."
+publishedAt: 2026-11-13
+tags: ['data-breach', 'sms-security', 'third-party-risk', 'mfa']
+author: Shahid Iqbal
+relatedService: compliance-risk-assessment
+relatedPosts: ['passkeys-vs-passwords-2026', 'quishing-qr-code-phishing-business-guide', 'third-party-vendor-risk-management-smb', 'cloud-misconfiguration-data-breaches', 'how-to-roll-out-mfa-across-your-business']
+faqs:
+  - q: Were passwords or payment card numbers exposed in this leak?
+    a: "The core exposure was SMS message content and metadata — recipient phone numbers, sender identifiers, timestamps, routing information and message cost — rather than a typical password database. Some reporting describes messages that included authentication codes and password-reset links, and separately, Swedbank-related messages reportedly containing phone numbers, IBANs, transaction amounts, and account balances. Treat the more specific financial-data claims with some caution pending CSCTelecom's own confirmed findings."
+  - q: How long was this database exposed?
+    a: "Cybernews researchers found the unauthenticated database on September 28, 2026, and notified CSCTelecom the next day. The exposed records themselves reportedly spanned a much longer window — from October 2022 to September 2026 — meaning roughly four years of accumulated SMS traffic sat in a database with no authentication required to access it."
+  - q: Is this specifically a reason to stop using SMS for two-factor authentication?
+    a: "It's a strong argument for moving away from SMS as your primary MFA method where a stronger alternative is available. SMS codes travel through a chain of telecom infrastructure and third-party providers you don't control and often don't even know about, and this incident shows exactly what can go wrong at any link in that chain. App-based authenticators and passkeys don't depend on that chain at all."
+draft: false
+---
+
+Two-factor authentication over SMS asks you to trust a chain of infrastructure you've never seen and can't audit: your provider, their telecom partners, and whichever regional SMS gateway actually delivers the message. A breach disclosed in mid-November 2026 shows exactly what can go wrong in that chain — and it involves the literal codes businesses send customers to prove a login or transaction is legitimate.
+
+## What was exposed
+
+Cybernews researchers discovered an **unauthenticated, publicly accessible database** operated by the Latvian branch of **CSCTelecom**, a business SMS messaging provider. The database reportedly held more than **125 million SMS records** spanning from **October 2022 to September 2026** — roughly four years of accumulated message traffic.
+
+The exposed fields reportedly included recipient telephone numbers, sender identifiers, timestamps, mobile network routing information, and the cost of individual messages. Some reporting goes further, describing messages that included **authentication codes and password-reset links** — the one-time codes businesses send specifically to verify that a login, transaction, or password change is legitimate. Separate reporting on messages tied to Swedbank describes content including phone numbers, IBANs, transaction amounts, payment recipients, and account balances, though these more specific financial claims come from secondary coverage and are worth treating with some caution pending the company's own confirmed assessment.
+
+## Who was affected
+
+Named senders using CSCTelecom's services, according to reporting on the leak, include **Swedbank, SEB, airBaltic, IKI, DEPO, Barbora, Akropolis, Autoplius**, and even **Latvia's 112 emergency line**. While the exposure centers on Latvia, it reportedly also affected businesses and individuals in Lithuania and Estonia.
+
+## The timeline
+
+Researchers found the open database on **September 28, 2026**, and notified CSCTelecom the following day. CSCTelecom has acknowledged that a security vulnerability existed and said it has since been fixed. Latvia's national cyber incident response team, **CERT.lv**, requested that the company investigate further. CSCTelecom's initial analysis reportedly found no confirmed evidence that data was actually downloaded by a third party, though the company's impact assessment was still ongoing as of the most recent reporting.
+
+## Why this is specifically a warning about SMS-based verification
+
+It's worth separating two different lessons here. The first is a familiar one: an unauthenticated database left open to the internet is a basic, preventable misconfiguration, and it's depressing how often this exact failure mode keeps producing headline breaches regardless of industry. But the second lesson is more specific to this incident, and it's the one businesses tend to overlook: **the data exposed wasn't just personal information — it was the verification mechanism itself.**
+
+When your bank, airline, or any other service sends you an SMS code to confirm a login or reset a password, that code is only as secure as every system it passes through on the way to your phone. Most businesses that rely on SMS for two-factor authentication have no visibility into, let alone control over, the regional SMS gateway providers like CSCTelecom that actually deliver the message. A breach at that layer doesn't just expose personal data about who received a message — in the worst case, it exposes the exact code an attacker would need to complete an account takeover, sitting in a database for years with the same lack of security as the rest of the leak.
+
+## Security recommendations
+
+- **Move away from SMS as your primary MFA method where possible.** App-based authenticators and passkeys don't depend on a third-party telecom delivery chain you have no visibility into.
+- **If you must use SMS for verification, keep the validity window as short as possible** and never reuse the same code logic across multiple purposes (login versus password reset versus transaction confirmation), so a leaked code's value to an attacker is minimized.
+- **Audit which third-party SMS or messaging providers your business actually uses**, including ones selected by a payment processor, CRM, or marketing platform on your behalf — many businesses don't know the specific vendor handling their SMS traffic until an incident like this forces the question.
+- **Ask your SMS providers directly about their own security posture** — database access controls, encryption at rest, and data retention policies — the same way you'd vet any vendor handling sensitive customer data.
+- **Build a vendor-risk review into your contract renewal process** for any communications provider, rather than treating the initial vendor selection as a one-time decision.
+
+## Key takeaways
+
+A breach at an SMS delivery provider most of its end customers have never heard of is a reminder that two-factor authentication is only as strong as its weakest link — and for SMS-based codes, that weakest link is usually a piece of infrastructure you don't control and can't see. If your business still leans on SMS for account verification, this is a good prompt to evaluate what a stronger alternative would actually take to roll out.
+
+Shahid Security's [Compliance & Risk Assessment](/services/compliance-risk-assessment/) service reviews exactly this kind of third-party and vendor risk before it becomes your breach notification to write.
+
+**Not sure which vendors in your stack can see your customers' verification codes?** [Book a free consultation](/book/) to find out.
+
+---
+
+Sources: [Cybernews — Exclusive: Massive European telecom leak exposes Swedbank, SEB, airBaltic and dozens of other companies' clients](https://cybernews.com/security/csc-telecom-leaks-swedbank-seb-sms-messages/), [LSM English — Over 125 million SMS found in open database in Latvia](https://ua.news/en/dovkolo-svitu/u-latviyi-viiavili-vidkritu-bazu-z-ponad-125-mln-sms-lsm-english).
