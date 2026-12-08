@@ -1,0 +1,61 @@
+---
+title: "CISA Just Flagged a File-Sharing Tool Most Businesses Forgot They Still Run"
+description: "CISA added exploited flaws in Rejetto HFS and TYPO3 CMS to its KEV catalog together. Both are old, set-and-forget tools still quietly running everywhere."
+publishedAt: 2026-12-08
+tags: ['vulnerability-management', 'patch-management', 'cisa', 'website-security']
+author: Shahid Iqbal
+relatedService: vulnerability-assessment
+relatedPosts: ['patch-management-cisa-kev-guide', 'vulnerability-prioritization-real-world-risk', 'attack-surface-management-guide', 'jetbrains-teamcity-cve-2026-136858-build-agent-hijack']
+faqs:
+  - q: What is Rejetto HFS, and why would a business still be running it?
+    a: "Rejetto HTTP File Server (HFS) is a small, lightweight tool for sharing files over HTTP, popular for quick internal or small-scale file transfers because it's simple to set up and needs no real infrastructure. That simplicity is exactly why it tends to get installed once, for a one-off need, and then quietly keep running for years with nobody responsible for patching it."
+  - q: What does CVE-2026-61500 actually let an attacker do?
+    a: "It's a weak random-number-generator flaw that lets an unauthenticated attacker recover the session-cookie signing key and forge an administrator session cookie — effectively logging in as admin without credentials. From there, HFS's own file-upload functionality can be used to achieve remote code execution. It affects versions 3.0.0 through 3.2.0, carries a CVSS v4 score of 9.3, and was fixed in version 3.2.1, released back in July 2026."
+  - q: Is the TYPO3 flaw as serious as the HFS one?
+    a: "No — CVE-2026-125160 is rated a more moderate CVSS 6.3. It's an information-disclosure issue in TYPO3's Form Framework that can leak upload storage paths and public URLs of attacker-uploaded files, which can enable cross-site scripting under some configurations. It's real and exploited, but a different risk tier from the HFS flaw's unauthenticated path to remote code execution."
+draft: false
+---
+
+CISA added two unrelated pieces of software to its Known Exploited Vulnerabilities catalog on the same day: **Rejetto HTTP File Server (HFS)** and the **TYPO3 content management system**. Neither is cutting-edge software commanding headlines for new features — both are the kind of tool a business sets up once, for a specific purpose, and then forgets exists. That's precisely why this pairing is a useful prompt rather than two isolated patch notices.
+
+## CVE-2026-61500: Rejetto HFS
+
+Rejetto HFS is popular because it's simple: a small, portable HTTP file server that needs minimal setup, often used for quick internal file-sharing or small-scale distribution. CVE-2026-61500 is a weak random-number-generator (PRNG) flaw affecting **versions 3.0.0 through 3.2.0** that lets an **unauthenticated attacker recover the session-cookie signing key** and forge an admin session — no credentials required. Combined with HFS's own file-upload capability, that forged admin access becomes a path to full **remote code execution**.
+
+It carries a **CVSS v4 score of 9.3**. A fix shipped in **version 3.2.1 back on July 13, 2026** — roughly five months before CISA's KEV addition — and the current release is 3.4.2, published November 24, 2026.
+
+Security researchers at **GreyNoise** report that a threat actor tracked as **GT13** has been using compromised HFS instances as a relay in attacks against **Check Point Security Management servers**, which is the specific activity that appears to have triggered CISA's attention.
+
+## CVE-2026-125160: TYPO3 CMS
+
+TYPO3 is a widely used open-source CMS, particularly in Europe. CVE-2026-125160 is an **information-disclosure flaw** in its Form Framework, rated a more moderate **CVSS 6.3**. Misconfigured error handling can leak **upload storage paths and public URLs** of attacker-uploaded files, which in some configurations can be chained into cross-site scripting. TYPO3's own advisory doesn't describe the specific attacks observed or confirm whether this was exploited as a true zero-day, but CISA's KEV listing confirms active exploitation regardless.
+
+## CISA's deadlines
+
+For U.S. federal agencies, patching CVE-2026-61500 was due by **December 3, 2026**, and CVE-2026-125160 by **December 14, 2026**. Those deadlines don't legally bind a private business — but KEV listing itself is the signal that matters: CISA only adds a vulnerability to this catalog when there's confirmed evidence of **real-world exploitation**, not theoretical risk.
+
+## The actual lesson: it's not about these two products
+
+Almost no business reading this runs exactly Rejetto HFS or TYPO3. That's not the point. The pattern both vulnerabilities illustrate is this: **software installed for a specific, often temporary purpose tends to outlive the person who set it up and the reason it was installed** — and once that happens, nobody is checking it for patches, because nobody considers it "their" responsibility anymore.
+
+A quick file-sharing tool spun up by someone who's since left the company. A CMS installed for a campaign microsite years ago that still quietly serves traffic. A test server nobody decommissioned. These are exactly the kind of assets that attack-surface-management reviews exist to find, because they're invisible to normal patch-management processes that track what's in active, documented use.
+
+## Security recommendations
+
+- **Inventory every internet-facing service you actually run** — not just the ones in your primary asset register. A real discovery scan, not a memory exercise, is the only way to find forgotten installs.
+- **Assign ownership to every piece of exposed software**, including small utility tools — "nobody's job" is how these go unpatched for years.
+- **Check your exposure against CISA's KEV catalog periodically**, not just against generic CVE feeds — KEV specifically flags what's being actively exploited right now, which is the most actionable patching signal available.
+- **Decommission anything you can't justify keeping online.** If nobody can explain why a service is still running, that's itself a reason to take it down rather than patch it.
+- **Treat "it's small and obscure" as irrelevant to risk.** Rejetto HFS isn't a major enterprise platform, and that's exactly why a CVSS 9.3 unauthenticated RCE in it went unnoticed by most of its users for months.
+
+## Key takeaways
+
+Two unrelated pieces of niche, easy-to-forget software both turned out to have serious, actively exploited flaws, discovered at the same time. The common thread is software nobody actively owns or tracks — which describes a surprising share of what's actually reachable from the internet in most organizations' environments. If you can't currently produce a full, confident list of every service exposed to the internet across your business, that gap is the actual risk here, not Rejetto HFS or TYPO3 specifically.
+
+Shahid Security's [Vulnerability Assessment](/services/vulnerability-assessment/) service starts with exactly this kind of discovery — finding what's actually exposed, including the forgotten installs nobody remembers setting up.
+
+**Not confident you know everything your business has exposed to the internet?** [Book a free consultation](/book/) to find out.
+
+---
+
+Sources: [Techgenyz — CISA Flags Rejetto HFS Flaw After Attacks on Check Point Servers](https://techgenyz.com/rejetto-hfs-vulnerability-cve-2026-61500/), [Particle — CISA Adds Two Web-Server Flaws to KEV as AI-Backed Campaign Uses HFS to Target Check Point](https://particle.news/story/cisa-adds-two-web-server-flaws-to-kev-as-ai-backed-campaign-uses-hfs-to-target-check-point), [Shattered.io — CVE-2026-61500: Rejetto HFS Flaw, Dec. 3 CISA Deadline](https://shattered.io/cve-2026-61500-rejetto-hfs-cisa-kev-dec-3-deadline-cvss-9-8-dec-3/).
