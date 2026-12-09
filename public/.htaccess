@@ -13,6 +13,20 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # shahidiqbal.com is the old brand domain, re-parked on this website purely
+  # to inherit its SSL/CDN coverage (docs/DOMAIN-MIGRATION-REPORT.md) — it is
+  # NOT a second site. Apache serves this same public_html for that hostname
+  # too, so without a host-based rule here it serves the marketing site
+  # directly under the old domain instead of redirecting, regardless of what
+  # apps/gateway/src/proxy.ts does (that only governs /admin and /learn,
+  # reached via Passenger — it never sees a request Apache serves as a static
+  # file). This single rule is what actually redirects the old domain for
+  # every real visitor; it must stay ahead of the HTTPS-force rule below so
+  # an old-domain HTTP request redirects straight to the new HTTPS domain in
+  # one hop instead of old-HTTP -> old-HTTPS -> new-HTTPS.
+  RewriteCond %{HTTP_HOST} ^(www\.)?shahidiqbal\.com$ [NC]
+  RewriteRule ^(.*)$ https://shahidsecurity.com/$1 [R=301,L]
+
   RewriteCond %{HTTPS} off
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
