@@ -1,0 +1,64 @@
+---
+title: "Top 5 Tools for Embedded System & IoT Security Assessment"
+description: "Binwalk, Ghidra, EMBA, JTAGulator, and Wireshark cover extraction, reverse engineering, automated analysis, hardware discovery, and traffic — in that order."
+publishedAt: 2026-12-09
+tags: ['iot-security', 'penetration-testing', 'firmware-security', 'how-to']
+author: Shahid Iqbal
+relatedService: vulnerability-assessment
+relatedPosts: ['iot-security-nist-guidance-2026', 'smart-office-iot-security-guide', 'remote-work-home-network-iot-security-guide', 'attack-surface-management-guide']
+faqs:
+  - q: Is Binwalk still free and open source?
+    a: "Yes. Binwalk is maintained by ReFirmLabs under the MIT license and was rewritten in Rust as version 3 for speed and accuracy, with the older Python line now retired in favor of it. It remains free to use, and a Rust library is also exposed for custom tooling."
+  - q: Do I need all five tools for every assessment?
+    a: "No — they cover different stages of the same workflow. A typical firmware assessment starts with Binwalk to extract the filesystem, moves to Ghidra or EMBA for analysis of what's inside, and JTAGulator only comes into play when you have physical hardware access and need to find debug interfaces on the board itself. Wireshark is used throughout, wherever the device talks over a network."
+  - q: What's the actual order to use these in on a real assessment?
+    a: "Typically: Wireshark first if the device is already on a network you can observe, to understand what it's talking to; Binwalk to extract the firmware image once you've acquired it; Ghidra to reverse-engineer specific binaries extracted from it, or EMBA to run a broader automated pass across the whole firmware at once; and JTAGulator only when you have the physical device in hand and need to find hardware debug access points."
+draft: false
+---
+
+<img src="/blog-images/top5-embedded-iot-security-tools.png" alt="Original illustrative ranked-list graphic naming the 5 tools covered in this post — not a screenshot of any tool's interface" width="1200" height="675" loading="lazy" />
+
+Embedded and IoT devices get assessed differently from a typical web application — there's firmware to extract, binaries to reverse-engineer, and sometimes a physical circuit board with debug ports nobody documented. These five tools cover that entire workflow, from the first firmware image you acquire to the physical hardware itself.
+
+## 1. Binwalk — firmware extraction
+
+Binwalk is the standard starting point for firmware analysis: a tool for identifying, analyzing, and **extracting** the contents of a firmware image. In practice this means pointing it at a `.bin` file pulled from a device or downloaded from a vendor's update page, and having it identify embedded filesystems, compressed archives, and known file signatures buried inside — then pull them out as actual files you can examine. It's maintained by ReFirmLabs, licensed under MIT, and was rewritten as **Binwalk v3 in Rust** for speed and accuracy, with the older Python-based line now retired in favor of the new version. This is step one on almost every firmware assessment: you can't analyze what you haven't extracted yet.
+
+## 2. Ghidra — reverse engineering what you extracted
+
+Once Binwalk has pulled real binaries out of a firmware image, Ghidra is where you actually understand what they do. Maintained by the **NSA** and released as free, open-source software, Ghidra decompiles binaries back into readable pseudocode, letting you trace logic, find hardcoded credentials, and identify vulnerable functions without needing the original source code. Its main limitation is processor architecture coverage — it supports what's been specifically added to its database, so an unusual or proprietary embedded processor may need extra setup or a different tool entirely.
+
+## 3. EMBA — automated, end-to-end firmware analysis
+
+EMBA takes a different approach: instead of manual extraction and reverse engineering, it's an **open-source, automated firmware security analyzer** that handles extraction, static analysis, and emulation-based dynamic analysis in one pass, producing an SBOM and a web-based report at the end. It's now referenced as part of the **OWASP Firmware Security Testing Methodology (FSTM)**, which gives it a degree of standardization most firmware tools lack. For a first-pass assessment across a large or unfamiliar firmware image, EMBA finds a broad baseline of issues fast — real manual work with Ghidra still follows for anything it flags as worth a closer look.
+
+## 4. JTAGulator — finding the hardware's own debug access
+
+Everything above assumes you already have a firmware image. JTAGulator is for when you have the **physical device** and need to find out whether it has JTAG or UART debug interfaces — and if so, which pins on the board they're actually connected to. It works by brute-forcing every pin permutation, issuing basic JTAG commands (IDCODE or BYPASS) or testing UART baud rates, and reporting which combinations get a real response. It's an open-source hardware tool created by Joe Grand, distributed under a Creative Commons license, with built-in voltage level conversion and input protection — a meaningful safety feature compared to cheaper brute-force alternatives, since testing the wrong pin at the wrong voltage can damage the board.
+
+## 5. Wireshark — what the device actually says on the network
+
+Most IoT and embedded devices talk to something — a cloud API, a local hub, another device on the same network — and Wireshark remains the standard tool for actually seeing that traffic. For embedded assessments specifically, it's how you confirm whether a device is using plaintext protocols it shouldn't, sending more data than its stated purpose requires, or authenticating in a way the documentation doesn't mention. It's free, open-source, and has been the default packet-analysis tool for this kind of work for decades for good reason.
+
+## The realistic workflow
+
+A typical embedded or IoT assessment runs roughly in this order: **Wireshark** first, if the device is already reachable on a network, to understand what it talks to and how. **Binwalk** once you've acquired a firmware image, to extract its actual contents. **EMBA** for a broad automated first pass across everything extracted, and **Ghidra** for deep manual reverse engineering of the specific binaries that pass turns up as worth a closer look. **JTAGulator** comes in separately, whenever you have physical hardware access and need to find debug interfaces the vendor didn't document.
+
+## Security recommendations
+
+- **Only assess devices and firmware you own or have explicit written authorization to test.** Extracting and reverse-engineering a vendor's firmware without permission raises both legal and contractual questions that have nothing to do with your technical skill.
+- **Start every firmware assessment with extraction, not reverse engineering.** Binwalk or EMBA first; Ghidra second, once you know what's actually worth examining closely.
+- **Check your target device's processor architecture against Ghidra's supported list before assuming it'll just work** — an unusual embedded processor can be a real blocker.
+- **Treat JTAGulator (or any hardware-level tool) with real caution around voltage** — confirm pin voltages with a multimeter before connecting anything, since the wrong assumption can damage the device.
+
+## Key takeaways
+
+Embedded and IoT security assessment is a different discipline from web or network testing, with its own specific tool stack covering firmware extraction, reverse engineering, automated analysis, hardware debug discovery, and network traffic — and these five tools, used roughly in that order, cover the entire realistic workflow a small security team or independent consultant actually needs.
+
+Shahid Security's [Vulnerability Assessment](/services/vulnerability-assessment/) service covers exactly this kind of non-standard attack surface — embedded devices, IoT fleets, and the firmware running them — not just the usual web and network targets.
+
+**Running IoT or embedded devices in your business and not sure what's actually been checked?** [Book a free consultation](/book/) to find out.
+
+---
+
+Sources: [GitHub — ReFirmLabs/binwalk](https://github.com/ReFirmLabs/binwalk), [Help Net Security — EMBA: Open-source security analyzer for embedded devices](https://www.helpnetsecurity.com/2023/12/19/emba-open-source-security-analyzer-embedded-devices/), [GrandIdeaStudio — JTAGulator](https://www.github.com/grandideastudio/jtagulator), [Praetorian — JTAGulator vs JTAGenum: Tools for Identifying JTAG Pins in IoT Devices](https://www.praetorian.com/blog/jtagulator-vs-jtagenum-tools-for-identifying-jtag-pins-in-iot-devices/).
