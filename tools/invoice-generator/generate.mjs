@@ -33,6 +33,14 @@ const fmt = (n) => Number(n).toLocaleString('en-US');
 const currency = data.currency ?? 'PKR';
 const subtotal = data.items.reduce((sum, item) => sum + Number(item.amount), 0);
 const total = data.total ?? subtotal;
+// Slugified so a multi-word status ("Partially Paid") becomes one valid
+// class token ("partially-paid") instead of splitting into two separate
+// classes on the element — "partially" and "paid" — which would
+// accidentally pick up the unrelated .status-pill.paid (green) style
+// just because "paid" happened to be one of the resulting tokens.
+const statusSlug = data.status ? data.status.toLowerCase().replace(/\s+/g, '-') : '';
+const amountPaid = data.amountPaid != null ? Number(data.amountPaid) : null;
+const remaining = amountPaid != null ? total - amountPaid : null;
 
 // Brand-glyph SVG paths reused verbatim from src/components/SocialRail.astro
 // so the footer icons match the live site's own brand marks, not generic
@@ -139,7 +147,7 @@ const html = `<!doctype html>
     color: #0b3b22;
     background: var(--green);
   }
-  .status-pill.unpaid, .status-pill.pending {
+  .status-pill.unpaid, .status-pill.pending, .status-pill.partially-paid {
     color: #3a2706;
     background: var(--gold);
   }
@@ -270,6 +278,24 @@ const html = `<!doctype html>
     font-weight: 800;
   }
 
+  /* Separate from the subtotal/TOTAL box above — a standalone section for
+     an invoice that's only partially settled, so the paid amount and what's
+     still owed are each their own clear line rather than folded into the
+     totals block. Only rendered when the data file sets amountPaid. */
+  .payment-summary {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 0 0 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .payment-summary .ps-col { display: flex; flex-direction: column; gap: 4px; }
+  .payment-summary .ps-value { font-size: 19px; font-weight: 800; }
+  .payment-summary .ps-value.paid { color: var(--green); }
+  .payment-summary .ps-value.remaining { color: var(--gold); }
+
   .thanks h2 { font-size: 16px; margin: 0 0 4px; }
   .thanks p { font-size: 12px; color: var(--text-muted); margin: 0 0 22px; }
 
@@ -330,7 +356,7 @@ const html = `<!doctype html>
       <div><p class="label">Date of Issue</p><p class="value">${data.dateOfIssue}</p></div>
       <div><p class="label">Payment Method</p><p class="value">${data.paymentMethod}</p></div>
       <div><p class="label">Discount Reference</p><p class="value">${data.discountReference || '&mdash;'}</p></div>
-      ${data.status ? `<div><p class="label">Status</p><p class="value"><span class="status-pill ${data.status.toLowerCase()}">${data.status}</span></p></div>` : ''}
+      ${data.status ? `<div><p class="label">Status</p><p class="value"><span class="status-pill ${statusSlug}">${data.status}</span></p></div>` : ''}
     </div>
 
     <div class="two-col">
@@ -343,8 +369,8 @@ const html = `<!doctype html>
         <p class="label">From</p>
         <p class="name">Shahid Security</p>
         <div class="line">Islamabad, Pakistan</div>
-        <div class="line">info@shahidiqbal.com</div>
-        <div class="line">shahidiqbal.com</div>
+        <div class="line">info@shahidsecurity.com</div>
+        <div class="line">shahidsecurity.com</div>
         <div class="line">+92 311 623 4126</div>
       </div>
     </div>
@@ -379,6 +405,15 @@ const html = `<!doctype html>
       </div>
     </div>
 
+    ${
+      amountPaid != null
+        ? `<div class="payment-summary">
+      <div class="ps-col"><p class="label">Amount Paid</p><p class="ps-value paid">${currency} ${fmt(amountPaid)}</p></div>
+      <div class="ps-col"><p class="label">Balance Remaining</p><p class="ps-value remaining">${currency} ${fmt(remaining)}</p></div>
+    </div>`
+        : ''
+    }
+
     <div class="thanks">
       <h2>Thank you for choosing Shahid Security.</h2>
       <p>It was a pleasure building your online presence. We are here for any support you need.</p>
@@ -393,9 +428,9 @@ const html = `<!doctype html>
         </div>
       </div>
       <div class="contact-grid">
-        <div class="contact-row">${icon('website')}<span class="c-label">Website</span><span class="c-value">shahidiqbal.com</span></div>
+        <div class="contact-row">${icon('website')}<span class="c-label">Website</span><span class="c-value">shahidsecurity.com</span></div>
         <div class="contact-row">${icon('instagram')}<span class="c-label">Instagram</span><span class="c-value">@shahidsecurityofficial</span></div>
-        <div class="contact-row">${icon('email')}<span class="c-label">Email</span><span class="c-value">info@shahidiqbal.com</span></div>
+        <div class="contact-row">${icon('email')}<span class="c-label">Email</span><span class="c-value">info@shahidsecurity.com</span></div>
         <div class="contact-row">${icon('x')}<span class="c-label">X</span><span class="c-value">@shahidsecurity</span></div>
         <div class="contact-row">${icon('whatsapp')}<span class="c-label">WhatsApp</span><span class="c-value">+92 311 623 4126</span></div>
         <div class="contact-row">${icon('linkedin')}<span class="c-label">LinkedIn</span><span class="c-value">/in/shahidlooper</span></div>

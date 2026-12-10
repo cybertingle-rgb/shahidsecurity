@@ -21,7 +21,7 @@ Reproduces the exact branded invoice layout used for client billing (dark navy p
   "paymentMethod": "Bank Transfer",        // or "JazzCash", "Easypaisa", etc.
   "discountReference": "",                  // leave "" or omit if not applicable
   "currency": "PKR",                        // or "USD", "AED", etc.
-  "status": "Paid",                         // optional — "Paid" (green) or "Unpaid"/"Pending" (gold); omit to hide the status column entirely
+  "status": "Paid",                         // optional — "Paid" (green), "Unpaid"/"Pending"/"Partially Paid" (gold); omit to hide the status column entirely
   "billedTo": {
     "name": "Client Company Name",
     "lines": ["Attn: Contact Person", "Phone number", "Another line if needed"]
@@ -30,7 +30,8 @@ Reproduces the exact branded invoice layout used for client billing (dark navy p
   "items": [
     { "title": "Line item title", "subtitle": "Optional detail line", "amount": 1234 }
   ],
-  "total": null   // optional — omit to auto-sum items; set explicitly to apply a discount
+  "total": null,  // optional — omit to auto-sum items; set explicitly to apply a discount
+  "amountPaid": null   // optional — set to render a separate "Amount Paid / Balance Remaining" section (remaining = total - amountPaid)
 }
 ```
 
