@@ -510,6 +510,11 @@ if (faq) jsonLd.push(faq);
         transparent 3px
       ),
       linear-gradient(165deg, color-mix(in oklab, white 6%, transparent), transparent 40%),
+      /* Ambient color wash, same technique and reasoning as .glass-card
+         in global.css — static, contained by this card's own
+         overflow: hidden rather than a separate animated glow layer. */
+      radial-gradient(circle at 16% 10%, color-mix(in oklab, var(--color-neon-soft) 24%, transparent) 0%, transparent 62%),
+      radial-gradient(circle at 90% 94%, color-mix(in oklab, var(--color-success) 18%, transparent) 0%, transparent 62%),
       color-mix(in oklab, var(--color-surface) 60%, transparent);
     border: 1px solid color-mix(in oklab, var(--color-neon-soft) 16%, var(--color-border-strong));
     backdrop-filter: blur(20px) saturate(140%);
@@ -619,7 +624,9 @@ if (faq) jsonLd.push(faq);
   .addon-card {
     border-radius: 1rem;
     padding: 1.1rem;
-    background: color-mix(in oklab, var(--color-surface) 50%, transparent);
+    background:
+      radial-gradient(circle at 85% 15%, color-mix(in oklab, var(--color-neon-soft) 16%, transparent) 0%, transparent 60%),
+      color-mix(in oklab, var(--color-surface) 50%, transparent);
     border: 1px solid var(--color-border);
     backdrop-filter: blur(14px) saturate(130%);
     -webkit-backdrop-filter: blur(14px) saturate(130%);

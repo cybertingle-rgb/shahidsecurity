@@ -21,8 +21,14 @@
   --color-surface: #252236;
   --color-border: #332f4a;
   --color-border-strong: #4a4470;
-  /* Warm cream — primary heading/text color per the brief. */
-  --color-text: #f0d9b5;
+  /* Warm off-white — primary heading/text color per the brief, toned
+     down from the brief's original pastel-gold (#f0d9b5, ~66% saturation)
+     after the owner flagged the site reading as "too yellow" once this
+     color is covering every heading and most body copy, not just small
+     accents. Same hue family (~40°, warm) and similar lightness, but
+     ~37% saturation instead — recognizably warm/cream rather than cold
+     white, without looking tinted yellow at paragraph scale. */
+  --color-text: #ede6d8;
   /* Muted warm-neutral variant of the cream for secondary/body text —
      desaturated enough to recede behind headings set in the full cream. */
   --color-text-muted: #b3a68e;
@@ -146,8 +152,27 @@
     color: var(--color-neon);
   }
 
+  /* Ambient color wash under every card/content box sitewide — the same
+     "glowing from behind" identity as NewsPopup.astro's ambience bleed
+     (.news-popup-ambience), ported here as extra background gradient
+     layers rather than a ::before/::after pseudo-element: .glass-card is
+     combined with .corner-brackets (which already owns both pseudos for
+     its ⌜⌟ marks) on ~25 pages, so a pseudo-element here would silently
+     clobber those. Layered into `background` instead, it needs no new
+     DOM node, costs nothing extra to paint (a radial-gradient with soft
+     transparent falloff, not a blurred/animated layer), and is contained
+     within the card's own border-radius instead of bleeding past it —
+     deliberately not animated, for the same reason AmbientOrbs.astro's
+     page-wide orbs are static: dozens of these on one page, all
+     continuously animating, is a real GPU/battery cost for no real
+     benefit, the same class of issue behind the pricing cards' reported
+     "crashing" (see src/pages/pricing.astro's --recommended animation
+     and apps/gateway's new /admin/api/public/health keep-warm route). */
   .glass-card {
-    background: color-mix(in oklab, var(--color-surface) 55%, transparent);
+    background:
+      radial-gradient(circle at 18% 12%, color-mix(in oklab, var(--color-neon-soft) 22%, transparent) 0%, transparent 62%),
+      radial-gradient(circle at 88% 92%, color-mix(in oklab, var(--color-success) 16%, transparent) 0%, transparent 62%),
+      color-mix(in oklab, var(--color-surface) 55%, transparent);
     border: 1px solid color-mix(in oklab, var(--color-neon-soft) 14%, var(--color-border-strong));
     border-radius: 1.25rem;
     backdrop-filter: blur(20px) saturate(140%);

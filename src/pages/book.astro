@@ -4,6 +4,14 @@ import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import BookingForm from '@/components/BookingForm.astro';
+import TerminalTips from '@/components/TerminalTips.astro';
+
+const bookingTips = [
+  { cmd: 'cat ./before-the-call.md', note: 'Have your domain, hosting provider, and main concern ready' },
+  { cmd: 'whoami --role', note: "No wrong answer — we tailor the call to your technical level" },
+  { cmd: 'echo $CONSULTATION_FEE', note: 'One fixed, fully disclosed fee — no surprise add-ons after' },
+  { cmd: 'date --next-available', note: 'Pick any open slot; we confirm by email within 24h' },
+];
 ---
 
 <BaseLayout
@@ -19,15 +27,22 @@ import BookingForm from '@/components/BookingForm.astro';
         { name: 'Book a Consultation', path: '/book/' },
       ]}
     />
-    <SectionHeading
-      as="h1"
-      eyebrow="// book"
-      title="Book a consultation"
-      intro="Pick a time that suits you. We'll discuss your setup, your concerns, and recommend the right package — not a sales pitch. A fixed consultation fee applies, shown below before you submit."
-    />
-    <p class="mt-4 max-w-xl text-sm text-(--color-text-muted)">
-      Comparing packages first? See our <a href="/pricing/" class="text-(--color-neon) underline">pricing and plans</a>.
-    </p>
+    <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
+      <div>
+        <SectionHeading
+          as="h1"
+          eyebrow="// book"
+          title="Book a consultation"
+          intro="Pick a time that suits you. We'll discuss your setup, your concerns, and recommend the right package — not a sales pitch. A fixed consultation fee applies, shown below before you submit."
+        />
+        <p class="mt-4 max-w-xl text-sm text-(--color-text-muted)">
+          Comparing packages first? See our <a href="/pricing/" class="text-(--color-neon) underline">pricing and plans</a>.
+        </p>
+      </div>
+      <div class="hidden lg:block">
+        <TerminalTips label="book --prep" tips={bookingTips} />
+      </div>
+    </div>
   </Section>
 
   <Section class="pt-0">
