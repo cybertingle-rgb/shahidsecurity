@@ -5,12 +5,16 @@ interface Props {
   intro?: string;
   align?: 'left' | 'center';
   as?: 'h1' | 'h2' | 'h3';
+  /** Fade/rise in once scrolled into view (UIEffects.astro's shared
+   * IntersectionObserver). Off by default for h1 usage (always above
+   * the fold, nothing to "reveal"); on by default otherwise. */
+  reveal?: boolean;
 }
 
-const { eyebrow, title, intro, align = 'left', as: Tag = 'h2' } = Astro.props;
+const { eyebrow, title, intro, align = 'left', as: Tag = 'h2', reveal = Tag !== 'h1' } = Astro.props;
 ---
 
-<div class:list={['max-w-2xl', align === 'center' && 'mx-auto text-center']}>
+<div class:list={['max-w-2xl', align === 'center' && 'mx-auto text-center', reveal && 'reveal-up']}>
   {eyebrow && <p class="eyebrow mb-3">{eyebrow}</p>}
   <Tag class="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.05] tracking-tight text-(--color-text)">{title}</Tag>
   {intro && <p class="mt-5 text-(--color-text-muted) text-lg leading-relaxed">{intro}</p>}

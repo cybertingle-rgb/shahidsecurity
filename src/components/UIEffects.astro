@@ -98,4 +98,55 @@
   // file-level comment above for why.
   (window as any).shahidToast = showToast;
   (window as any).shahidConfetti = burstConfetti;
+
+  // Shared scroll-reveal observer for every .reveal-up element on the
+  // page (SectionHeading, card grids, etc. — see .reveal-up in
+  // global.css). One observer for the whole page rather than one per
+  // component instance. Under reduced motion, global.css already shows
+  // everything at full opacity with no transition, so this is a no-op
+  // there in practice — observing anyway costs nothing and keeps the
+  // logic in one place rather than branching here too.
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
+  );
+  document.querySelectorAll('.reveal-up').forEach((el) => revealObserver.observe(el));
+
+  // Belt-and-braces fallback alongside the observer above: a cheap,
+  // rAF-throttled scroll check that reveals anything already on/near
+  // screen. The observer alone is correct and sufficient for ordinary
+  // scrolling, but content disappearing is a bad enough failure mode
+  // that it's worth not depending on a single mechanism for it — e.g. a
+  // same-page anchor jump or programmatic scroll that some browser or
+  // assistive-tech code path fires without a normal scroll event
+  // sequence. Stops once nothing is left to reveal.
+  let fallbackTicking = false;
+  function revealNearViewport() {
+    fallbackTicking = false;
+    const pending = document.querySelectorAll('.reveal-up:not(.is-revealed)');
+    if (pending.length === 0) {
+      window.removeEventListener('scroll', onScrollFallback);
+      return;
+    }
+    pending.forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight) {
+        el.classList.add('is-revealed');
+        revealObserver.unobserve(el);
+      }
+    });
+  }
+  function onScrollFallback() {
+    if (fallbackTicking) return;
+    fallbackTicking = true;
+    requestAnimationFrame(revealNearViewport);
+  }
+  window.addEventListener('scroll', onScrollFallback, { passive: true });
+  revealNearViewport();
 </script>

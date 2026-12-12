@@ -95,6 +95,13 @@ const allJsonLd = [
          actual toggle button + persisting a change after this runs. -->
     <script is:inline>
       (function () {
+        // Marks JS as active so global.css can scope .reveal-up's
+        // hide-until-scrolled-into-view behavior to `html.js` only —
+        // without this, a visitor with JS disabled (or a script error
+        // before UIEffects.astro's observer attaches) would be stuck
+        // with that content at opacity:0 forever, since nothing would
+        // ever add the .is-revealed class that undoes it.
+        document.documentElement.classList.add('js');
         try {
           var stored = localStorage.getItem('shahid-theme');
           var wantsLight =

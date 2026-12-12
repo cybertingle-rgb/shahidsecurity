@@ -1065,6 +1065,46 @@
   .confetti-piece-4 {
     background: var(--color-success-soft);
   }
+
+  /* Scroll-triggered reveal — fade/rise in once an element crosses into
+   * the viewport, via the shared IntersectionObserver in UIEffects.astro
+   * (adds .is-revealed; never removes it, so this only ever plays once
+   * per element per page load). Scoped to html.js (set by an inline
+   * script in BaseLayout.astro's <head>, before anything else runs) so
+   * that with JS disabled, or if a script error ever stops
+   * UIEffects.astro's observer from attaching, content simply renders
+   * at its normal opacity instead of staying invisible forever with
+   * nothing left to add .is-revealed. Reduced-motion users also get the
+   * fully-visible state immediately rather than waiting on motion that
+   * won't play. */
+  html.js .reveal-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Specificity note: this must stay at least as specific as the
+   * html.js .reveal-up rule above (an extra class makes it more so) —
+   * a plain `.reveal-up.is-revealed` here was once tried and silently
+   * lost to that rule despite .is-revealed being present, since
+   * `html.js .reveal-up` (1 type + 2 classes) outranks
+   * `.reveal-up.is-revealed` (0 types + 2 classes) regardless of
+   * source order. Confirmed by computed-style inspection: class
+   * present, opacity still 0. */
+  html.js .reveal-up.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-up {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
 }
 
 @keyframes scan-sweep {
