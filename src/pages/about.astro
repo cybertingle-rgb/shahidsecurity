@@ -5,7 +5,7 @@ import SectionHeading from '@/components/SectionHeading.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import CTABand from '@/components/CTABand.astro';
 import CaseStudyCard from '@/components/CaseStudyCard.astro';
-import TerminalTips from '@/components/TerminalTips.astro';
+import InfoPanel from '@/components/InfoPanel.astro';
 import { Icon } from 'astro-icon/components';
 import { getCollection } from 'astro:content';
 import { site } from '@/lib/site';
@@ -72,10 +72,10 @@ const values = [
 ];
 
 const aboutTips = [
-  { cmd: 'whoami', note: `${site.founder} — Founder, Shahid Security` },
-  { cmd: 'cat background.txt', note: `Cybersecurity & SOC analyst since ${site.founderExperienceSince}` },
-  { cmd: 'cat final-year-project.txt', note: 'Attack study on an IoT-based smart campus system' },
-  { cmd: 'cat philosophy.txt', note: `"${site.taglineSecondary}"` },
+  { icon: 'lucide:user', note: `${site.founder} — Founder, Shahid Security` },
+  { icon: 'lucide:briefcase', note: `Cybersecurity & SOC analyst since ${site.founderExperienceSince}` },
+  { icon: 'lucide:graduation-cap', note: 'Final-year project: attack study on an IoT-based smart campus system' },
+  { icon: 'lucide:quote', note: `"${site.taglineSecondary}"` },
 ];
 
 const jsonLd = [personSchema()];
@@ -114,13 +114,13 @@ const yearsExperience = new Date().getFullYear() - site.founderExperienceSince;
       </picture>
       <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <SectionHeading as="h1" eyebrow="// about" title="About Shahid Security" />
+          <SectionHeading as="h1" eyebrow="about" title="About Shahid Security" />
           <p class="mt-6 border-l-2 border-(--color-neon) pl-4 font-display text-xl italic text-(--color-text)">
             "{site.taglineSecondary}"
           </p>
         </div>
         <div class="hidden shrink-0 lg:block">
-          <TerminalTips label="whoami" tips={aboutTips} />
+          <InfoPanel title="about" items={aboutTips} />
         </div>
       </div>
     </div>
@@ -150,7 +150,7 @@ const yearsExperience = new Date().getFullYear() - site.founderExperienceSince;
   </Section>
 
   <Section class="pt-0">
-    <div class="glass-card corner-brackets grid gap-8 p-8 sm:grid-cols-[auto_1fr] sm:items-center">
+    <div class="glass-card corner-brackets reveal-up grid gap-8 p-8 sm:grid-cols-[auto_1fr] sm:items-center">
       <picture>
         <source srcset="/brand/founder-photo.webp" type="image/webp" />
         <img
@@ -197,7 +197,7 @@ const yearsExperience = new Date().getFullYear() - site.founderExperienceSince;
 
   <Section>
     <SectionHeading
-      eyebrow="// cybersecurity expertise"
+      eyebrow="cybersecurity expertise"
       title="Meet Muhammad Shahid Iqbal"
       intro="Founder & Cybersecurity Consultant — who's actually performing your assessment."
     />
@@ -210,7 +210,7 @@ const yearsExperience = new Date().getFullYear() - site.founderExperienceSince;
 
     <div class="mt-12 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
       <div>
-        <h3 class="eyebrow">// career timeline</h3>
+        <h3 class="eyebrow">career timeline</h3>
         <ol class="mt-4 space-y-6 border-l border-(--color-border) pl-6">
           {timeline.map((item) => (
             <li class="relative">
@@ -228,7 +228,7 @@ const yearsExperience = new Date().getFullYear() - site.founderExperienceSince;
         </ol>
       </div>
       <div>
-        <h3 class="eyebrow">// education &amp; training</h3>
+        <h3 class="eyebrow">education &amp; training</h3>
         <ul class="mt-4 space-y-2.5">
           {education.map((item) => (
             <li class="flex gap-2 text-sm leading-relaxed text-(--color-text-muted)">
@@ -244,10 +244,10 @@ const yearsExperience = new Date().getFullYear() - site.founderExperienceSince;
   </Section>
 
   <Section>
-    <SectionHeading eyebrow="// values" title="What we stand for" />
+    <SectionHeading eyebrow="values" title="What we stand for" />
     <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {values.map((v) => (
-        <div class="glass-card p-6">
+        <div class="glass-card reveal-up p-6">
           <h3 class="font-display text-base font-semibold text-(--color-text)">{v.title}</h3>
           <p class="mt-2 text-sm leading-relaxed text-(--color-text-muted)">{v.text}</p>
         </div>
@@ -257,7 +257,7 @@ const yearsExperience = new Date().getFullYear() - site.founderExperienceSince;
 
   {caseStudies.length > 0 && (
     <Section>
-      <SectionHeading eyebrow="// case studies" title="Real work, real results" intro="Real, anonymised work: the challenge, what we did, and the measurable result." />
+      <SectionHeading eyebrow="case studies" title="Real work, real results" intro="Real, anonymised work: the challenge, what we did, and the measurable result." />
       <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {caseStudies.map((cs) => (
           <CaseStudyCard

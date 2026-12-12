@@ -33,13 +33,13 @@ const path = `/blog/tag/${tag}/`;
         { name: `#${tag}`, path },
       ]}
     />
-    <SectionHeading as="h1" eyebrow="// tag" title={`#${tag}`} />
+    <SectionHeading as="h1" eyebrow="tag" title={`#${tag}`} />
   </Section>
 
   <Section class="pt-0">
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {posts.map((post) => (
-        <a href={`/blog/${post.id}/`} class="glass-card corner-brackets block p-6">
+        <a href={`/blog/${post.id}/`} class="glass-card reveal-up corner-brackets block p-6">
           <h2 class="font-display text-lg font-semibold text-(--color-text)">{post.data.title}</h2>
           <p class="mt-2 text-sm leading-relaxed text-(--color-text-muted)">
             {post.data.description}

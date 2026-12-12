@@ -71,7 +71,7 @@ const stages: RoadmapStage[] = (await fetchRoadmap()) ?? [];
     />
     <SectionHeading
       as="h1"
-      eyebrow="// cybersecurity roadmap"
+      eyebrow="cybersecurity roadmap"
       title="One path through cybersecurity — not the only one"
       intro="This shows one common path through cybersecurity, not the only one. Depending on your background, you may already have several of these skills, want to specialise earlier, or take a different order entirely. Prerequisites are noted where they genuinely matter; everything else is a suggestion."
     />
@@ -83,8 +83,8 @@ const stages: RoadmapStage[] = (await fetchRoadmap()) ?? [];
     )}
     <ol class="grid gap-6 sm:grid-cols-2">
       {stages.map((stage) => (
-        <li class="glass-card corner-brackets p-6">
-          <span class="font-mono text-xs text-(--color-text-muted)">{`// level ${stage.levelNumber}`}</span>
+        <li class="glass-card reveal-up corner-brackets p-6">
+          <span class="text-xs font-semibold text-(--color-neon-soft)">{`Level ${stage.levelNumber}`}</span>
           <h2 class="mt-2 font-display text-lg font-semibold text-(--color-text)">{stage.title}</h2>
           {stage.description && <p class="mt-2 text-sm leading-relaxed text-(--color-text-muted)">{stage.description}</p>}
           {stage.prerequisitesText && (

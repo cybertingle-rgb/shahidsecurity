@@ -41,7 +41,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
         </svg>
       </button>
     </div>
-    <p class="news-popup-eyebrow">// FROM THE NEWS</p>
+    <p class="news-popup-eyebrow">From the news</p>
     <h3 class="news-popup-title" data-news-popup-title>Read the latest news about cybersecurity</h3>
     <p class="news-popup-desc" data-news-popup-desc>Fresh, verified breakdowns of real breaches, CVEs, and AI security trends — not hype.</p>
     <a href="/blog/" class="news-popup-link" data-news-popup-link>Read this post →</a>
@@ -226,7 +226,8 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
 
   .news-popup-eyebrow {
     margin: 0 0 0.3rem;
-    font-family: var(--font-mono);
+    font-weight: 600;
+    text-transform: uppercase;
     font-size: 0.65rem;
     letter-spacing: 0.1em;
     color: var(--color-neon-soft);
@@ -259,7 +260,6 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    font-family: var(--font-mono);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.02em;

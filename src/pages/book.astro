@@ -4,13 +4,13 @@ import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import BookingForm from '@/components/BookingForm.astro';
-import TerminalTips from '@/components/TerminalTips.astro';
+import InfoPanel from '@/components/InfoPanel.astro';
 
 const bookingTips = [
-  { cmd: 'cat ./before-the-call.md', note: 'Have your domain, hosting provider, and main concern ready' },
-  { cmd: 'whoami --role', note: "No wrong answer — we tailor the call to your technical level" },
-  { cmd: 'echo $CONSULTATION_FEE', note: 'One fixed, fully disclosed fee — no surprise add-ons after' },
-  { cmd: 'date --next-available', note: 'Pick any open slot; we confirm by email within 24h' },
+  { icon: 'lucide:clipboard-list', note: 'Have your domain, hosting provider, and main concern ready' },
+  { icon: 'lucide:users', note: "No wrong answer — we tailor the call to your technical level" },
+  { icon: 'lucide:receipt', note: 'One fixed, fully disclosed fee — no surprise add-ons after' },
+  { icon: 'lucide:calendar-check', note: 'Pick any open slot; we confirm by email within 24h' },
 ];
 ---
 
@@ -31,7 +31,7 @@ const bookingTips = [
       <div>
         <SectionHeading
           as="h1"
-          eyebrow="// book"
+          eyebrow="book"
           title="Book a consultation"
           intro="Pick a time that suits you. We'll discuss your setup, your concerns, and recommend the right package — not a sales pitch. A fixed consultation fee applies, shown below before you submit."
         />
@@ -40,13 +40,13 @@ const bookingTips = [
         </p>
       </div>
       <div class="hidden lg:block">
-        <TerminalTips label="book --prep" tips={bookingTips} />
+        <InfoPanel title="book" items={bookingTips} />
       </div>
     </div>
   </Section>
 
   <Section class="pt-0">
-    <div class="glass-card corner-brackets max-w-xl p-6 sm:p-8">
+    <div class="glass-card corner-brackets reveal-up max-w-xl p-6 sm:p-8">
       <BookingForm />
     </div>
   </Section>

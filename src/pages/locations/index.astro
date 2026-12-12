@@ -26,7 +26,7 @@ const regions = [
     <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'Locations', path }]} />
     <SectionHeading
       as="h1"
-      eyebrow="// locations"
+      eyebrow="locations"
       title="Cybersecurity Services by Location"
       intro="Shahid Security is a remote-first practice registered in Islamabad, serving businesses directly in these markets. Each page below covers what's genuinely different about that market — regulatory context, realistic scope, and what we don't claim — not the same page with a city name swapped."
     />
@@ -35,7 +35,7 @@ const regions = [
   <Section class="pt-0">
     <div class="grid gap-6 sm:grid-cols-2">
       {regions.map((r) => (
-        <a href={r.href} class="glass-card corner-brackets block p-6 hover:border-(--color-neon-soft)/40">
+        <a href={r.href} class="glass-card reveal-up corner-brackets block p-6 hover:border-(--color-neon-soft)/40">
           <h2 class="font-display text-lg font-semibold text-(--color-text)">{r.name}</h2>
           <p class="mt-2 text-sm text-(--color-text-muted)">{r.blurb}</p>
           <span class="mt-4 inline-flex items-center gap-2 text-sm text-(--color-neon-soft)">

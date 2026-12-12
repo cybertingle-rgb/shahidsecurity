@@ -53,7 +53,7 @@ if (faq) jsonLd.push(faq);
     />
     <SectionHeading
       as="h1"
-      eyebrow="// industries"
+      eyebrow="industries"
       title={`Cybersecurity for ${industry.data.title}`}
       intro={industry.data.tagline}
     />
@@ -113,7 +113,7 @@ if (faq) jsonLd.push(faq);
         )}
       </div>
 
-      <aside class="glass-card corner-brackets h-fit p-6">
+      <aside class="glass-card reveal-up corner-brackets h-fit p-6">
         <h2 class="font-display text-base font-semibold text-(--color-text)">Relevant services</h2>
         <ul class="mt-4 space-y-3">
           {relevantServices.map((s) => (
@@ -134,10 +134,10 @@ if (faq) jsonLd.push(faq);
 
   {relatedArticles.length > 0 && (
     <Section>
-      <SectionHeading eyebrow="// FROM THE BLOG" title="Further reading" />
+      <SectionHeading eyebrow="FROM THE BLOG" title="Further reading" />
       <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {relatedArticles.slice(0, 3).map((post) => (
-          <a href={`/blog/${post.id}/`} class="glass-card corner-brackets block p-6">
+          <a href={`/blog/${post.id}/`} class="glass-card reveal-up corner-brackets block p-6">
             <h3 class="font-display text-base font-semibold text-(--color-text)">{post.data.title}</h3>
             <p class="mt-2 text-sm leading-relaxed text-(--color-text-muted)">{post.data.description}</p>
           </a>

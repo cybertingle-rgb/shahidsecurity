@@ -110,7 +110,7 @@ const jsonLd = [faqSchema(faqItems.map((item) => ({ question: item.q, answer: it
       <div>
         <SectionHeading
           as="h1"
-          eyebrow="// learn with shahid"
+          eyebrow="learn with shahid"
           title="Learn cybersecurity, guided by a working practitioner"
           intro="A student dashboard, a structured roadmap, and a real community — not another abandoned course platform. Built and maintained by the same person running Shahid Security's client work."
         />
@@ -127,10 +127,10 @@ const jsonLd = [faqSchema(faqItems.map((item) => ({ question: item.q, answer: it
   </Section>
 
   <Section class="pt-0" bordered>
-    <SectionHeading eyebrow="// what you get" title="Everything lives in one dashboard" />
+    <SectionHeading eyebrow="what you get" title="Everything lives in one dashboard" />
     <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {highlights.map((item) => (
-        <div class="glass-card p-6">
+        <div class="glass-card reveal-up p-6">
           <Icon name={item.icon} class="size-6 text-(--color-neon)" aria-hidden="true" />
           <h3 class="mt-4 font-display text-base font-semibold text-(--color-text)">{item.title}</h3>
           <p class="mt-2 text-sm leading-relaxed text-(--color-text-muted)">{item.text}</p>
@@ -140,7 +140,7 @@ const jsonLd = [faqSchema(faqItems.map((item) => ({ question: item.q, answer: it
   </Section>
 
   <Section class="pt-0" bordered>
-    <SectionHeading eyebrow="// explore" title="See the roadmap, courses, and pricing" />
+    <SectionHeading eyebrow="explore" title="See the roadmap, courses, and pricing" />
     <div class="mt-8 flex flex-wrap gap-4">
       <Button href="/learn/roadmap/" variant="secondary">Cybersecurity roadmap</Button>
       <Button href="https://shahidsecurity.com/learn/courses" variant="secondary">Course catalog</Button>
@@ -149,21 +149,21 @@ const jsonLd = [faqSchema(faqItems.map((item) => ({ question: item.q, answer: it
   </Section>
 
   <Section class="pt-0">
-    <SectionHeading eyebrow="// how it works" title="Four steps to get started" />
+    <SectionHeading eyebrow="how it works" title="Four steps to get started" />
     <div class="mt-10">
       <ProcessSteps steps={steps} />
     </div>
   </Section>
 
   <Section class="pt-0" bordered>
-    <SectionHeading eyebrow="// faq" title="Frequently asked questions" />
+    <SectionHeading eyebrow="faq" title="Frequently asked questions" />
     <div class="mt-10 max-w-3xl">
       <FAQ items={faqItems} />
     </div>
   </Section>
 
   <Section>
-    <div class="glass-card corner-brackets relative overflow-hidden p-10 text-center sm:p-14">
+    <div class="glass-card reveal-up corner-brackets relative overflow-hidden p-10 text-center sm:p-14">
       <div class="learn-cta-glow pointer-events-none absolute inset-0 opacity-40"></div>
       <div class="relative">
         <h2 class="font-display text-2xl font-semibold text-(--color-text) sm:text-3xl">

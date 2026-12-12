@@ -27,7 +27,7 @@ const caseStudies = (await getCollection('caseStudies', ({ data }) => !data.draf
         { name: 'Case Studies', path: '/case-studies/' },
       ]}
     />
-    <SectionHeading as="h1" eyebrow="// case studies" title="Real work, real results" />
+    <SectionHeading as="h1" eyebrow="case studies" title="Real work, real results" />
   </Section>
 
   <Section class="pt-0">
@@ -44,8 +44,8 @@ const caseStudies = (await getCollection('caseStudies', ({ data }) => !data.draf
         ))}
       </div>
     ) : (
-      <div class="glass-card corner-brackets p-10 text-center">
-        <p class="eyebrow">// coming soon</p>
+      <div class="glass-card reveal-up corner-brackets p-10 text-center">
+        <p class="eyebrow">coming soon</p>
         <h2 class="mt-3 font-display text-2xl font-semibold text-(--color-text)">
           Case studies are on the way.
         </h2>

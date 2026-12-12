@@ -4,52 +4,47 @@
 @import '@fontsource-variable/jetbrains-mono';
 
 @theme {
-  /* Cinematic indigo/violet/amber palette (2026-11 redesign) — the exact
-     brand tokens from the creative brief. Remapped onto the SAME variable
-     names the old green/blue-neon theme used, rather than renamed, so
-     every component sitewide (buttons, borders, glows, the Matrix cursor,
-     pricing cards, Luna, the social rail…) picks up the new identity
-     automatically through its existing color-mix()/var() references —
-     no component-by-component rewiring. The role each token plays is
-     unchanged; only its hue is new.
+  /* Dark glassmorphism / premium-SaaS palette (2026-12 redesign) —
+     replaces the earlier cinematic indigo/violet/amber brand identity
+     entirely, per explicit direction: a darker neutral base plus a set
+     of soft pastel accents (yellow/purple/green/blue/orange) used the
+     way a modern dashboard product uses them — one dominant accent
+     (purple, --color-neon) for primary interactive elements, the rest
+     used sparingly to distinguish specific tiles/categories rather than
+     painted across the whole site. Same variable names as before are
+     kept so every existing component picks up the new identity through
+     its existing var()/color-mix() references, with no
+     component-by-component rewiring — only the hex values changed.
      Primary background: */
-  --color-bg: #1a1a1f;
-  /* Elevated/alternate section backgrounds — blended toward the brief's
-     deep-indigo secondary background (#2d2b55) without going fully flat
-     indigo everywhere, which read as too heavy at large areas. */
-  --color-bg-elevated: #211f2d;
-  --color-surface: #252236;
-  --color-border: #332f4a;
-  --color-border-strong: #4a4470;
-  /* Warm off-white — primary heading/text color per the brief, toned
-     down from the brief's original pastel-gold (#f0d9b5, ~66% saturation)
-     after the owner flagged the site reading as "too yellow" once this
-     color is covering every heading and most body copy, not just small
-     accents. Same hue family (~40°, warm) and similar lightness, but
-     ~37% saturation instead — recognizably warm/cream rather than cold
-     white, without looking tinted yellow at paragraph scale. */
-  --color-text: #ede6d8;
-  /* Muted warm-neutral variant of the cream for secondary/body text —
-     desaturated enough to recede behind headings set in the full cream. */
-  --color-text-muted: #b3a68e;
-  /* Violet — "primary buttons" / primary interactive accent per the
-     brief (was electric blue). */
-  --color-neon: #6a5acd;
-  /* Mauve — "hover states" per the brief (was a brighter blue). */
-  --color-neon-soft: #a678b9;
-  --color-neon-dim: rgba(106, 90, 205, 0.16);
-  /* Ambient background orbs (AmbientOrbs.astro) — violet/mauve duo,
-     matching the brief's "subtle violet and amber lighting in selected
-     sections" ambient-glow guidance. */
-  --color-orb-purple: #6a5acd;
-  --color-orb-blue: #a678b9;
-  /* Amber — "important CTA buttons" / "active indicators" per the brief.
-     Drives .btn-primary's gradient (was the old success green) — the
-     site's one warm, high-energy accent, used sparingly by design. */
-  --color-success: #f4a62a;
-  --color-success-soft: #ffc966;
+  --color-bg: #111720;
+  --color-bg-elevated: #171d27;
+  --color-surface: #1b222d;
+  --color-border: #262e3a;
+  --color-border-strong: #39424f;
+  --color-text: #f2f3f5;
+  --color-text-muted: #a8b0bc;
+  /* Pastel purple — the one dominant brand accent (primary buttons,
+     links, borders, focus rings). */
+  --color-neon: #b98aef;
+  --color-neon-soft: #cbb0f5;
+  --color-neon-dim: rgba(185, 138, 239, 0.16);
+  /* Ambient background orbs (AmbientOrbs.astro) — purple/blue duo. */
+  --color-orb-purple: #b98aef;
+  --color-orb-blue: #83d6f3;
+  /* Soft yellow — the other prominent accent, used for primary CTAs and
+     "active"/positive indicators (mirrors the old amber's role). */
+  --color-success: #f8d957;
+  --color-success-soft: #fde896;
   --color-danger: #ff3b5c;
-  --color-warn: #ffb020;
+  --color-warn: #ff9d64;
+  /* Extra pastel accents, used sparingly to color-code distinct
+     stat tiles/categories (e.g. the homepage's trust-tile grid) rather
+     than painted broadly across the site. */
+  --color-accent-yellow: #f8d957;
+  --color-accent-purple: #b98aef;
+  --color-accent-green: #a7e96b;
+  --color-accent-blue: #83d6f3;
+  --color-accent-orange: #ff9d64;
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, sans-serif;
@@ -66,19 +61,19 @@
     color-scheme: dark;
   }
 
-  /* Light mode (2026-12 addition) — same brand hues (violet/mauve/amber)
+  /* Light mode — same pastel accents (purple/yellow/green/blue/orange)
      as the dark palette above, inverted: light backgrounds, dark text.
      Deliberately NOT a from-scratch light palette — the accent colors
      (--color-neon, --color-neon-soft, --color-orb-purple/blue,
-     --color-success*, --color-danger, --color-warn) are left untouched
-     here and simply cascade down from the @theme block, so every
-     component that already references them stays on-brand in both
-     themes automatically. Only the neutrals (bg/surface/border/text)
-     get a light-mode value. Toggled via [data-theme] on <html>, set
-     before first paint by the inline script in BaseLayout.astro's
-     <head> (see that file) to avoid a flash of the wrong theme — this
-     selector only ever matters after that script (or the toggle) has
-     already run. */
+     --color-success*, --color-danger, --color-warn, --color-accent-*)
+     are left untouched here and simply cascade down from the @theme
+     block, so every component that already references them stays
+     on-brand in both themes automatically. Only the neutrals
+     (bg/surface/border/text) get a light-mode value. Toggled via
+     [data-theme] on <html>, set before first paint by the inline script
+     in BaseLayout.astro's <head> (see that file) to avoid a flash of
+     the wrong theme — this selector only ever matters after that
+     script (or the toggle) has already run. */
   :root[data-theme='light'] {
     color-scheme: light;
     --color-bg: #f6f4fb;
@@ -88,7 +83,7 @@
     --color-border-strong: #c7bee0;
     --color-text: #201e2c;
     --color-text-muted: #5b5770;
-    --color-neon-dim: rgba(106, 90, 205, 0.12);
+    --color-neon-dim: rgba(185, 138, 239, 0.14);
   }
 
   * {
@@ -162,19 +157,16 @@
   }
 
   .eyebrow {
-    font-family: var(--font-mono);
+    /* Sans, not mono — small-caps labels in a monospace font read as a
+       terminal/hacker motif, which the site has moved away from. The
+       "// "/"> " prefixes this label used to carry as literal text
+       content were removed at each call site for the same reason. */
+    font-family: var(--font-sans);
     font-size: 0.75rem;
+    font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    /* White, not the accent blue — this is a small-caps label, not a link,
-       and at this size/weight the accent color read as low-contrast and
-       hard to read against the dark background. */
-    color: var(--color-text);
-  }
-
-  .prompt::before {
-    content: '> ';
-    color: var(--color-neon);
+    color: var(--color-neon-soft);
   }
 
   /* Ambient color wash under every card/content box sitewide — the same
@@ -248,27 +240,17 @@
       inset 0 1px 0 0 color-mix(in oklab, white 8%, transparent);
   }
 
+  /* .corner-brackets is still applied across ~28 templates (it used to
+     draw a terminal/HUD-style ⌜⌟ corner mark via these pseudo-elements)
+     — removing the class from every one of those is unnecessary churn
+     when neutering it here does the same thing in one place: the class
+     renders nothing now, by design, as part of moving away from the
+     terminal/hacker visual language entirely. Left defined (rather than
+     deleted) so no template needs touching and nothing errors if a
+     future page still reaches for the class out of habit. */
   .corner-brackets::before,
   .corner-brackets::after {
-    font-family: var(--font-mono);
-    color: var(--color-neon);
-    opacity: 0.6;
-    position: absolute;
-    font-size: 1.1rem;
-    line-height: 1;
-    pointer-events: none;
-  }
-
-  .corner-brackets::before {
-    content: '⌜';
-    top: 0.5rem;
-    left: 0.5rem;
-  }
-
-  .corner-brackets::after {
-    content: '⌟';
-    bottom: 0.5rem;
-    right: 0.5rem;
+    content: none;
   }
 
   .btn {

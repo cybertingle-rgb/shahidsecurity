@@ -64,14 +64,14 @@ function formatAmount(amountMinorUnits: number, currencyCode: string): string {
         { name: 'Pricing', path: '/learn/pricing/' },
       ]}
     />
-    <SectionHeading as="h1" eyebrow="// pricing" title="Simple, transparent pricing" intro="Create an account, then complete payment (online or manual bank transfer) from your dashboard." />
+    <SectionHeading as="h1" eyebrow="pricing" title="Simple, transparent pricing" intro="Create an account, then complete payment (online or manual bank transfer) from your dashboard." />
   </Section>
 
   <Section class="pt-0">
     {products.length === 0 && <p class="text-(--color-text-muted)">Pricing hasn't been published yet — check back soon.</p>}
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" id="pricing-grid">
       {products.map((p) => (
-        <div class="glass-card corner-brackets p-6 text-center" data-product-name={p.name}>
+        <div class="glass-card reveal-up corner-brackets p-6 text-center" data-product-name={p.name}>
           <p class="font-display text-base font-semibold text-(--color-text)">{p.name}</p>
           <p class="mt-3 font-display text-3xl font-semibold text-(--color-text)" data-price-primary>{formatAmount(p.amount, p.currencyCode)}</p>
           <p class="mt-1 text-xs text-(--color-text-muted)" data-price-localized></p>

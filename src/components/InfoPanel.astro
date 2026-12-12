@@ -1,0 +1,41 @@
+---
+// Small glass-card list of real, short facts — replaces the old
+// terminal-styled "TerminalTips" cards (shahid@security:~$ prompts,
+// fake cmd/note pairs). Same real content, plain presentation: an icon
+// chip, a label, and a one-line note. Fills the same narrow-column gap
+// next to taller flowing text without any terminal chrome.
+import { Icon } from 'astro-icon/components';
+
+interface InfoItem {
+  icon: string;
+  note: string;
+}
+
+interface Props {
+  title: string;
+  items: InfoItem[];
+}
+
+const { title, items } = Astro.props;
+---
+
+<div class="info-panel glass-card reveal-up p-5 sm:p-6">
+  <p class="eyebrow mb-4">{title}</p>
+  <ul class="flex flex-col gap-4">
+    {items.map((item) => (
+      <li class="flex items-start gap-3">
+        <span class="info-panel-icon mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full">
+          <Icon name={item.icon} class="size-3.5" aria-hidden="true" />
+        </span>
+        <span class="text-sm leading-relaxed text-(--color-text-muted)">{item.note}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .info-panel-icon {
+    color: var(--color-neon);
+    background: var(--color-neon-dim);
+  }
+</style>

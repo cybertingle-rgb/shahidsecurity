@@ -26,7 +26,7 @@ const industries = (await getCollection('industries')).sort((a, b) => a.data.ord
     />
     <SectionHeading
       as="h1"
-      eyebrow="// industries"
+      eyebrow="industries"
       title="Security scoped to your industry"
       intro="Every industry has a different attack surface and a different set of things that can't go wrong. Here's how that maps to what we do."
     />
@@ -35,7 +35,7 @@ const industries = (await getCollection('industries')).sort((a, b) => a.data.ord
   <Section class="pt-0">
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {industries.map((ind) => (
-        <a href={`/industries/${ind.id}/`} class="glass-card corner-brackets block p-6 transition-colors hover:border-(--color-neon-soft)">
+        <a href={`/industries/${ind.id}/`} class="glass-card corner-brackets reveal-up block p-6 transition-colors hover:border-(--color-neon-soft)">
           <Icon name={ind.data.icon} class="size-6 text-(--color-neon)" aria-hidden="true" />
           <h2 class="mt-3 font-display text-lg font-semibold text-(--color-text)">{ind.data.title}</h2>
           <p class="mt-2 text-sm leading-relaxed text-(--color-text-muted)">{ind.data.tagline}</p>

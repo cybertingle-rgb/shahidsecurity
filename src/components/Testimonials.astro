@@ -119,7 +119,7 @@ const track = [...reviews, ...reviews];
 <div class="testimonials-wrap">
   <div class="testimonials-track">
     {track.map((review, index) => (
-      <article class="testimonial-card glass-card" aria-hidden={index >= reviews.length ? 'true' : undefined}>
+      <article class="testimonial-card glass-card reveal-up" aria-hidden={index >= reviews.length ? 'true' : undefined}>
         <div class="testimonial-stars" aria-label={`${review.rating} out of 5 stars`}>
           {Array.from({ length: 5 }).map((_, i) => (
             <svg viewBox="0 0 20 20" fill={i < review.rating ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.2" aria-hidden="true">

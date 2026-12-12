@@ -166,7 +166,7 @@ if (faq) jsonLd.push(faq);
   <section class="container-page pt-8 pb-6 sm:pt-10">
     <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing/' }]} />
     <div class="max-w-2xl">
-      <p class="eyebrow">// cybersecurity services & plans</p>
+      <p class="eyebrow">cybersecurity services & plans</p>
       <h1 class="mt-3 font-display text-3xl font-semibold text-(--color-text) sm:text-4xl">
         Cybersecurity Protection That Scales With Your Business
       </h1>
@@ -212,12 +212,6 @@ if (faq) jsonLd.push(faq);
     <div class="mt-6 grid gap-5 lg:grid-cols-4 [perspective:1600px]">
       {assurancePlans.map((plan) => (
         <div class:list={['pricing-card corner-brackets', plan.isRecommended && 'pricing-card--recommended']} data-plan-slug={plan.slug}>
-          <div class="pricing-card__bar" aria-hidden="true">
-            <span class="pricing-card__dot"></span>
-            <span class="pricing-card__dot"></span>
-            <span class="pricing-card__dot"></span>
-            <span class="pricing-card__bar-label">// {plan.slug.toUpperCase().replace(/-/g, '_')}</span>
-          </div>
           {plan.isRecommended && <p class="pricing-card__badge">Recommended</p>}
           <h3 class="font-display text-lg font-semibold text-(--color-text)">{plan.name}</h3>
           {plan.targetAudience && <p class="mt-1 text-xs text-(--color-text-muted)">{plan.targetAudience}</p>}
@@ -318,12 +312,6 @@ if (faq) jsonLd.push(faq);
     <div class="mt-6 grid gap-5 lg:grid-cols-3">
       {managedPlans.map((plan) => (
         <div class="pricing-card corner-brackets" data-plan-slug={plan.slug}>
-          <div class="pricing-card__bar" aria-hidden="true">
-            <span class="pricing-card__dot"></span>
-            <span class="pricing-card__dot"></span>
-            <span class="pricing-card__dot"></span>
-            <span class="pricing-card__bar-label">// {plan.slug.toUpperCase().replace(/-/g, '_')}</span>
-          </div>
           <h3 class="font-display text-lg font-semibold text-(--color-text)">{plan.name}</h3>
           <p class="mt-4 flex items-baseline gap-1">
             {plan.isStartingAtPrice && <span class="text-xs text-(--color-text-muted)">From</span>}
@@ -492,23 +480,11 @@ if (faq) jsonLd.push(faq);
     flex-direction: column;
     padding: 1.5rem;
     border-radius: 1.25rem;
-    /* .corner-brackets (global.css) positions its ⌜⌟ pseudo-elements
-       absolutely within the nearest positioned ancestor — this is it.
-       The HUD/terminal-frame touch from the reference design, reusing
-       the same accent every other bracketed panel on the site already
-       uses, rather than a one-off new treatment just for this page. */
+    /* .corner-brackets (global.css) no longer draws anything (content:
+       none) — kept only so this still picks up the shared positioning. */
     position: relative;
     overflow: hidden;
     background:
-      /* Faint CRT/terminal scanline texture — the "data readout" feel
-         from the reference mockup, kept subtle enough not to compete
-         with the actual price/feature text sitting on top of it. */
-      repeating-linear-gradient(
-        0deg,
-        color-mix(in oklab, var(--color-neon) 5%, transparent) 0px,
-        transparent 1px,
-        transparent 3px
-      ),
       linear-gradient(165deg, color-mix(in oklab, white 6%, transparent), transparent 40%),
       /* Ambient color wash, same technique and reasoning as .glass-card
          in global.css — static, contained by this card's own
@@ -529,41 +505,6 @@ if (faq) jsonLd.push(faq);
       transform 220ms ease,
       border-color 220ms ease,
       box-shadow 220ms ease;
-  }
-
-  /* Terminal/HUD title bar — status dots + a mono "device id" label,
-     reusing the site's existing terminal motif (shahid@security:~$,
-     // eyebrows) rather than inventing a new visual language. */
-  .pricing-card__bar {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin: -0.25rem -0.25rem 1rem -0.25rem;
-    padding: 0.4rem 0.6rem;
-    border-radius: 0.6rem;
-    background: color-mix(in oklab, black 22%, transparent);
-    border: 1px solid color-mix(in oklab, var(--color-neon-soft) 14%, transparent);
-  }
-
-  .pricing-card__dot {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--color-neon) 55%, transparent);
-    box-shadow: 0 0 6px 0 color-mix(in oklab, var(--color-neon) 70%, transparent);
-  }
-
-  .pricing-card__dot:last-of-type {
-    background: var(--color-success, var(--color-neon));
-    box-shadow: 0 0 6px 0 color-mix(in oklab, var(--color-success, var(--color-neon)) 70%, transparent);
-  }
-
-  .pricing-card__bar-label {
-    margin-left: 0.3rem;
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.03em;
-    color: var(--color-text-muted);
   }
 
   .pricing-card:hover {
@@ -613,7 +554,7 @@ if (faq) jsonLd.push(faq);
     margin-bottom: 0.5rem;
     padding: 0.2rem 0.65rem;
     border-radius: 999px;
-    font-family: var(--font-mono);
+    font-weight: 700;
     font-size: 0.65rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;

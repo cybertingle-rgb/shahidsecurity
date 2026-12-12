@@ -97,9 +97,10 @@ const columns = [
 ];
 ---
 
-<footer class="border-t border-(--color-border) bg-(--color-bg-elevated)">
-  <div class="container-page py-16">
-    <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+<footer class="footer-glass relative overflow-hidden border-t border-(--color-border)">
+  <div class="footer-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="container-page relative py-16">
+    <div class="reveal-up grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
       <div class="col-span-2 lg:col-span-1">
         <a href="/" aria-label="Shahid Security home" class="block">
           <picture class="hidden sm:block">
@@ -195,3 +196,26 @@ const columns = [
     </div>
   </div>
 </footer>
+
+<style>
+  /* Same frosted-glass identity as .glass-panel (global.css), applied
+   * directly here rather than via that class — the footer needs
+   * overflow-hidden for .footer-glow below, which .glass-panel doesn't
+   * set (most of its other uses are small enough that clipping never
+   * mattered). */
+  .footer-glass {
+    background: color-mix(in oklab, var(--color-bg-elevated) 70%, transparent);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+  }
+
+  /* A faint top-of-footer wash in the same violet/amber duo as
+   * CTABand's .cta-glow and the card ambience elsewhere — ties the
+   * footer into the same visual system instead of reading as a flat,
+   * separate block glued to the bottom of the page. */
+  .footer-glow {
+    background:
+      radial-gradient(60% 50% at 15% 0%, color-mix(in oklab, var(--color-neon-soft) 10%, transparent) 0%, transparent 70%),
+      radial-gradient(50% 50% at 100% 100%, color-mix(in oklab, var(--color-success) 8%, transparent) 0%, transparent 70%);
+  }
+</style>

@@ -71,7 +71,7 @@ if (faq) jsonLd.push(faq);
     />
     <SectionHeading
       as="h1"
-      eyebrow={`// ${String(service.data.order).padStart(2, '0')} ${service.data.group.toUpperCase()}`}
+      eyebrow={`${String(service.data.order).padStart(2, '0')} ${service.data.group.toUpperCase()}`}
       title={service.data.title}
       intro={service.data.shortDescription}
     />
@@ -169,7 +169,7 @@ if (faq) jsonLd.push(faq);
         )}
       </div>
 
-      <aside class="glass-card corner-brackets h-fit p-6">
+      <aside class="glass-card reveal-up corner-brackets h-fit p-6">
         <h2 class="font-display text-base font-semibold text-(--color-text)">Who it's for</h2>
         <ul class="mt-4 space-y-2">
           {service.data.whoItsFor.map((item) => (
@@ -181,14 +181,14 @@ if (faq) jsonLd.push(faq);
   </Section>
 
   <Section>
-    <SectionHeading eyebrow="// PROCESS" title="How this engagement works" />
+    <SectionHeading eyebrow="PROCESS" title="How this engagement works" />
     <div class="mt-10">
       <ProcessSteps steps={service.data.process} />
     </div>
   </Section>
 
   <Section>
-    <div class="glass-card corner-brackets flex items-start gap-4 p-6 sm:p-8">
+    <div class="glass-card reveal-up corner-brackets flex items-start gap-4 p-6 sm:p-8">
       <Icon
         name="lucide:shield-check"
         class="mt-1 size-6 flex-shrink-0 text-(--color-neon)"
@@ -205,7 +205,7 @@ if (faq) jsonLd.push(faq);
 
   {relatedCaseStudies.length > 0 && (
     <Section>
-      <SectionHeading eyebrow="// RELATED WORK" title="Case studies using this service" />
+      <SectionHeading eyebrow="RELATED WORK" title="Case studies using this service" />
       <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {relatedCaseStudies.map((cs) => (
           <CaseStudyCard
@@ -222,10 +222,10 @@ if (faq) jsonLd.push(faq);
 
   {relatedServices.length > 0 && (
     <Section>
-      <SectionHeading eyebrow="// RELATED SERVICES" title="You may also need" />
+      <SectionHeading eyebrow="RELATED SERVICES" title="You may also need" />
       <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {relatedServices.map((rs) => (
-          <a href={`/services/${rs.id}/`} class="glass-card corner-brackets block p-6">
+          <a href={`/services/${rs.id}/`} class="glass-card reveal-up corner-brackets block p-6">
             <h3 class="font-display text-base font-semibold text-(--color-text)">
               {rs.data.title}
             </h3>
@@ -240,10 +240,10 @@ if (faq) jsonLd.push(faq);
 
   {relatedArticles.length > 0 && (
     <Section>
-      <SectionHeading eyebrow="// FROM THE BLOG" title="Further reading" />
+      <SectionHeading eyebrow="FROM THE BLOG" title="Further reading" />
       <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {relatedArticles.map((post) => (
-          <a href={`/blog/${post.id}/`} class="glass-card corner-brackets block p-6">
+          <a href={`/blog/${post.id}/`} class="glass-card reveal-up corner-brackets block p-6">
             <h3 class="font-display text-base font-semibold text-(--color-text)">
               {post.data.title}
             </h3>

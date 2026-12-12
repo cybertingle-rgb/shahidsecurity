@@ -24,14 +24,14 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
         { name: 'News', path: '/blog/' },
       ]}
     />
-    <SectionHeading as="h1" eyebrow="// news" title="Notes on staying secure" />
+    <SectionHeading as="h1" eyebrow="news" title="Notes on staying secure" />
   </Section>
 
   <Section class="pt-0">
     {posts.length > 0 ? (
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((post) => (
-          <a href={`/blog/${post.id}/`} class="glass-card corner-brackets block p-6">
+          <a href={`/blog/${post.id}/`} class="glass-card reveal-up corner-brackets block p-6">
             <p class="eyebrow">
               {post.data.publishedAt.toLocaleDateString('en-GB', {
                 year: 'numeric',
@@ -49,8 +49,8 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
         ))}
       </div>
     ) : (
-      <div class="glass-card corner-brackets p-10 text-center">
-        <p class="eyebrow">// coming soon</p>
+      <div class="glass-card reveal-up corner-brackets p-10 text-center">
+        <p class="eyebrow">coming soon</p>
         <h2 class="mt-3 font-display text-2xl font-semibold text-(--color-text)">
           The first posts are being written.
         </h2>
