@@ -32,6 +32,23 @@
     opacity: 0.55;
   }
 
+  /* Light mode: the same orbs read as muddy, low-contrast smudges at
+     dark-mode opacity against a light background instead of an ambient
+     glow — halved here rather than given a separate light-mode palette,
+     since the brief for light mode is "same brand hues, inverted", not
+     a redesigned background treatment. */
+  :global(:root[data-theme='light']) .ambient-orb {
+    opacity: 0.28;
+  }
+
+  :global(:root[data-theme='light']) .ambient-orb-b {
+    opacity: 0.3;
+  }
+
+  :global(:root[data-theme='light']) .ambient-orb-c {
+    opacity: 0.16;
+  }
+
   .ambient-orb-a {
     top: -25%;
     left: -15%;

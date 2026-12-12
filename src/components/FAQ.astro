@@ -16,7 +16,7 @@ const { items } = Astro.props;
 {items.length > 0 && (
   <div class="divide-y divide-(--color-border)">
     {items.map((item) => (
-      <details class="group py-4">
+      <details class="group faq-item py-4">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-medium text-(--color-text) marker:content-none">
           {item.q}
           <Icon
@@ -25,8 +25,80 @@ const { items } = Astro.props;
             aria-hidden="true"
           />
         </summary>
-        <p class="mt-3 text-sm leading-relaxed text-(--color-text-muted)">{item.a}</p>
+        <div class="faq-content">
+          <p class="mt-3 text-sm leading-relaxed text-(--color-text-muted)">{item.a}</p>
+        </div>
       </details>
     ))}
   </div>
 )}
+
+<style>
+  /* Smooth "gooey" expand/collapse instead of <details>'s native instant
+     snap (browsers don't animate [open] on their own). .is-open (set
+     once the open animation finishes) switches to height: auto so the
+     content still reflows naturally on resize/font changes without
+     needing JS to re-run. */
+  .faq-content {
+    overflow: hidden;
+    height: 0;
+  }
+
+  .faq-content.is-open {
+    height: auto;
+  }
+</style>
+
+<script>
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const inFlight = new WeakMap<HTMLElement, Animation>();
+
+  document.querySelectorAll<HTMLDetailsElement>('.faq-item').forEach((details) => {
+    const summary = details.querySelector('summary');
+    const content = details.querySelector<HTMLElement>('.faq-content');
+    if (!summary || !content) return;
+
+    summary.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (prefersReducedMotion) {
+        details.open = !details.open;
+        content.classList.toggle('is-open', details.open);
+        return;
+      }
+
+      inFlight.get(content)?.cancel();
+
+      if (details.open) {
+        // Closing: measure the current rendered height (scrollHeight is
+        // accurate whether the resting state is a fixed 0 or
+        // height:auto), drop .is-open, then animate from that pixel
+        // height down to 0 — the drop and the animation's first
+        // keyframe happen in the same synchronous task, before the next
+        // paint, so there's no visible flash to height:0 in between.
+        const startHeight = content.scrollHeight;
+        content.classList.remove('is-open');
+        const anim = content.animate(
+          [{ height: `${startHeight}px` }, { height: '0px' }],
+          { duration: 220, easing: 'ease' },
+        );
+        inFlight.set(content, anim);
+        anim.onfinish = () => {
+          details.open = false;
+        };
+      } else {
+        // Opening: set `open` first so the content is laid out and
+        // scrollHeight is measurable, then animate from 0 up to it.
+        details.open = true;
+        const endHeight = content.scrollHeight;
+        const anim = content.animate(
+          [{ height: '0px' }, { height: `${endHeight}px` }],
+          { duration: 240, easing: 'ease' },
+        );
+        inFlight.set(content, anim);
+        anim.onfinish = () => {
+          content.classList.add('is-open');
+        };
+      }
+    });
+  });
+</script>

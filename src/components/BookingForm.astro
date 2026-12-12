@@ -23,7 +23,7 @@ const COMPANY_SIZES = [
 <div class="space-y-6">
   <div class="rounded-lg border border-(--color-border-strong) bg-(--color-surface) p-4 text-sm" data-fee-box>
     <p class="text-(--color-text-muted)">
-      Consultation fee: <span class="font-mono text-(--color-text)" data-fee-amount>loading…</span>
+      Consultation fee: <span class="font-mono text-(--color-text) skeleton-text" data-fee-amount>loading fee</span>
     </p>
     <p class="mt-1 text-xs text-(--color-text-muted)" data-fee-note>
       Shown in your local currency as an estimate — the actual charge is in USD. No payment is taken by submitting this form; we'll follow up by
@@ -54,12 +54,18 @@ const COMPANY_SIZES = [
     <div class="grid gap-5 sm:grid-cols-2">
       <div>
         <label for="bk-name" class="mb-1.5 block font-mono text-xs text-(--color-text-muted)">Full name *</label>
-        <input id="bk-name" name="fullName" type="text" required autocomplete="name" class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 text-(--color-text) focus:border-(--color-neon) focus:outline-none" />
+        <div class="input-clearable">
+          <input id="bk-name" name="fullName" type="text" required autocomplete="name" class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 pr-9 text-(--color-text) focus:border-(--color-neon) focus:outline-none" />
+          <button type="button" class="input-clear-btn" data-clear-for="bk-name" aria-label="Clear name" tabindex="-1">×</button>
+        </div>
         <p id="bk-fullName-error" class="mt-1 text-xs text-(--color-danger) empty:hidden" role="alert"></p>
       </div>
       <div>
         <label for="bk-email" class="mb-1.5 block font-mono text-xs text-(--color-text-muted)">Business email *</label>
-        <input id="bk-email" name="email" type="email" required autocomplete="email" class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 text-(--color-text) focus:border-(--color-neon) focus:outline-none" />
+        <div class="input-clearable">
+          <input id="bk-email" name="email" type="email" required autocomplete="email" class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 pr-9 text-(--color-text) focus:border-(--color-neon) focus:outline-none" />
+          <button type="button" class="input-clear-btn" data-clear-for="bk-email" aria-label="Clear email" tabindex="-1">×</button>
+        </div>
         <p id="bk-email-error" class="mt-1 text-xs text-(--color-danger) empty:hidden" role="alert"></p>
       </div>
     </div>
@@ -198,6 +204,8 @@ const COMPANY_SIZES = [
         } else {
           feeAmountEl.textContent = `$${c.feeUsd.toFixed(2)} USD`;
         }
+        feeAmountEl.classList.remove('skeleton-text');
+        feeAmountEl.classList.add('value-pop-in');
       }
       if (c.isRefundable && c.refundPolicyText && refundPolicyEl) {
         refundPolicyEl.textContent = c.refundPolicyText;
@@ -207,13 +215,40 @@ const COMPANY_SIZES = [
         refundPolicyEl.classList.remove('hidden');
       }
     } catch {
-      if (feeAmountEl) feeAmountEl.textContent = 'unavailable right now — you can still submit this form';
+      if (feeAmountEl) {
+        feeAmountEl.textContent = 'unavailable right now — you can still submit this form';
+        feeAmountEl.classList.remove('skeleton-text');
+      }
     }
   }
   loadFee();
 
   function clearErrors(): void {
     form?.querySelectorAll('[role="alert"]').forEach((el) => (el.textContent = ''));
+  }
+
+  // Input "clear" (×) buttons — same pattern as ContactForm.astro.
+  form?.querySelectorAll<HTMLButtonElement>('[data-clear-for]').forEach((btn) => {
+    const input = document.getElementById(btn.dataset.clearFor || '') as HTMLInputElement | null;
+    if (!input) return;
+    const sync = () => btn.classList.toggle('is-visible', input.value.length > 0);
+    sync();
+    input.addEventListener('input', sync);
+    btn.addEventListener('click', () => {
+      input.value = '';
+      input.focus();
+      sync();
+    });
+  });
+
+  function flagInvalid(id: string) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('field-invalid');
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add('field-invalid');
+    el.addEventListener('animationend', () => el.classList.remove('field-invalid'), { once: true });
+    el.addEventListener('input', () => el.classList.remove('field-invalid'), { once: true });
   }
 
   form?.addEventListener('submit', async (e) => {
@@ -256,6 +291,7 @@ const COMPANY_SIZES = [
     if (!preferredDateTime) {
       const el = document.getElementById('bk-date-error');
       if (el) el.textContent = 'Enter a valid date and time.';
+      flagInvalid('bk-date');
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Request this time';
@@ -272,8 +308,12 @@ const COMPANY_SIZES = [
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.success) {
+        (window as any).shahidToast?.('Request sent — we\'ll confirm your slot by email.', 'success');
+        (window as any).shahidConfetti?.(submitBtn);
         form.reset();
-        window.location.href = '/book/thanks/';
+        window.setTimeout(() => {
+          window.location.href = '/book/thanks/';
+        }, 650);
         return;
       }
 
@@ -281,17 +321,22 @@ const COMPANY_SIZES = [
         for (const [field, messages] of Object.entries(data.details)) {
           const el = document.getElementById(`bk-${field}-error`);
           if (el) el.textContent = Array.isArray(messages) ? messages[0] : String(messages);
+          flagInvalid(`bk-${field}`);
         }
       }
+      const message = data?.error || 'Something went wrong. Please try again or email info@shahidsecurity.com.';
       if (statusEl) {
-        statusEl.textContent = data?.error || 'Something went wrong. Please try again or email info@shahidsecurity.com.';
+        statusEl.textContent = message;
         statusEl.className = 'mt-3 text-sm text-(--color-danger)';
       }
+      (window as any).shahidToast?.(message, 'error');
     } catch {
+      const message = 'Network error. Please try again or email info@shahidsecurity.com.';
       if (statusEl) {
-        statusEl.textContent = 'Network error. Please try again or email info@shahidsecurity.com.';
+        statusEl.textContent = message;
         statusEl.className = 'mt-3 text-sm text-(--color-danger)';
       }
+      (window as any).shahidToast?.(message, 'error');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;

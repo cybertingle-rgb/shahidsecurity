@@ -19,7 +19,7 @@ import { SUPPORTED_LOCALES, localeMeta } from '@/lib/i18n';
     </span>
     <Icon name="lucide:chevron-down" class="size-3" aria-hidden="true" />
   </button>
-  <ul class="lang-switcher-menu" role="listbox" data-lang-menu hidden>
+  <ul class="lang-switcher-menu dropdown-morph" role="listbox" data-lang-menu hidden>
     {SUPPORTED_LOCALES.map((code) => (
       <li role="option" data-locale={code}>
         <button type="button" class="lang-switcher-option" data-lang-option={code}>
@@ -247,29 +247,55 @@ import { SUPPORTED_LOCALES, localeMeta } from '@/lib/i18n';
   // logic independent of how many switcher widgets exist on a page).
   applyLocale(currentLocaleChoice());
 
+  // Dropdown "morph" open/close (.dropdown-morph in global.css): the
+  // `hidden` attribute still gates accessibility/interactivity (a
+  // display:none element can't be transitioned), but the actual visual
+  // open/close is the .is-open class, added/removed a frame apart from
+  // `hidden` so the transition has something to animate from.
+  const MORPH_CLOSE_MS = 180;
+  const closeTimers = new WeakMap<HTMLElement, number>();
+
+  function openLangMenu(menu: HTMLElement, trigger: HTMLButtonElement) {
+    const pending = closeTimers.get(menu);
+    if (pending) window.clearTimeout(pending);
+    menu.hidden = false;
+    requestAnimationFrame(() => menu.classList.add('is-open'));
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeLangMenu(menu: HTMLElement, trigger: HTMLButtonElement) {
+    menu.classList.remove('is-open');
+    trigger.setAttribute('aria-expanded', 'false');
+    const timer = window.setTimeout(() => {
+      menu.hidden = true;
+    }, MORPH_CLOSE_MS);
+    closeTimers.set(menu, timer);
+  }
+
   document.querySelectorAll<HTMLElement>('[data-lang-switcher]').forEach((root) => {
     const trigger = root.querySelector<HTMLButtonElement>('[data-lang-trigger]');
     const menu = root.querySelector<HTMLElement>('[data-lang-menu]');
+    if (!trigger || !menu) return;
 
-    trigger?.addEventListener('click', () => {
-      const isOpen = !menu?.hidden;
-      if (menu) menu.hidden = isOpen;
-      trigger.setAttribute('aria-expanded', String(!isOpen));
+    trigger.addEventListener('click', () => {
+      if (menu.hidden) {
+        openLangMenu(menu, trigger);
+      } else {
+        closeLangMenu(menu, trigger);
+      }
     });
 
     root.querySelectorAll<HTMLButtonElement>('[data-lang-option]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const locale = btn.dataset.langOption as Locale;
         setLocale(locale);
-        if (menu) menu.hidden = true;
-        trigger?.setAttribute('aria-expanded', 'false');
+        closeLangMenu(menu, trigger);
       });
     });
 
     document.addEventListener('click', (e) => {
-      if (!root.contains(e.target as Node) && menu && !menu.hidden) {
-        menu.hidden = true;
-        trigger?.setAttribute('aria-expanded', 'false');
+      if (!root.contains(e.target as Node) && !menu.hidden) {
+        closeLangMenu(menu, trigger);
       }
     });
   });

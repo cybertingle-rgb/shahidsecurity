@@ -21,55 +21,67 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       <label for="name" class="mb-1.5 block font-mono text-xs text-(--color-text-muted)">
         Name *
       </label>
-      <input
-        id="name"
-        name="name"
-        type="text"
-        required
-        autocomplete="name"
-        aria-describedby="name-error"
-        class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 text-(--color-text) focus:border-(--color-neon) focus:outline-none"
-      />
+      <div class="input-clearable">
+        <input
+          id="name"
+          name="name"
+          type="text"
+          required
+          autocomplete="name"
+          aria-describedby="name-error"
+          class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 pr-9 text-(--color-text) focus:border-(--color-neon) focus:outline-none"
+        />
+        <button type="button" class="input-clear-btn" data-clear-for="name" aria-label="Clear name" tabindex="-1">×</button>
+      </div>
       <p id="name-error" class="mt-1 text-xs text-(--color-danger) empty:hidden" role="alert"></p>
     </div>
     <div>
       <label for="email" class="mb-1.5 block font-mono text-xs text-(--color-text-muted)">
         Email *
       </label>
-      <input
-        id="email"
-        name="email"
-        type="email"
-        required
-        autocomplete="email"
-        aria-describedby="email-error"
-        class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 text-(--color-text) focus:border-(--color-neon) focus:outline-none"
-      />
+      <div class="input-clearable">
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+          aria-describedby="email-error"
+          class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 pr-9 text-(--color-text) focus:border-(--color-neon) focus:outline-none"
+        />
+        <button type="button" class="input-clear-btn" data-clear-for="email" aria-label="Clear email" tabindex="-1">×</button>
+      </div>
       <p id="email-error" class="mt-1 text-xs text-(--color-danger) empty:hidden" role="alert"></p>
     </div>
     <div>
       <label for="company" class="mb-1.5 block font-mono text-xs text-(--color-text-muted)">
         Company
       </label>
-      <input
-        id="company"
-        name="company"
-        type="text"
-        autocomplete="organization"
-        class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 text-(--color-text) focus:border-(--color-neon) focus:outline-none"
-      />
+      <div class="input-clearable">
+        <input
+          id="company"
+          name="company"
+          type="text"
+          autocomplete="organization"
+          class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 pr-9 text-(--color-text) focus:border-(--color-neon) focus:outline-none"
+        />
+        <button type="button" class="input-clear-btn" data-clear-for="company" aria-label="Clear company" tabindex="-1">×</button>
+      </div>
     </div>
     <div>
       <label for="phone" class="mb-1.5 block font-mono text-xs text-(--color-text-muted)">
         Phone (optional)
       </label>
-      <input
-        id="phone"
-        name="phone"
-        type="tel"
-        autocomplete="tel"
-        class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 text-(--color-text) focus:border-(--color-neon) focus:outline-none"
-      />
+      <div class="input-clearable">
+        <input
+          id="phone"
+          name="phone"
+          type="tel"
+          autocomplete="tel"
+          class="w-full rounded-md border border-(--color-border-strong) bg-(--color-surface) px-3 py-2.5 pr-9 text-(--color-text) focus:border-(--color-neon) focus:outline-none"
+        />
+        <button type="button" class="input-clear-btn" data-clear-for="phone" aria-label="Clear phone" tabindex="-1">×</button>
+      </div>
     </div>
   </div>
 
@@ -103,14 +115,13 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     <p id="message-error" class="mt-1 text-xs text-(--color-danger) empty:hidden" role="alert"></p>
   </div>
 
-  <div class="flex items-start gap-2">
-    <input
-      id="nda"
-      name="nda"
-      type="checkbox"
-      value="yes"
-      class="mt-1 size-4 rounded border-(--color-border-strong) bg-(--color-surface) text-(--color-neon) focus:ring-(--color-neon)"
-    />
+  <div class="flex items-start gap-2.5">
+    <span class="checkbox-animated">
+      <input id="nda" name="nda" type="checkbox" value="yes" />
+      <svg class="checkbox-animated-mark" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M3 8.5l3.2 3.2L13 4.5"></path>
+      </svg>
+    </span>
     <label for="nda" class="text-sm text-(--color-text-muted)">
       I'd like an NDA before sharing details
     </label>
@@ -164,6 +175,34 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     form?.querySelectorAll('[role="alert"]').forEach((el) => (el.textContent = ''));
   }
 
+  // Input "clear" (×) buttons — shown once a field has a value, cleared
+  // on click. See .input-clear-btn in global.css for the dissolve.
+  form?.querySelectorAll<HTMLButtonElement>('[data-clear-for]').forEach((btn) => {
+    const input = document.getElementById(btn.dataset.clearFor || '') as HTMLInputElement | null;
+    if (!input) return;
+    const sync = () => btn.classList.toggle('is-visible', input.value.length > 0);
+    sync();
+    input.addEventListener('input', sync);
+    btn.addEventListener('click', () => {
+      input.value = '';
+      input.focus();
+      sync();
+    });
+  });
+
+  // A brief shake on a field that just failed validation — removed once
+  // the animation finishes (so it can re-trigger on a repeat failure)
+  // and whenever the visitor starts fixing the field.
+  function flagInvalid(id: string) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('field-invalid');
+    void (el as HTMLElement).offsetWidth; // restart the animation if it's already mid-shake
+    el.classList.add('field-invalid');
+    el.addEventListener('animationend', () => el.classList.remove('field-invalid'), { once: true });
+    el.addEventListener('input', () => el.classList.remove('field-invalid'), { once: true });
+  }
+
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearErrors();
@@ -184,8 +223,15 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
+        (window as any).shahidToast?.('Message sent — we\'ll reply within 24 hours.', 'success');
+        (window as any).shahidConfetti?.(submitBtn);
         form.reset();
-        window.location.href = '/contact/thanks/';
+        // A brief pause lets the success toast/confetti actually be seen
+        // before navigating away, instead of an instant redirect that
+        // would cut them off before the first frame renders.
+        window.setTimeout(() => {
+          window.location.href = '/contact/thanks/';
+        }, 650);
         return;
       }
 
@@ -193,18 +239,23 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
         for (const [field, message] of Object.entries(data.fieldErrors)) {
           const el = document.getElementById(`${field}-error`);
           if (el) el.textContent = message as string;
+          flagInvalid(field);
         }
       }
+      const message =
+        data?.message || 'Something went wrong. Please try again or email info@shahidsecurity.com.';
       if (statusEl) {
-        statusEl.textContent =
-          data?.message || 'Something went wrong. Please try again or email info@shahidsecurity.com.';
+        statusEl.textContent = message;
         statusEl.className = 'mt-3 text-sm text-(--color-danger)';
       }
+      (window as any).shahidToast?.(message, 'error');
     } catch {
+      const message = 'Network error. Please try again or email info@shahidsecurity.com.';
       if (statusEl) {
-        statusEl.textContent = 'Network error. Please try again or email info@shahidsecurity.com.';
+        statusEl.textContent = message;
         statusEl.className = 'mt-3 text-sm text-(--color-danger)';
       }
+      (window as any).shahidToast?.(message, 'error');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;

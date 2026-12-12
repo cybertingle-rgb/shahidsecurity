@@ -695,10 +695,19 @@ if (faq) jsonLd.push(faq);
 
   async function applyCurrency(currency: string): Promise<void> {
     if (currency === 'USD') {
-      document.querySelectorAll('[data-price-converted]').forEach((el) => (el.textContent = ''));
+      document.querySelectorAll('[data-price-converted]').forEach((el) => {
+        el.textContent = '';
+        el.classList.remove('skeleton-text', 'value-pop-in');
+      });
       if (note) note.textContent = '';
       return;
     }
+    // Skeleton shimmer while the conversion request is in flight, instead
+    // of a blank gap — cleared in `finally` below regardless of outcome
+    // (success, server fallback, or network error) so it never shimmers
+    // forever on a card that ends up with nothing to show.
+    const convertedEls = document.querySelectorAll<HTMLElement>('[data-price-converted]');
+    convertedEls.forEach((el) => el.classList.add('skeleton-text'));
     try {
       const res = await fetch(`${ADMIN_API_BASE}/api/public/pricing-plans?currency=${encodeURIComponent(currency)}`);
       const d = await res.json();
@@ -707,12 +716,18 @@ if (faq) jsonLd.push(faq);
       const byPlan: Record<string, any> = Object.fromEntries((d.plans || []).map((p: any) => [p.slug, p]));
       const byAddOn: Record<string, any> = Object.fromEntries((d.addOns || []).map((a: any) => [a.slug, a]));
 
+      function setConverted(el: Element, text: string) {
+        el.textContent = text;
+        el.classList.remove('skeleton-text');
+        el.classList.add('value-pop-in');
+      }
+
       document.querySelectorAll('[data-plan-slug]').forEach((card) => {
         const slug = card.getAttribute('data-plan-slug') ?? '';
         const plan = byPlan[slug];
         const convertedEl = card.querySelector('[data-price-converted]');
         if (plan && plan.converted && !plan.converted.usedFallback && convertedEl) {
-          convertedEl.textContent = `≈ ${plan.converted.currencyCode} ${plan.converted.amount.toLocaleString('en-US', { maximumFractionDigits: 0 })}${plan.monthlyPriceUsd !== null ? '/mo' : ''}`;
+          setConverted(convertedEl, `≈ ${plan.converted.currencyCode} ${plan.converted.amount.toLocaleString('en-US', { maximumFractionDigits: 0 })}${plan.monthlyPriceUsd !== null ? '/mo' : ''}`);
         }
       });
       document.querySelectorAll('[data-addon-slug]').forEach((row) => {
@@ -720,18 +735,20 @@ if (faq) jsonLd.push(faq);
         const addOn = byAddOn[slug];
         const convertedEl = row.querySelector('[data-price-converted]');
         if (addOn && addOn.converted && !addOn.converted.usedFallback && convertedEl) {
-          convertedEl.textContent = `(≈ ${addOn.converted.currencyCode} ${addOn.converted.amount.toLocaleString('en-US', { maximumFractionDigits: 0 })})`;
+          setConverted(convertedEl, `(≈ ${addOn.converted.currencyCode} ${addOn.converted.amount.toLocaleString('en-US', { maximumFractionDigits: 0 })})`);
         }
       });
       // Consultation fee block isn't inside a [data-plan-slug] card — update it directly.
       const consultEl = document.querySelector('.pricing-card [data-price-converted][data-price-usd]');
       if (consultEl && d.consultation?.converted && !d.consultation.converted.usedFallback) {
-        consultEl.textContent = ` (≈ ${d.consultation.converted.currencyCode} ${d.consultation.converted.amount.toLocaleString('en-US', { maximumFractionDigits: 2 })})`;
+        setConverted(consultEl, ` (≈ ${d.consultation.converted.currencyCode} ${d.consultation.converted.amount.toLocaleString('en-US', { maximumFractionDigits: 2 })})`);
       }
 
       if (note) note.textContent = 'Local-currency figures are estimates. The authoritative price and actual charge are always in USD.';
     } catch {
       if (note) note.textContent = '';
+    } finally {
+      convertedEls.forEach((el) => el.classList.remove('skeleton-text'));
     }
   }
 

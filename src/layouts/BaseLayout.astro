@@ -9,6 +9,7 @@ import CinematicMotion from '@/components/CinematicMotion.astro';
 import FilmGrain from '@/components/FilmGrain.astro';
 import LunaWidget from '@/components/LunaWidget.astro';
 import NewsPopup from '@/components/NewsPopup.astro';
+import UIEffects from '@/components/UIEffects.astro';
 import SocialRail from '@/components/SocialRail.astro';
 import LanguageNotice from '@/components/LanguageNotice.astro';
 import { site } from '@/lib/site';
@@ -85,6 +86,30 @@ const allJsonLd = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Sets data-theme="light" before first paint when that's the
+         stored or system-preferred choice, so the page never flashes
+         dark-then-light (or vice versa). is:inline keeps this a plain,
+         synchronous classic script (Astro's default `type="module"`
+         scripts are deferred, which would run too late here) — tiny and
+         placed first in <head> on purpose. ThemeToggle.astro owns the
+         actual toggle button + persisting a change after this runs. -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('shahid-theme');
+          var wantsLight =
+            stored === 'light' ||
+            (stored !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
+          if (wantsLight) {
+            document.documentElement.setAttribute('data-theme', 'light');
+            var meta = document.getElementById('theme-color-meta');
+            if (meta) meta.setAttribute('content', '#f6f4fb');
+          }
+        } catch (e) {
+          /* storage/matchMedia unavailable — fall back to the default dark theme */
+        }
+      })();
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {!noCanonical && <link rel="canonical" href={canonical} />}
@@ -94,7 +119,7 @@ const allJsonLd = [
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#05060d" />
+    <meta name="theme-color" id="theme-color-meta" content="#05060d" />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
@@ -146,5 +171,6 @@ const allJsonLd = [
     {!hideSocialRail && <SocialRail />}
     <LunaWidget />
     <NewsPopup />
+    <UIEffects />
   </body>
 </html>

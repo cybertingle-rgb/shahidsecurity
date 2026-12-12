@@ -1,0 +1,101 @@
+---
+// Shared toast + confetti helpers, rendered once from BaseLayout and
+// exposed as window.shahidToast()/window.shahidConfetti() so other
+// components' own inline <script> tags can call them without an
+// `import` — importing a shared module here would get Vite-code-split
+// into its own chunk, which this project's CSP auto-hasher has already
+// been found (see LanguageSwitcher.astro's comment) not to reliably
+// catch, silently blocking the script. A plain global function call
+// carries no such risk.
+---
+
+<div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+<div class="confetti-root" id="confetti-root" aria-hidden="true"></div>
+
+<script>
+  type ToastType = 'success' | 'error';
+
+  const SUCCESS_ICON =
+    '<svg class="toast-icon" viewBox="0 0 16 16" aria-hidden="true"><path class="toast-check" d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+  const ERROR_ICON =
+    '<svg class="toast-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M8 4.8v4.2M8 11.3h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>';
+
+  function showToast(message: string, type: ToastType = 'success') {
+    const stack = document.getElementById('toast-stack');
+    if (!stack) return;
+
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+    const icon = document.createElement('span');
+    icon.innerHTML = type === 'success' ? SUCCESS_ICON : ERROR_ICON;
+    const text = document.createElement('span');
+    text.textContent = message;
+    toast.append(icon.firstElementChild!, text);
+
+    stack.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
+
+    const DISMISS_AFTER_MS = 4200;
+    const EXIT_TRANSITION_MS = 240;
+    window.setTimeout(() => {
+      toast.classList.remove('is-visible');
+      window.setTimeout(() => toast.remove(), EXIT_TRANSITION_MS);
+    }, DISMISS_AFTER_MS);
+  }
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CONFETTI_PIECE_COUNT = 24;
+
+  /**
+   * A tasteful, brief confetti burst from a given origin element (or the
+   * viewport center if none given) — used for a genuine success moment
+   * (form submitted), never decoratively. No-ops under
+   * prefers-reduced-motion. Positions/moves pieces entirely via the Web
+   * Animations API rather than the inline `style` attribute: this
+   * project's CSP has no 'unsafe-inline' for style-src-attr, and
+   * animate() operates outside that attribute entirely (same reason
+   * Header.astro's sliding nav indicator uses it instead of
+   * el.style.transform).
+   */
+  function burstConfetti(originEl?: HTMLElement | null) {
+    if (prefersReducedMotion) return;
+    const root = document.getElementById('confetti-root');
+    if (!root) return;
+
+    const rect = originEl?.getBoundingClientRect();
+    const originX = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const originY = rect ? rect.top + rect.height / 2 : window.innerHeight / 3;
+
+    for (let i = 0; i < CONFETTI_PIECE_COUNT; i++) {
+      const piece = document.createElement('span');
+      piece.className = `confetti-piece confetti-piece-${(i % 4) + 1}`;
+      root.appendChild(piece);
+
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 70 + Math.random() * 150;
+      const dx = Math.cos(angle) * distance;
+      const dy = Math.sin(angle) * distance - 50;
+      const rotation = (Math.random() - 0.5) * 720;
+      const duration = 850 + Math.random() * 500;
+
+      const anim = piece.animate(
+        [
+          { transform: `translate(${originX}px, ${originY}px) rotate(0deg)`, opacity: 1 },
+          {
+            transform: `translate(${originX + dx}px, ${originY + dy + 140}px) rotate(${rotation}deg)`,
+            opacity: 0,
+          },
+        ],
+        { duration, easing: 'cubic-bezier(0.25, 0.75, 0.3, 1)', fill: 'forwards' },
+      );
+      anim.onfinish = () => piece.remove();
+    }
+  }
+
+  // Exposed as plain globals rather than ES module exports — see the
+  // file-level comment above for why.
+  (window as any).shahidToast = showToast;
+  (window as any).shahidConfetti = burstConfetti;
+</script>

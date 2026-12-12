@@ -6,8 +6,13 @@
 // large image in its own column on the right. Both are the same image
 // (same URL, so the second request is served from cache, not refetched)
 // so there's no real double-load cost from rendering both in the DOM
-// and toggling which is visible per breakpoint. No load-in animation —
-// renders at full opacity immediately, same as the rest of the site.
+// and toggling which is visible per breakpoint.
+//
+// The heading does a brief one-time fade/rise on load (2026-12 UI pass,
+// "text reveal") — a pure CSS @keyframes animation, no JS/IntersectionObserver
+// needed since this is always above the fold at load. Respects
+// prefers-reduced-motion via global.css's sitewide rule (animation-duration
+// forced to ~0 for every element), so no separate override is needed here.
 ---
 
 <section class="relative overflow-hidden pt-24 pb-16 sm:pt-32 sm:pb-24">
@@ -45,10 +50,10 @@
           class="name-hero-heading mt-4 font-display font-bold uppercase leading-[0.82] tracking-tight text-(--color-text) lg:mt-6"
           aria-label="Shahid Iqbal"
         >
-          <span class="block" aria-hidden="true">Shahid</span>
-          <span class="block text-(--color-neon-soft)" aria-hidden="true">Iqbal</span>
+          <span class="name-hero-reveal block" aria-hidden="true">Shahid</span>
+          <span class="name-hero-reveal name-hero-reveal-delay block text-(--color-neon-soft)" aria-hidden="true">Iqbal</span>
         </h1>
-        <p class="relative z-10 mt-8 max-w-xl text-lg leading-relaxed text-(--color-text-muted) lg:mt-6">
+        <p class="name-hero-reveal name-hero-reveal-delay-2 relative z-10 mt-8 max-w-xl text-lg leading-relaxed text-(--color-text-muted) lg:mt-6">
           Founder of Shahid Security — cybersecurity consultant and ethical hacker, trusted to find
           the gaps before attackers do.
         </p>
@@ -94,5 +99,28 @@
     height: auto;
     border-radius: 1.25rem;
     filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.45));
+  }
+
+  @keyframes name-hero-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(0.5em);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .name-hero-reveal {
+    animation: name-hero-reveal 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .name-hero-reveal-delay {
+    animation-delay: 90ms;
+  }
+
+  .name-hero-reveal-delay-2 {
+    animation-delay: 160ms;
   }
 </style>

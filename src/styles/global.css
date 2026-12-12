@@ -66,6 +66,31 @@
     color-scheme: dark;
   }
 
+  /* Light mode (2026-12 addition) — same brand hues (violet/mauve/amber)
+     as the dark palette above, inverted: light backgrounds, dark text.
+     Deliberately NOT a from-scratch light palette — the accent colors
+     (--color-neon, --color-neon-soft, --color-orb-purple/blue,
+     --color-success*, --color-danger, --color-warn) are left untouched
+     here and simply cascade down from the @theme block, so every
+     component that already references them stays on-brand in both
+     themes automatically. Only the neutrals (bg/surface/border/text)
+     get a light-mode value. Toggled via [data-theme] on <html>, set
+     before first paint by the inline script in BaseLayout.astro's
+     <head> (see that file) to avoid a flash of the wrong theme — this
+     selector only ever matters after that script (or the toggle) has
+     already run. */
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --color-bg: #f6f4fb;
+    --color-bg-elevated: #eeeaf7;
+    --color-surface: #ffffff;
+    --color-border: #ddd7ee;
+    --color-border-strong: #c7bee0;
+    --color-text: #201e2c;
+    --color-text-muted: #5b5770;
+    --color-neon-dim: rgba(106, 90, 205, 0.12);
+  }
+
   * {
     border-color: var(--color-border);
   }
@@ -170,18 +195,24 @@
      and apps/gateway's new /admin/api/public/health keep-warm route). */
   .glass-card {
     background:
-      radial-gradient(circle at 18% 12%, color-mix(in oklab, var(--color-neon-soft) 22%, transparent) 0%, transparent 62%),
-      radial-gradient(circle at 88% 92%, color-mix(in oklab, var(--color-success) 16%, transparent) 0%, transparent 62%),
-      color-mix(in oklab, var(--color-surface) 55%, transparent);
+      radial-gradient(circle at 18% 12%, color-mix(in oklab, var(--color-neon-soft) 24%, transparent) 0%, transparent 62%),
+      radial-gradient(circle at 88% 92%, color-mix(in oklab, var(--color-success) 18%, transparent) 0%, transparent 62%),
+      color-mix(in oklab, var(--color-surface) 38%, transparent);
     border: 1px solid color-mix(in oklab, var(--color-neon-soft) 14%, var(--color-border-strong));
     border-radius: 1.25rem;
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
     box-shadow:
       0 16px 40px -16px rgba(0, 0, 0, 0.6),
       inset 0 1px 0 0 color-mix(in oklab, white 10%, transparent),
       inset 0 -1px 0 0 rgba(0, 0, 0, 0.3);
     position: relative;
+    /* Flat (no rotateX) at rest, a few degrees on hover below — no
+       perspective is set on any ancestor, so this reads as a subtle
+       depth/tilt cue rather than a true projected 3D rotation, the same
+       lightweight technique src/pages/pricing.astro's .pricing-card
+       already uses. */
+    transform: rotateX(0deg);
     transition:
       border-color 200ms ease,
       box-shadow 200ms ease,
@@ -190,6 +221,7 @@
 
   .glass-card:hover {
     border-color: color-mix(in oklab, var(--color-neon-soft) 40%, var(--color-border-strong));
+    transform: translateY(-4px) rotateX(2deg);
     box-shadow:
       0 20px 48px -16px rgba(0, 0, 0, 0.65),
       inset 0 1px 0 0 color-mix(in oklab, white 14%, transparent),
@@ -197,13 +229,20 @@
       0 0 40px -10px color-mix(in oklab, var(--color-neon-soft) 50%, transparent);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .glass-card,
+    .glass-card:hover {
+      transform: none;
+    }
+  }
+
   /* A lighter glass surface for nested panels inside a .glass-card, or standalone chrome
      like a sticky header — same frosted treatment, less visually heavy. */
   .glass-panel {
-    background: color-mix(in oklab, var(--color-bg-elevated) 45%, transparent);
+    background: color-mix(in oklab, var(--color-bg-elevated) 32%, transparent);
     border: 1px solid color-mix(in oklab, white 8%, var(--color-border));
-    backdrop-filter: blur(24px) saturate(150%);
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
     box-shadow:
       0 8px 32px -12px rgba(0, 0, 0, 0.55),
       inset 0 1px 0 0 color-mix(in oklab, white 8%, transparent);
@@ -308,18 +347,18 @@
   /* Frosted-glass pill — translucent + blurred, not flat transparent, so it reads as the
      same glass material as .glass-card/.glass-panel rather than a plain outlined button. */
   .btn-secondary {
-    background: color-mix(in oklab, var(--color-surface) 50%, transparent);
+    background: color-mix(in oklab, var(--color-surface) 32%, transparent);
     color: var(--color-text);
     border: 1px solid color-mix(in oklab, white 12%, var(--color-border-strong));
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
     box-shadow: inset 0 1px 0 0 color-mix(in oklab, white 10%, transparent);
   }
 
   .btn-secondary:hover {
     border-color: color-mix(in oklab, var(--color-neon-soft) 55%, transparent);
     color: var(--color-text);
-    background: color-mix(in oklab, var(--color-surface) 65%, transparent);
+    background: color-mix(in oklab, var(--color-surface) 48%, transparent);
   }
 
   .btn-ghost {
@@ -664,6 +703,367 @@
 
   .report-gate-close:hover {
     color: var(--color-text);
+  }
+
+  /* ---- Shared micro-interaction primitives (2026-12 UI pass) ----------
+     Used by ContactForm/BookingForm (shake, clear button, checkbox),
+     FAQ (gooey reveal height), LanguageSwitcher (dropdown morph),
+     pricing.astro/BookingForm (skeleton + pop-in on the converted
+     price/fee), and UIEffects.astro (toast + confetti). Centralized here
+     rather than per-component scoped styles since several of these
+     classes are shared by more than one component. */
+
+  @keyframes field-shake {
+    10%,
+    90% {
+      transform: translateX(-1px);
+    }
+    20%,
+    80% {
+      transform: translateX(2px);
+    }
+    30%,
+    50%,
+    70% {
+      transform: translateX(-4px);
+    }
+    40%,
+    60% {
+      transform: translateX(4px);
+    }
+  }
+
+  .field-invalid {
+    animation: field-shake 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    border-color: var(--color-danger) !important;
+  }
+
+  /* Skeleton loading state — a slow left-to-right light sweep over a flat
+     surface tint, used while BookingForm's fee / pricing.astro's
+     converted prices are in flight. */
+  @keyframes skeleton-shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  .skeleton-text {
+    display: inline-block;
+    min-width: 5em;
+    border-radius: 0.25rem;
+    color: transparent !important;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-border-strong) 60%, transparent) 25%,
+      color-mix(in oklab, var(--color-neon-soft) 35%, transparent) 50%,
+      color-mix(in oklab, var(--color-border-strong) 60%, transparent) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-text {
+      animation: none;
+      background-position: 0 0;
+    }
+  }
+
+  /* A brief scale-up-and-settle once a real value replaces a skeleton —
+     applied via JS by adding/removing the class (it auto-removes itself
+     on animationend), never left permanently animating. */
+  @keyframes value-pop-in {
+    0% {
+      transform: scale(0.85);
+      opacity: 0.4;
+    }
+    60% {
+      transform: scale(1.06);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .value-pop-in {
+    display: inline-block;
+    animation: value-pop-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .value-pop-in {
+      animation: none;
+    }
+  }
+
+  /* Input "clear" button — a small × shown once a text input has a
+     value, dissolving in/out rather than popping. Markup: wrap the
+     input in `.input-clearable` and add a sibling
+     `<button class="input-clear-btn" data-clear-for="id">`. */
+  .input-clearable {
+    position: relative;
+  }
+
+  .input-clear-btn {
+    position: absolute;
+    top: 50%;
+    right: 0.6rem;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    color: var(--color-text-muted);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease;
+  }
+
+  .input-clear-btn.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .input-clear-btn:hover {
+    color: var(--color-text);
+    background: color-mix(in oklab, var(--color-text) 10%, transparent);
+  }
+
+  /* Custom animated checkbox — the native box is kept (for a11y/form
+     semantics) but visually hidden in favor of a drawn box + checkmark
+     whose stroke animates in via :checked, pure CSS, no JS required.
+     Markup: `<span class="checkbox-animated"><input type="checkbox" />
+     <svg class="checkbox-animated-mark" viewBox="0 0 16 16"><path
+     d="M3 8.5l3.2 3.2L13 4.5"/></svg></span>`. */
+  .checkbox-animated {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.15rem;
+  }
+
+  .checkbox-animated input[type='checkbox'] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .checkbox-animated::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 0.3rem;
+    border: 1.5px solid var(--color-border-strong);
+    background: color-mix(in oklab, var(--color-surface) 60%, transparent);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .checkbox-animated input[type='checkbox']:checked + .checkbox-animated-mark {
+    stroke-dashoffset: 0;
+  }
+
+  .checkbox-animated:has(input:checked)::before {
+    border-color: var(--color-neon);
+    background: color-mix(in oklab, var(--color-neon) 85%, transparent);
+  }
+
+  .checkbox-animated:has(input:focus-visible)::before {
+    outline: 2px solid var(--color-neon);
+    outline-offset: 2px;
+  }
+
+  .checkbox-animated-mark {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 2px;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--color-bg);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    transition: stroke-dashoffset 220ms ease 40ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .checkbox-animated-mark {
+      transition: none;
+    }
+  }
+
+  /* Dropdown "morph" open/close — grows from the trigger corner rather
+     than a flat fade, used by LanguageSwitcher's menu. Driven by a
+     `.is-open` class (never the `hidden` attribute alone, which can't be
+     transitioned) alongside `aria-hidden`/focus management in the
+     component's own script. */
+  .dropdown-morph {
+    transform-origin: top right;
+    transform: scale(0.92) translateY(-4px);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 150ms ease;
+  }
+
+  .dropdown-morph.is-open {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dropdown-morph {
+      transition: opacity 120ms ease;
+      transform: none;
+    }
+  }
+
+  /* Toast notifications (UIEffects.astro) */
+  .toast-stack {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    pointer-events: none;
+    max-width: calc(100vw - 2.5rem);
+  }
+
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    background: color-mix(in oklab, var(--color-bg-elevated) 85%, transparent);
+    border: 1px solid var(--color-border-strong);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    transition:
+      opacity 220ms ease,
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: auto;
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .toast-success {
+    border-color: color-mix(in oklab, var(--color-success) 55%, var(--color-border-strong));
+  }
+
+  .toast-error {
+    border-color: color-mix(in oklab, var(--color-danger) 55%, var(--color-border-strong));
+  }
+
+  .toast-icon {
+    flex-shrink: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .toast-success .toast-icon {
+    color: var(--color-success);
+  }
+
+  .toast-error .toast-icon {
+    color: var(--color-danger);
+  }
+
+  /* Checkmark draw-in inside a success toast — same stroke-dasharray
+     technique as .checkbox-animated-mark above, triggered by adding
+     .is-visible (JS), not an infinite loop. */
+  .toast-check {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+  }
+
+  .toast.is-visible .toast-check {
+    animation: toast-check-draw 320ms ease 180ms forwards;
+  }
+
+  @keyframes toast-check-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast {
+      transition: opacity 150ms ease;
+      transform: none;
+    }
+    .toast.is-visible .toast-check {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Confetti burst (UIEffects.astro) — a handful of absolutely
+     positioned pieces, animated via the Web Animations API (not this
+     keyframe) for per-piece randomized trajectories; this keyframe is
+     the CSS fallback registered once so the stylesheet documents the
+     shape even though JS supplies the actual per-piece timing. */
+  .confetti-root {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 1px;
+    will-change: transform, opacity;
+  }
+
+  .confetti-piece-1 {
+    background: var(--color-neon);
+  }
+
+  .confetti-piece-2 {
+    background: var(--color-neon-soft);
+  }
+
+  .confetti-piece-3 {
+    background: var(--color-success);
+  }
+
+  .confetti-piece-4 {
+    background: var(--color-success-soft);
   }
 }
 

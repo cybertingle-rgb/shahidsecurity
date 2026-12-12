@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import LanguageSwitcher from '@/components/LanguageSwitcher.astro';
+import ThemeToggle from '@/components/ThemeToggle.astro';
 
 const nav = [
   { label: 'Pricing', href: '/pricing/', i18n: 'nav.pricing' },
@@ -56,6 +57,7 @@ const currentPath = Astro.url.pathname;
     </nav>
 
     <div class="hidden lg:flex items-center gap-4">
+      <ThemeToggle />
       <LanguageSwitcher />
       <a href="/book/" data-i18n="nav.book" class="btn btn-primary text-sm px-6 py-3">
         Book a consultation
@@ -65,12 +67,13 @@ const currentPath = Astro.url.pathname;
     <button
       id="menu-toggle"
       type="button"
-      class="lg:hidden flex items-center justify-center size-11 text-(--color-text)"
+      class="menu-toggle-btn lg:hidden relative flex items-center justify-center size-11 text-(--color-text)"
       aria-expanded="false"
       aria-controls="mobile-menu"
       aria-label="Open menu"
     >
-      <Icon name="lucide:menu" class="size-6" aria-hidden="true" />
+      <Icon name="lucide:menu" class="menu-toggle-icon menu-toggle-icon-open size-6" aria-hidden="true" />
+      <Icon name="lucide:x" class="menu-toggle-icon menu-toggle-icon-close size-6" aria-hidden="true" />
     </button>
   </div>
 
@@ -95,7 +98,10 @@ const currentPath = Astro.url.pathname;
         <span class="font-mono text-xs text-(--color-text-muted)" data-i18n="langSwitcher.label">
           Language
         </span>
-        <LanguageSwitcher />
+        <div class="flex items-center gap-3">
+          <ThemeToggle />
+          <LanguageSwitcher />
+        </div>
       </div>
       <a href="/book/" data-i18n="nav.book" class="btn btn-primary mt-4 w-full">
         Book a consultation
@@ -183,6 +189,37 @@ const currentPath = Astro.url.pathname;
      inline style, for the same CSP reason as the indicator above. */
   :global(body.nav-scroll-locked) {
     overflow: hidden;
+  }
+
+  /* Hamburger <-> X icon swap, driven entirely by the existing
+     .menu-open class on #site-header (set/removed by the open/close
+     functions below) — no extra JS needed for the swap itself. */
+  .menu-toggle-icon {
+    position: absolute;
+    transition:
+      transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 160ms ease;
+  }
+
+  .menu-toggle-icon-close {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+
+  #site-header.menu-open .menu-toggle-icon-open {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.5);
+  }
+
+  #site-header.menu-open .menu-toggle-icon-close {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-toggle-icon {
+      transition: opacity 120ms ease;
+    }
   }
 </style>
 
