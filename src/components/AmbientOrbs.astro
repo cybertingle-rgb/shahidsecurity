@@ -1,14 +1,14 @@
 ---
-// Three big, soft white/silver glows behind every page — a neutral
-// ambient haze (YouTube-ambient-mode technique, no colored source to
-// sample from so it stays monochrome) rather than a colored gradient
-// mesh. Fixed to the viewport, rendered once from BaseLayout, same
-// tokens as apps/learn's EduBackground orbs (--color-orb-purple /
-// --color-orb-blue, both white/gray now) so both sites share one
-// background. Purely cosmetic: aria-hidden, pointer-events none. Static
-// (no drift animation) — a blurred, animated fixed-position element at
-// this size has a real continuous compositing/GPU cost for no real
-// benefit; the glow look is unchanged, it just no longer moves.
+// Three big, soft purple/blue glows behind every page — the ambient
+// "glowing from behind" haze every liquid-glass reference uses, pastel
+// and low-opacity rather than a dominant colored wash. Fixed to the
+// viewport, rendered once from BaseLayout, same tokens as apps/learn's
+// EduBackground orbs (--color-orb-purple / --color-orb-blue) so both
+// sites share one background. Purely cosmetic: aria-hidden,
+// pointer-events none. Static (no drift animation) — a blurred,
+// animated fixed-position element at this size has a real continuous
+// compositing/GPU cost for no real benefit; the glow look is unchanged,
+// it just no longer moves.
 ---
 
 <div class="ambient-orbs" aria-hidden="true">
@@ -26,19 +26,18 @@
     pointer-events: none;
   }
 
-  /* White reads much brighter than the old tinted hues at the same
-     opacity, so these are well below the former 0.55/0.6/0.3 — a
-     subtle haze bleeding in from the edges, not a wash that lightens
-     the whole page. The page must stay predominantly black. */
+  /* Pastel, not the original 0.55/0.6/0.3 (too strong — read as a
+     dominant color wash across the whole page) — a soft haze bleeding
+     in from the edges while the page stays predominantly black. */
   .ambient-orb {
     position: absolute;
     border-radius: 50%;
     filter: blur(90px);
-    opacity: 0.1;
+    opacity: 0.3;
   }
 
   :global(:root[data-theme='light']) .ambient-orb {
-    opacity: 0.14;
+    opacity: 0.34;
   }
 
   .ambient-orb-a {
@@ -59,11 +58,11 @@
     max-width: 1300px;
     max-height: 1300px;
     background: radial-gradient(circle at 60% 60%, var(--color-orb-blue), transparent 70%);
-    opacity: 0.11;
+    opacity: 0.33;
   }
 
   :global(:root[data-theme='light']) .ambient-orb-b {
-    opacity: 0.15;
+    opacity: 0.37;
   }
 
   .ambient-orb-c {
@@ -74,10 +73,10 @@
     max-width: 520px;
     max-height: 520px;
     background: radial-gradient(circle, var(--color-orb-purple), transparent 70%);
-    opacity: 0.06;
+    opacity: 0.18;
   }
 
   :global(:root[data-theme='light']) .ambient-orb-c {
-    opacity: 0.08;
+    opacity: 0.2;
   }
 </style>

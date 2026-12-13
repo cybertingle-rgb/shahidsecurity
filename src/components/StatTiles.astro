@@ -1,9 +1,10 @@
 ---
-// Monochrome dashboard-style stat tiles — a bento grid of small glass
-// cards, each with a plain white/gray icon chip (no per-tile color
-// coding — the UI stays black/white/gray throughout). Every value/label
-// here must be a real fact already stated elsewhere on the site (never
-// an invented number or achievement).
+// Dashboard-style stat tiles — a bento grid of small glass cards, each
+// with an icon chip tinted in the site's pastel-purple accent (no
+// per-tile rainbow coding — every chip shares the one accent, not a
+// different hue per tile). Every value/label here must be a real fact
+// already stated elsewhere on the site (never an invented number or
+// achievement).
 import { Icon } from 'astro-icon/components';
 
 interface Tile {
@@ -42,11 +43,11 @@ const { tiles = DEFAULT_TILES } = Astro.props;
 
 <style>
   .stat-tile-icon {
-    color: var(--color-text);
-    background: color-mix(in oklab, white 12%, transparent);
+    color: var(--color-neon-soft);
+    background: color-mix(in oklab, var(--color-neon-soft) 18%, transparent);
   }
 
   .stat-tile {
-    border-top: 2px solid color-mix(in oklab, white 20%, transparent);
+    border-top: 2px solid color-mix(in oklab, var(--color-neon-soft) 45%, transparent);
   }
 </style>

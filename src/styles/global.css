@@ -4,18 +4,21 @@
 @import '@fontsource-variable/jetbrains-mono';
 
 @theme {
-  /* Blackish glassmorphism (2026-12 rebrand) — replaces every prior
-     colored identity (indigo/violet/amber, then purple/yellow pastel)
-     with a monochrome black/white/gray UI: no hue anywhere in chrome
-     (buttons, links, nav, icons, badges, borders). The only color left
-     on the page is a soft, neutral white/silver ambient glow bleeding
-     out from behind glass cards and the page background orbs — the
-     same "ambient mode" technique YouTube uses around its player, just
-     without a colored source to sample from, so it stays white/gray
-     rather than hued. Same variable names as before are kept so every
-     existing component picks up the new identity through its existing
-     var()/color-mix() references, with no component-by-component
-     rewiring — only the hex values changed. Primary background: */
+  /* Liquid-glass pastel palette (2026-12). Per explicit reference images
+     (glassmorphism/liquid-glass mockups): the glass material itself
+     should carry soft color — a pastel wash bleeding through/behind the
+     translucent surface — not just a neutral white glow. This restores
+     the purple/yellow pastel accent pair (briefly replaced by an
+     all-white monochrome palette) while KEEPING every structural
+     liquid-glass improvement built since (the gradient-rim border trick,
+     much higher transparency, stronger blur/saturate/brightness) — only
+     the hue changed, not the material technique. Rim highlights and the
+     bright edge-catch-light effect stay literal white/gray (see
+     .glass-card in the components layer below) since that's what reads
+     as "light hitting curved glass" in every reference; the color shows
+     through the body of the card, not its edge. Buttons/nav icons stay
+     mostly neutral — the color lives in the glass, not in flat UI chrome.
+     Primary background: */
   --color-bg: #0a0a0b;
   --color-bg-elevated: #121214;
   --color-surface: #18181b;
@@ -23,31 +26,28 @@
   --color-border-strong: #3f3f46;
   --color-text: #f4f4f5;
   --color-text-muted: #a1a1aa;
-  /* The one "accent" — pure white/near-white, used everywhere the old
-     purple was (primary links, borders, focus rings). Not a hue, just
-     the brightest neutral available, so it reads as monochrome. */
-  --color-neon: #ffffff;
-  --color-neon-soft: #e4e4e7;
-  --color-neon-dim: rgba(255, 255, 255, 0.1);
-  /* Ambient background orbs (AmbientOrbs.astro) — soft white/silver,
-     not a brand hue, so the page-wide glow stays neutral. */
-  --color-orb-purple: #ffffff;
-  --color-orb-blue: #d4d4d8;
-  /* Primary-CTA fill — same white/near-white as --color-neon rather
-     than a separate "positive" hue, so the brightest button on the
-     page is still monochrome (dark text on a near-white pill). */
-  --color-success: #ffffff;
-  --color-success-soft: #e4e4e7;
+  /* Pastel purple — the dominant glass/accent hue (links, focus rings,
+     borders, one half of the two-tone ambient wash inside every card). */
+  --color-neon: #b98aef;
+  --color-neon-soft: #cbb0f5;
+  --color-neon-dim: rgba(185, 138, 239, 0.16);
+  /* Ambient background orbs (AmbientOrbs.astro) — purple/blue duo. */
+  --color-orb-purple: #b98aef;
+  --color-orb-blue: #83d6f3;
+  /* Soft yellow — the other half of the two-tone glass wash, and the
+     primary-CTA fill. */
+  --color-success: #f8d957;
+  --color-success-soft: #fde896;
   --color-danger: #ff3b5c;
-  --color-warn: #d4d4d8;
-  /* Former per-tile rainbow accents — now all the same neutral white,
-     so StatTiles (and anything else that used to color-code by
-     category) differentiates tiles by icon/label only. */
-  --color-accent-yellow: #ffffff;
-  --color-accent-purple: #ffffff;
-  --color-accent-green: #ffffff;
-  --color-accent-blue: #ffffff;
-  --color-accent-orange: #ffffff;
+  --color-warn: #ff9d64;
+  /* Extra pastel accents, available for color-coding distinct
+     tiles/categories where that's useful (used sparingly, not painted
+     across the whole site). */
+  --color-accent-yellow: #f8d957;
+  --color-accent-purple: #b98aef;
+  --color-accent-green: #a7e96b;
+  --color-accent-blue: #83d6f3;
+  --color-accent-orange: #ff9d64;
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, sans-serif;
@@ -192,8 +192,9 @@
   .glass-card {
     background:
       linear-gradient(165deg, rgba(255, 255, 255, 0.14) 0%, transparent 40%) padding-box,
-      radial-gradient(circle at 85% 92%, rgba(255, 255, 255, 0.07) 0%, transparent 62%) padding-box,
-      color-mix(in oklab, var(--color-surface) 7%, transparent) padding-box,
+      radial-gradient(circle at 18% 12%, color-mix(in oklab, var(--color-neon-soft) 30%, transparent) 0%, transparent 62%) padding-box,
+      radial-gradient(circle at 88% 92%, color-mix(in oklab, var(--color-success) 24%, transparent) 0%, transparent 62%) padding-box,
+      color-mix(in oklab, var(--color-surface) 16%, transparent) padding-box,
       linear-gradient(
           155deg,
           rgba(255, 255, 255, 0.55) 0%,
@@ -203,8 +204,8 @@
         border-box;
     border: 1.5px solid transparent;
     border-radius: 1.5rem;
-    backdrop-filter: blur(32px) saturate(190%) brightness(1.08);
-    -webkit-backdrop-filter: blur(32px) saturate(190%) brightness(1.08);
+    backdrop-filter: blur(36px) saturate(200%) brightness(1.08);
+    -webkit-backdrop-filter: blur(36px) saturate(200%) brightness(1.08);
     box-shadow:
       0 20px 48px -20px rgba(0, 0, 0, 0.7),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
@@ -224,8 +225,8 @@
 
   .glass-card:hover {
     transform: translateY(-4px) rotateX(2deg);
-    backdrop-filter: blur(28px) saturate(190%) brightness(1.12);
-    -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.12);
+    backdrop-filter: blur(38px) saturate(210%) brightness(1.12);
+    -webkit-backdrop-filter: blur(38px) saturate(210%) brightness(1.12);
     box-shadow:
       0 24px 56px -20px rgba(0, 0, 0, 0.75),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
@@ -245,12 +246,13 @@
   .glass-panel {
     background:
       linear-gradient(165deg, rgba(255, 255, 255, 0.1) 0%, transparent 45%) padding-box,
-      color-mix(in oklab, var(--color-bg-elevated) 6%, transparent) padding-box,
+      radial-gradient(circle at 85% 15%, color-mix(in oklab, var(--color-neon-soft) 20%, transparent) 0%, transparent 60%) padding-box,
+      color-mix(in oklab, var(--color-bg-elevated) 14%, transparent) padding-box,
       linear-gradient(155deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.16) 100%)
         border-box;
     border: 1.5px solid transparent;
-    backdrop-filter: blur(36px) saturate(190%) brightness(1.06);
-    -webkit-backdrop-filter: blur(36px) saturate(190%) brightness(1.06);
+    backdrop-filter: blur(40px) saturate(200%) brightness(1.06);
+    -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(1.06);
     box-shadow:
       0 8px 32px -12px rgba(0, 0, 0, 0.55),
       inset 0 1px 0 0 color-mix(in oklab, white 8%, transparent);
@@ -346,13 +348,13 @@
   .btn-secondary {
     background:
       linear-gradient(165deg, rgba(255, 255, 255, 0.16) 0%, transparent 45%) padding-box,
-      color-mix(in oklab, var(--color-surface) 9%, transparent) padding-box,
+      color-mix(in oklab, var(--color-surface) 18%, transparent) padding-box,
       linear-gradient(155deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.2) 100%)
         border-box;
     color: var(--color-text);
     border: 1.5px solid transparent;
-    backdrop-filter: blur(22px) saturate(180%) brightness(1.08);
-    -webkit-backdrop-filter: blur(22px) saturate(180%) brightness(1.08);
+    backdrop-filter: blur(26px) saturate(190%) brightness(1.08);
+    -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.08);
     box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
   }
 
