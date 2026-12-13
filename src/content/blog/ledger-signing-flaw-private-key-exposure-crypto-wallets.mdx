@@ -1,0 +1,62 @@
+---
+title: "Ledger's Signing Flaw Means Some Crypto Private Keys Are Derivable From the Public Blockchain — Here's What That Actually Requires"
+description: "A randomness flaw in Ledger's SDK affects eight wallet apps, letting an attacker derive a private key after enough signatures. What it means for business crypto holdings."
+publishedAt: 2026-12-12
+tags: ['crypto-security', 'hardware-security', 'key-management', 'vulnerability-management']
+author: Shahid Iqbal
+relatedService: vulnerability-assessment
+relatedPosts: ['binance-hack-business-crypto-treasury-lessons', 'secrets-management-api-keys-credentials-guide', 'pig-butchering-crypto-scam-compounds-business-guide', 'sanctioned-crypto-exchanges-business-counterparty-risk']
+faqs:
+  - q: "What is the Ledger signing flaw, in plain terms?"
+    a: "Ledger traced a bug to its software development kit: the random values its apps generate for certain cryptographic signatures are slightly skewed rather than truly random. On their own, a few biased signatures reveal nothing. But researchers (notably Galaxy Research) estimate that after roughly 55 signatures from the same address, the accumulated bias can let an attacker mathematically derive that address's private key purely from data that is already public on the blockchain — no access to the device, software, or network required."
+  - q: "Which apps and devices are affected, and is my recovery phrase at risk?"
+    a: "Ledger identified the flaw in Bitcoin Taproot plus seven more apps: Kaspa, Qtum, Acre, Babylon Vault, Core, Hashi, and Solar, across the Stax, Flex, Nano Gen5, Nano X, and Nano S Plus lines (with updated apps for Nano S). Ledger says 24-word recovery phrases themselves are not affected by this flaw — the exposure is specific to the signing process in these particular apps, not the seed that generates your wallet."
+  - q: "We hold crypto for the business — what should we actually do right now?"
+    a: "Update your Ledger device firmware and the affected apps only through the official Ledger Live application, confirm how many signatures each of your business-held addresses has made historically (addresses with many prior transactions are the highest-exposure case, since the signatures are already public and permanent on-chain), and move funds to a newly generated address using patched software if an address has signed more than a handful of transactions. Because blockchain history is permanent, patching today does not retroactively protect signatures that already happened before the fix."
+draft: false
+---
+
+If your business holds, transacts in, or accepts cryptocurrency using a Ledger hardware wallet, a vulnerability disclosed on **December 11–12, 2026** deserves immediate attention — not because of an active exploit campaign at scale, but because of what the flaw actually is: a bug that can turn a wallet's own history of normal, legitimate transactions into the material an attacker needs to steal it.
+
+## What actually went wrong
+
+Ledger traced the issue to its own **software development kit (SDK)** — specifically, to how certain wallet apps generate the random values required for cryptographic signatures. Good randomness is the entire basis of signature security; a signature's randomness is supposed to be unpredictable and never reused in a way that leaks information. Ledger's SDK generated randomness with a slight, measurable **skew** rather than true randomness.
+
+A single signature with slightly biased randomness reveals essentially nothing on its own. The problem compounds: each additional signature from the same address, using the same flawed randomness generation, leaks a little more information about the underlying private key. Independent analysis from **Galaxy Research** estimates that after roughly **55 signatures from a single address**, enough bias has accumulated that an attacker can mathematically reconstruct the private key — using only data that is already permanently public on the blockchain, with no need to touch the device, steal the recovery phrase, or compromise any software.
+
+Ledger has not published its own number for the exposure threshold, and the company says it will release a full technical report. Some of the observed impact is already measurable: Galaxy Research identified **22 Taproot addresses drained of a combined 1.1 BTC** in a pattern consistent with this exact flaw, though other researchers report larger figures and the total is not yet settled.
+
+## Which apps are affected
+
+Beyond the originally disclosed **Bitcoin Taproot** app, Ledger has now confirmed **seven more affected apps**: **Kaspa, Qtum, Acre, Babylon Vault, Core, Hashi, and Solar** — eight apps in total. The affected hardware spans Ledger's current line: **Stax, Flex, Nano Gen5, Nano X, and Nano S Plus**, with updated app builds also issued for the older **Nano S**.
+
+Importantly, Ledger states that **24-word recovery phrases are not affected** by this flaw. This is specifically a signing-process bug in particular apps, not a compromise of the seed phrase that underlies your entire wallet. That distinction matters for scoping your response: this is not a "regenerate your whole wallet from scratch" situation, but it is a "check every address that used an affected app" situation.
+
+## The part that makes this different from a typical software bug
+
+Most vulnerabilities are fixed the moment you patch — the exposure window closes. This one doesn't work that way, because every signature an address has ever made is **permanently recorded on the public blockchain** and cannot be unpublished or recalled. An address that has signed 60 transactions using the flawed randomness has already leaked the accumulated bias into immutable public history, whether or not you update the firmware today. Patching stops *future* signatures from leaking further, but it does nothing to undo exposure that already happened.
+
+That's precisely why Ledger is urging affected users to **move funds** to a fresh address generated with patched software, rather than simply updating and continuing to use the same address. It's a useful, concrete illustration of a point our [secrets management guide](/blog/secrets-management-api-keys-credentials-guide/) makes about any credential or key material: rotation after a flaw is fixed is often necessary precisely because the old material's exposure can't be retroactively erased.
+
+## What this means if your business holds crypto
+
+If crypto is part of your treasury, payment acceptance, or payroll (a growing pattern our [guide to businesses holding crypto after the Binance hack](/blog/binance-hack-business-crypto-treasury-lessons/) covers), this flaw is a direct prompt to audit exactly which wallets and apps your business actually uses:
+
+- **Identify every Ledger device and app your business uses for any crypto holding**, including ones used infrequently or managed by a single employee rather than a documented process.
+- **Check whether any business-held address runs one of the eight affected apps** (Taproot, Kaspa, Qtum, Acre, Babylon Vault, Core, Hashi, Solar) — not just Bitcoin, since the flaw crosses several asset types.
+- **Update firmware and affected apps only through the official Ledger Live application** — this incident is exactly the kind of moment opportunistic phishing and fake-update scams target, and a fraudulent "Ledger security update" site is a predictable follow-on risk.
+- **Estimate the signature count on any high-value or long-held address.** An address used once or twice carries materially lower exposure than one with dozens of prior transactions.
+- **Move funds from any address with meaningful transaction history to a newly generated address** created with patched software, rather than assuming an update alone resolves exposure.
+- **Document this as a vendor-risk event**, not just a technical patch — the same due-diligence lens our [third-party vendor risk framework](/blog/third-party-vendor-risk-management-smb/) applies to any provider whose security failure becomes your financial exposure.
+
+## Key takeaways
+
+A subtle randomness bug in Ledger's SDK means an attacker can potentially derive a private key for certain wallet apps purely from public blockchain data, once an address has signed enough transactions — and because that exposure is already permanently recorded on-chain, patching alone doesn't undo it for addresses with prior history. If your business holds crypto through a Ledger device, check which apps you use, update through official channels only, and move funds from any address with significant transaction history.
+
+Shahid Security's [Vulnerability Assessment](/services/vulnerability-assessment/) service covers key-management and credential-exposure risk as part of a broader security review, not just network and application vulnerabilities.
+
+**Want a clear-eyed look at how your business actually custodies its crypto holdings?** [Book a consultation](/book/).
+
+---
+
+Sources: [The Hacker News — Ledger Urges Affected Users to Move Funds as Signing Flaw Risks Private Keys in 8 Crypto Apps](https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html), [Cointelegraph — Ledger Patches Security Flaw Affecting Seven More Crypto Apps](https://cointelegraph.com/news/ledger-finds-seven-apps-affected-private-key-vulnerability-bitcoin), [TokenPost — Ledger Fixes Private-Key Flaw While Some Crypto Funds Remain Exposed](https://www.tokenpost.com/news/technology/73752).
