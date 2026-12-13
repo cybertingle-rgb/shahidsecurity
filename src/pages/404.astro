@@ -12,13 +12,24 @@ import Button from '@/components/Button.astro';
   noCanonical
 >
   <Section class="pt-24 text-center">
-    <picture>
+    <picture class="logo-dark">
       <source srcset="/brand/logo-stacked-dark-bg-sm.webp" type="image/webp" />
       <img
         src="/brand/logo-stacked-dark-bg-sm.png"
         alt="Shahid Security"
         width="320"
         height="502"
+        class="mx-auto h-28 w-auto opacity-80"
+        loading="eager"
+      />
+    </picture>
+    <picture class="logo-light">
+      <source srcset="/brand/logo-stacked-light-bg.webp" type="image/webp" />
+      <img
+        src="/brand/logo-stacked-light-bg.png"
+        alt="Shahid Security"
+        width="800"
+        height="1255"
         class="mx-auto h-28 w-auto opacity-80"
         loading="eager"
       />
@@ -40,3 +51,19 @@ import Button from '@/components/Button.astro';
     </div>
   </Section>
 </BaseLayout>
+
+<style>
+  /* Theme-swap the wordmark — see Header.astro for the full rationale
+     (a scoped/unlayered style, not a global.css rule, so it reliably
+     beats nothing it needs to beat — no competing utility here, but
+     kept consistent with the other three usages of this logo pair). */
+  .logo-light {
+    display: none;
+  }
+  :root[data-theme='light'] .logo-dark {
+    display: none;
+  }
+  :root[data-theme='light'] .logo-light {
+    display: block;
+  }
+</style>

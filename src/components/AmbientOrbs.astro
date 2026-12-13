@@ -28,7 +28,10 @@
 
   /* Pastel, not the original 0.55/0.6/0.3 (too strong — read as a
      dominant color wash across the whole page) — a soft haze bleeding
-     in from the edges while the page stays predominantly black. */
+     in from the edges while the page itself (black in dark mode, white
+     in light mode) still reads as the dominant surface. The light-mode
+     override below is slightly stronger since pastel hues read fainter
+     against white than against near-black. */
   .ambient-orb {
     position: absolute;
     border-radius: 50%;

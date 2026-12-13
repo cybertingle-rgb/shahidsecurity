@@ -102,18 +102,23 @@ const allJsonLd = [
         // with that content at opacity:0 forever, since nothing would
         // ever add the .is-revealed class that undoes it.
         document.documentElement.classList.add('js');
+        // Light/day mode is now the site default, regardless of the
+        // visitor's OS color-scheme preference — it only stays dark
+        // when they've explicitly chosen that via the toggle (persisted
+        // as 'dark'). Defaults to wanting light even if localStorage
+        // throws (e.g. storage blocked), since the underlying CSS
+        // default (:root with no [data-theme]) is dark and would
+        // otherwise win by doing nothing here.
+        var wantsLight = true;
         try {
-          var stored = localStorage.getItem('shahid-theme');
-          var wantsLight =
-            stored === 'light' ||
-            (stored !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
-          if (wantsLight) {
-            document.documentElement.setAttribute('data-theme', 'light');
-            var meta = document.getElementById('theme-color-meta');
-            if (meta) meta.setAttribute('content', '#151517');
-          }
+          wantsLight = localStorage.getItem('shahid-theme') !== 'dark';
         } catch (e) {
-          /* storage/matchMedia unavailable — fall back to the default dark theme */
+          /* storage blocked — keep the wantsLight default above */
+        }
+        if (wantsLight) {
+          document.documentElement.setAttribute('data-theme', 'light');
+          var meta = document.getElementById('theme-color-meta');
+          if (meta) meta.setAttribute('content', '#f5f5f7');
         }
       })();
     </script>
@@ -126,7 +131,7 @@ const allJsonLd = [
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" id="theme-color-meta" content="#111720" />
+    <meta name="theme-color" id="theme-color-meta" content="#f5f5f7" />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />

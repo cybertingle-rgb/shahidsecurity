@@ -60,12 +60,16 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
   /* Centered in the viewport, not tucked in a corner — a brief, focused
      interruption rather than a passive corner toast. Still no backdrop
      scrim behind it (see the file-level comment on "ambient mode"): the
-     page stays visible and clickable around it. */
+     page stays visible and clickable around it. z-index is well above
+     everything else on the page (sticky nav, toasts, confetti) so it
+     always renders on top, never behind or visually tangled with
+     content — a dialog like this reads as broken the instant anything
+     else can appear to sit in front of it. */
   .news-popup {
     position: fixed;
     top: 50%;
     left: 50%;
-    z-index: 70;
+    z-index: 150;
     width: min(23rem, calc(100vw - 3rem));
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.96);
@@ -117,34 +121,36 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
     }
   }
 
-  /* Same liquid-glass material as .glass-card in global.css, but less
-     transparent than the page's other cards — this one pops up over
-     busy content (headings, tiles) and needs enough body that its own
-     text doesn't collide visually with whatever's behind it. */
+  /* Deliberately NOT the page's translucent liquid-glass material —
+     this is a dialog sitting on top of busy content (headings, tiles),
+     and a transparent fill there read as broken: its own text visually
+     collided with whatever page content showed through behind it. Solid
+     near-opaque fill (reads correctly in both dark and light mode via
+     --color-bg-elevated) plus a bright RGB-glow border carries the
+     "ambient"/ "ring of light" feel instead — the color lives in the
+     border and the glow bleeding out from it, not in the card body. */
   .news-popup-card {
     position: relative;
     border-radius: 1.1rem;
     padding: 1.1rem 2.1rem 1.1rem 1.1rem;
-    background:
-      linear-gradient(165deg, rgba(255, 255, 255, 0.14) 0%, transparent 40%) padding-box,
-      color-mix(in oklab, var(--color-bg) 30%, transparent) padding-box;
-    backdrop-filter: blur(40px) saturate(180%) brightness(1.05);
-    -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.05);
+    background: color-mix(in oklab, var(--color-bg-elevated) 97%, transparent);
     box-shadow:
-      0 20px 48px -16px rgba(0, 0, 0, 0.75),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+      0 20px 48px -16px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 0 var(--glass-highlight);
   }
 
-  /* Two bright comet-heads — violet and amber, this site's own default
-     accent pair — chasing each other clockwise 180° apart, same masked-
-     ring technique as the Learn auth cards' border glow. */
+  /* Two bright comet-heads — purple and yellow, this site's accent pair
+     — chasing each other clockwise 180° apart around the card's edge,
+     same masked-ring technique as the Learn auth cards' border glow.
+     Thicker and brighter than the equivalent ring on ordinary glass
+     cards, since this IS the color on an otherwise solid card. */
   .news-popup-card::before,
   .news-popup-card::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1.5px;
+    padding: 2px;
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -154,20 +160,20 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
     animation: news-popup-spin 4s linear infinite;
     background: conic-gradient(
       from var(--news-popup-angle),
-      var(--color-success-soft) 0deg,
-      var(--color-success-soft) 8deg,
+      var(--color-success) 0deg,
+      var(--color-success) 10deg,
       transparent 24deg,
       transparent 176deg,
-      var(--color-neon-soft) 184deg,
-      var(--color-neon-soft) 192deg,
-      transparent 208deg,
+      var(--color-neon) 190deg,
+      var(--color-neon) 220deg,
+      transparent 234deg,
       transparent 360deg
     );
   }
 
   .news-popup-card::after {
-    filter: blur(7px);
-    opacity: 0.85;
+    filter: blur(10px);
+    opacity: 1;
   }
 
   @keyframes news-popup-spin {

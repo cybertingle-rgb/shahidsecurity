@@ -23,13 +23,24 @@ const currentPath = Astro.url.pathname;
 >
   <div class="container-page flex h-20 items-center justify-between">
     <a href="/" class="flex items-center" aria-label="Shahid Security home">
-      <picture>
+      <picture class="logo-dark">
         <source srcset="/brand/logo-horizontal-dark-bg-nav.webp" type="image/webp" />
         <img
           src="/brand/logo-horizontal-dark-bg-nav.png"
           alt="Shahid Security"
           width="340"
           height="162"
+          class="h-10 w-auto sm:h-14"
+          loading="eager"
+        />
+      </picture>
+      <picture class="logo-light">
+        <source srcset="/brand/logo-horizontal-light-bg.webp" type="image/webp" />
+        <img
+          src="/brand/logo-horizontal-light-bg.png"
+          alt="Shahid Security"
+          width="1200"
+          height="571"
           class="h-10 w-auto sm:h-14"
           loading="eager"
         />
@@ -113,6 +124,27 @@ const currentPath = Astro.url.pathname;
 <style>
   #site-header {
     background: transparent;
+  }
+
+  /* Swap wordmark color by theme — the white-on-dark logo asset is
+     unreadable against light mode's now genuinely white page.
+     data-theme is set before first paint (BaseLayout's inline script),
+     so this never flashes the wrong variant. Deliberately a scoped
+     (unlayered) component style, not a global.css rule in
+     @layer components — Tailwind's own utility classes live in
+     @layer utilities, which always wins over @layer components
+     regardless of specificity, so a layered rule here could lose to a
+     `hidden`/`block` utility on the same element (as Footer.astro's
+     responsive logo variants have); an unlayered scoped style doesn't
+     have that problem. */
+  .logo-light {
+    display: none;
+  }
+  :root[data-theme='light'] .logo-dark {
+    display: none;
+  }
+  :root[data-theme='light'] .logo-light {
+    display: block;
   }
   #site-header[data-scrolled='true'] {
     /* 55% previously let high-contrast page content (e.g. card prices)

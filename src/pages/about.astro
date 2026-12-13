@@ -102,13 +102,25 @@ const yearsExperience = new Date().getFullYear() - site.founderExperienceSince;
       ]}
     />
     <div class="grid gap-10 lg:grid-cols-[auto_1fr] lg:items-center">
-      <picture class="mx-auto">
+      <picture class="logo-dark mx-auto">
         <source srcset="/brand/logo-stacked-dark-bg-sm.webp" type="image/webp" />
         <img
           src="/brand/logo-stacked-dark-bg-sm.png"
           alt="Shahid Security"
           width="320"
           height="502"
+          class="h-32 w-auto sm:h-40"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </picture>
+      <picture class="logo-light mx-auto">
+        <source srcset="/brand/logo-stacked-light-bg.webp" type="image/webp" />
+        <img
+          src="/brand/logo-stacked-light-bg.png"
+          alt="Shahid Security"
+          width="800"
+          height="1255"
           class="h-32 w-auto sm:h-40"
           loading="eager"
           fetchpriority="high"
@@ -278,3 +290,16 @@ const yearsExperience = new Date().getFullYear() - site.founderExperienceSince;
     <CTABand title="Want to work with us?" text="Book a consultation and let's talk through your setup." />
   </Section>
 </BaseLayout>
+
+<style>
+  /* Theme-swap the wordmark — see Header.astro for the full rationale. */
+  .logo-light {
+    display: none;
+  }
+  :root[data-theme='light'] .logo-dark {
+    display: none;
+  }
+  :root[data-theme='light'] .logo-light {
+    display: block;
+  }
+</style>
