@@ -7,10 +7,12 @@
 // '0' or '1' glyph instead of a circle. Canvas-based rather than one DOM
 // node per particle, since 50 animated DOM nodes would be far more
 // expensive than one canvas draw call per frame. Rendered once, site-
-// wide, from BaseLayout. Color follows --color-neon (electric violet),
-// not the classic Matrix green — this hardcoded canvas fillStyle was
-// missed by every earlier palette pass (it lives in a <script> block,
-// not CSS, so none of the token/hex greps caught it).
+// wide, from BaseLayout. Color follows --color-text (black-glass digits
+// on light mode's pale page, white-glass digits on dark mode's near-
+// black page) per explicit direction — not a fixed accent hue, and not
+// the classic Matrix green this hardcoded canvas fillStyle defaulted to
+// before any palette pass touched it (it lives in a <script> block, not
+// CSS, so none of the token/hex greps ever caught it).
 ---
 
 <canvas class="cursor-particles" aria-hidden="true"></canvas>
@@ -37,14 +39,14 @@
 
   if (canvas && ctx && !prefersReducedMotion && !isTouchPrimary) {
     const PARTICLE_COUNT = 42;
-    // Matches the brand accent (--color-neon, electric violet) rather
-    // than a fixed hardcoded hue, so the trail stays in sync with the
-    // palette if the accent ever changes. Read once at load: a canvas
-    // fillStyle can't reference a live CSS variable, and this effect
-    // doesn't need to react to a theme toggle mid-session (a page
-    // reload already re-runs this script).
-    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--color-neon').trim();
-    const PARTICLE_GLOW = hexToRgbTriplet(accentColor) ?? '121, 86, 232';
+    // Matches the page's own text color (black-ish in light mode, white
+    // in dark mode) — a glass digit should read as part of the page's
+    // own glass material, not carry a separate accent hue. Read once at
+    // load: a canvas fillStyle can't reference a live CSS variable, and
+    // this effect doesn't need to react to a theme toggle mid-session (a
+    // page reload already re-runs this script).
+    const textColor = getComputedStyle(document.documentElement).getPropertyValue('--color-text').trim();
+    const PARTICLE_GLOW = hexToRgbTriplet(textColor) ?? '245, 243, 250';
 
     function hexToRgbTriplet(hex: string): string | null {
       const match = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);

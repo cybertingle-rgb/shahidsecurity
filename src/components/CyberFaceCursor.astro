@@ -1,0 +1,197 @@
+---
+// A faint, abstract geometric "HUD face" that trails the cursor,
+// rendered entirely as halftone dots (dot size/brightness driven by
+// distance to the face's own wireframe geometry — the classic
+// halftone-print technique — rather than a filled silhouette or an
+// image asset). Sits in the page's background layer (same z-index tier
+// as AmbientOrbs/FilmGrain) at low opacity — a companion presence, not
+// a focal element. Runs alongside CursorParticles' digit trail, not a
+// replacement for it, per explicit direction. Colored from the site's
+// own violet/ice-blue/magenta accent trio rather than a fixed hue, so
+// it reads as part of the same liquid-glass palette as everything else.
+//
+// Same perf discipline as CursorParticles: skipped entirely on touch
+// devices (no persistent pointer) and prefers-reduced-motion, and the
+// animation loop only runs while the face is actively easing toward a
+// new cursor position — it settles and the loop stops rather than
+// animating forever at 60fps while the visitor isn't moving the mouse.
+---
+
+<canvas class="cyber-face" aria-hidden="true"></canvas>
+
+<style>
+  .cyber-face {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('.cyber-face');
+  const ctx = canvas?.getContext('2d');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Same reasoning as CursorParticles: a cursor-follow effect has no
+  // equivalent on a touch screen, so skip setup entirely there.
+  const isTouchPrimary = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (canvas && ctx && !prefersReducedMotion && !isTouchPrimary) {
+    function hexToRgbArray(hex: string): [number, number, number] | null {
+      const match = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+      if (!match) return null;
+      return [parseInt(match[1], 16), parseInt(match[2], 16), parseInt(match[3], 16)];
+    }
+    // Read once at load — a canvas fillStyle can't follow a live CSS
+    // variable, and this doesn't need to react to a theme toggle
+    // mid-session (a page reload already re-runs this script).
+    const styles = getComputedStyle(document.documentElement);
+    const VIOLET = hexToRgbArray(styles.getPropertyValue('--color-neon').trim()) ?? [121, 86, 232];
+    const ICE = hexToRgbArray(styles.getPropertyValue('--color-orb-blue').trim()) ?? [131, 216, 245];
+    const MAGENTA = hexToRgbArray(styles.getPropertyValue('--color-success').trim()) ?? [232, 121, 185];
+
+    function lerpColor(a: [number, number, number], b: [number, number, number], t: number): [number, number, number] {
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    }
+
+    function resize() {
+      if (!canvas) return;
+      canvas.width = window.innerWidth * window.devicePixelRatio;
+      canvas.height = window.innerHeight * window.devicePixelRatio;
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      ctx?.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // ---- Face geometry (local space, origin at the face's own center) ----
+    // A HUD-style wireframe: an elongated hexagon visor outline, two
+    // diamond "eyes", a brow chevron, a nose bridge and jaw accents —
+    // line segments only, no fill. The halftone dots below trace along
+    // these paths rather than filling a silhouette, which is what reads
+    // as "abstract geometric scan" rather than a literal portrait.
+    const FACE_W = 190;
+    const FACE_H = 230;
+    type Seg = [number, number, number, number];
+    const segments: Seg[] = [];
+    function poly(points: Array<[number, number]>) {
+      for (let i = 0; i < points.length; i++) {
+        const a = points[i]!;
+        const b = points[(i + 1) % points.length]!;
+        segments.push([a[0], a[1], b[0], b[1]]);
+      }
+    }
+    poly([
+      [0, -FACE_H / 2],
+      [FACE_W / 2, -FACE_H * 0.22],
+      [FACE_W * 0.4, FACE_H * 0.32],
+      [0, FACE_H / 2],
+      [-FACE_W * 0.4, FACE_H * 0.32],
+      [-FACE_W / 2, -FACE_H * 0.22],
+    ]);
+    segments.push([-FACE_W * 0.3, -FACE_H * 0.08, 0, -FACE_H * 0.2]);
+    segments.push([0, -FACE_H * 0.2, FACE_W * 0.3, -FACE_H * 0.08]);
+    for (const side of [-1, 1]) {
+      const ex = side * FACE_W * 0.22;
+      const ey = FACE_H * 0.02;
+      poly([
+        [ex, ey - 14],
+        [ex + 14, ey],
+        [ex, ey + 14],
+        [ex - 14, ey],
+      ]);
+    }
+    segments.push([0, FACE_H * 0.04, 0, FACE_H * 0.22]);
+    segments.push([-FACE_W * 0.22, FACE_H * 0.3, 0, FACE_H * 0.42]);
+    segments.push([FACE_W * 0.22, FACE_H * 0.3, 0, FACE_H * 0.42]);
+
+    function distToSegment(px: number, py: number, x1: number, y1: number, x2: number, y2: number) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      let t = lenSq === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    // ---- Halftone dot grid — static geometry, computed once ----
+    const CELL = 7;
+    const FALLOFF = 11;
+    const cols = Math.ceil(FACE_W / CELL) + 4;
+    const rows = Math.ceil(FACE_H / CELL) + 4;
+    const originX = -((cols - 1) * CELL) / 2;
+    const originY = -((rows - 1) * CELL) / 2;
+    type Dot = { x: number; y: number; intensity: number; color: [number, number, number] };
+    const dots: Dot[] = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = originX + c * CELL;
+        const y = originY + r * CELL;
+        let minDist = Infinity;
+        for (const [x1, y1, x2, y2] of segments) {
+          const d = distToSegment(x, y, x1, y1, x2, y2);
+          if (d < minDist) minDist = d;
+        }
+        const intensity = Math.max(0, 1 - minDist / FALLOFF);
+        if (intensity < 0.04) continue;
+        const t = Math.max(0, Math.min(1, (y / (FACE_H / 2) + 1) / 2));
+        const color = t < 0.5 ? lerpColor(VIOLET, ICE, t * 2) : lerpColor(ICE, MAGENTA, (t - 0.5) * 2);
+        dots.push({ x, y, intensity, color });
+      }
+    }
+
+    const MAX_RADIUS = 2.2;
+    const BASE_ALPHA = 0.16;
+    const EASE = 0.1;
+    const SETTLE_EPSILON = 0.4;
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let easeX = targetX;
+    let easeY = targetY;
+    let hasMoved = false;
+    let rafId: number | null = null;
+
+    function draw() {
+      if (!ctx || !canvas) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const pulse = 0.85 + 0.15 * Math.sin(performance.now() / 900);
+      for (const dot of dots) {
+        const alpha = BASE_ALPHA * dot.intensity * pulse;
+        ctx.fillStyle = `rgba(${dot.color[0].toFixed(0)}, ${dot.color[1].toFixed(0)}, ${dot.color[2].toFixed(0)}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(easeX + dot.x, easeY + dot.y, MAX_RADIUS * dot.intensity, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function tick() {
+      easeX += (targetX - easeX) * EASE;
+      easeY += (targetY - easeY) * EASE;
+      draw();
+      const settled = Math.hypot(targetX - easeX, targetY - easeY) < SETTLE_EPSILON;
+      if (!settled) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        // Keep gently pulsing in place rather than freezing dead still —
+        // but at a much lower frame rate than a full 60fps loop (one
+        // redraw every ~110ms) while idle, to bound the continuous cost.
+        rafId = window.setTimeout(() => requestAnimationFrame(tick), 110);
+      }
+    }
+
+    function onPointerMove(e: PointerEvent) {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      if (!hasMoved) {
+        hasMoved = true;
+        easeX = targetX;
+        easeY = targetY;
+      }
+      if (rafId === null) rafId = requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('pointermove', onPointerMove);
+  }
+</script>

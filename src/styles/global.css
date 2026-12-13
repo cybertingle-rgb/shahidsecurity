@@ -352,6 +352,37 @@
     transform: translateY(1px) scale(0.98);
   }
 
+  /* Permanent "liquid glass droplet" glare — a static diagonal highlight
+     band near the top of every button, the same bright reflective streak
+     every glass-pill reference image shows sitting on the object at
+     rest, not just appearing on hover. screen blend mode brightens
+     whatever's underneath rather than painting a flat white patch over
+     it, so it reads as light catching curved glass regardless of the
+     button's own fill color. Lives on ::before — ::after already carries
+     the separate hover-triggered scan sweep below, and overflow:hidden
+     on .btn clips this to the pill shape without needing its own
+     border-radius. Confined to the top 45% of the box (inset's bottom
+     value), not the full height — real glass highlights sit near the
+     rim, not across the vertically-centered label text, which this
+     would otherwise wash out. */
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 55% 0;
+    background: linear-gradient(
+      115deg,
+      transparent 0%,
+      transparent 16%,
+      color-mix(in oklab, white 70%, transparent) 28%,
+      color-mix(in oklab, white 22%, transparent) 38%,
+      transparent 54%,
+      transparent 100%
+    );
+    mix-blend-mode: screen;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
   .btn::after {
     content: '';
     position: absolute;
@@ -376,29 +407,38 @@
     }
   }
 
-  /* The brightest element on the page — a near-white pill with dark
-     text, the one "inverted" surface in an otherwise black UI. Text is
-     dark (not white) on this fill for contrast: a light fill needs dark
-     text to stay legible, not the reverse. */
+  /* The primary CTA — genuine white glass (light mode) / black glass
+     (dark mode), not a solid colored fill, per explicit direction that
+     the glass material itself stay colorless in both themes. Same
+     layered sheen/ambient-wash/rim structure as .glass-card, just a much
+     more opaque base fill (55% vs .glass-card's 16%) so it still reads
+     as the brightest, most prominent surface — brand color survives only
+     as the violet/magenta glow ring around it, not inside the glass.
+     Text uses --color-text directly (no more a fixed dark literal):
+     a translucent neutral base never flips polarity the way a solid
+     bright fill did, so there's nothing left for --color-bg to break. */
   .btn-primary {
-    background: linear-gradient(180deg, var(--color-success-soft) 0%, var(--color-success) 100%);
-    /* Fixed dark text, not var(--color-bg) — this button's magenta fill
-       stays bright in BOTH themes, but --color-bg flips from near-black
-       (dark mode) to a pale pastel (light mode), which made this text
-       nearly invisible once light mode's background went genuinely
-       light. The fill needs dark text regardless of theme. */
-    color: #1a1a1a;
+    background:
+      linear-gradient(165deg, var(--glass-sheen) 0%, transparent 45%) padding-box,
+      radial-gradient(circle at 25% 20%, color-mix(in oklab, var(--color-neon-soft) 45%, transparent) 0%, transparent 65%) padding-box,
+      radial-gradient(circle at 80% 90%, color-mix(in oklab, var(--color-success) 40%, transparent) 0%, transparent 65%) padding-box,
+      color-mix(in oklab, var(--color-surface) 55%, transparent) padding-box,
+      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 40%, var(--glass-rim-c) 100%) border-box;
+    border: 1.5px solid transparent;
+    color: var(--color-text);
+    backdrop-filter: blur(28px) saturate(200%) brightness(1.1);
+    -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.1);
     box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--color-success-soft) 45%, transparent),
-      0 8px 24px -6px color-mix(in oklab, var(--color-success-soft) 65%, transparent),
-      inset 0 1px 0 0 color-mix(in oklab, white 35%, transparent);
+      0 0 0 1px color-mix(in oklab, var(--color-neon) 35%, transparent),
+      0 10px 28px -8px color-mix(in oklab, var(--color-success) 45%, transparent),
+      inset 0 1px 0 0 var(--glass-highlight);
   }
 
   .btn-primary:hover {
     box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--color-success-soft) 65%, transparent),
-      0 10px 32px -4px color-mix(in oklab, var(--color-success-soft) 85%, transparent),
-      inset 0 1px 0 0 color-mix(in oklab, white 45%, transparent);
+      0 0 0 1px color-mix(in oklab, var(--color-neon) 55%, transparent),
+      0 12px 36px -6px color-mix(in oklab, var(--color-success) 65%, transparent),
+      inset 0 1px 0 0 var(--glass-highlight-hover);
     transform: translateY(-1px);
   }
 
