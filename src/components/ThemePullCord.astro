@@ -63,7 +63,7 @@ import '@/styles/theme-pull-cord.css';
     position: relative;
     display: block;
     width: 3rem;
-    height: 6rem;
+    height: 9.5rem;
     padding: 0;
     border: none;
     background: none;
@@ -85,8 +85,8 @@ import '@/styles/theme-pull-cord.css';
     width: 1.75rem;
     height: 0.6rem;
     border-radius: 0 0 0.5rem 0.5rem;
-    background: color-mix(in oklab, var(--color-surface) 70%, transparent);
-    border: 1px solid color-mix(in oklab, white 14%, var(--color-border-strong));
+    background: color-mix(in oklab, var(--color-text) 35%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-text) 45%, var(--color-border-strong));
     border-top: none;
   }
 
@@ -118,14 +118,18 @@ import '@/styles/theme-pull-cord.css';
     }
   }
 
+  /* True --color-text, not the muted/surface tones the rest of the
+     glass system uses — per explicit direction the rope itself should
+     read as a plain white cord in dark mode and a plain dark cord in
+     light mode, not a tinted-gray or violet-tinted one. */
   .theme-cord-string {
     width: 2px;
-    height: 2.5rem;
+    height: 4.75rem;
     transform-origin: top center;
     background: linear-gradient(
       to bottom,
-      color-mix(in oklab, var(--color-text-muted) 70%, transparent),
-      color-mix(in oklab, var(--color-text-muted) 25%, transparent)
+      color-mix(in oklab, var(--color-text) 85%, transparent),
+      color-mix(in oklab, var(--color-text) 45%, transparent)
     );
   }
 
@@ -139,7 +143,7 @@ import '@/styles/theme-pull-cord.css';
     justify-content: center;
     background:
       linear-gradient(165deg, var(--glass-sheen) 0%, transparent 45%) padding-box,
-      color-mix(in oklab, var(--color-surface) 45%, transparent) padding-box,
+      color-mix(in oklab, var(--color-text) 62%, transparent) padding-box,
       linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 45%, var(--glass-rim-c) 100%) border-box;
     border: 1.5px solid transparent;
     backdrop-filter: blur(16px) saturate(190%);
@@ -250,8 +254,8 @@ import '@/styles/theme-pull-cord.css';
   const bead = document.querySelector<HTMLElement>('[data-cord-bead]');
 
   if (hit && swing && string && bead) {
-    const MAX_PULL = 92; // px of vertical drag that counts as a "full" pull
-    const BASE_LENGTH = 40; // matches .theme-cord-string's resting height
+    const MAX_PULL = 150; // px of vertical drag that counts as a "full" pull
+    const BASE_LENGTH = 76; // matches .theme-cord-string's resting height
     const COMMIT_THRESHOLD = 0.5; // "stop at the middle" is the deciding line
     const STEPS = 20; // must match the frontmatter's STEPS above
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -493,7 +497,7 @@ import '@/styles/theme-pull-cord.css';
       ensureSwingAnim();
       swing!.classList.add('is-interactive');
       hit!.classList.add('is-dragging');
-      settle(prefersReducedMotion ? 0 : 36, 0, false);
+      settle(prefersReducedMotion ? 0 : 60, 0, false);
     });
   }
 </script>
