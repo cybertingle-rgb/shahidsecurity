@@ -38,11 +38,21 @@
 
   if (canvas && ctx && !prefersReducedMotion && !isTouchPrimary) {
     const PARTICLE_COUNT = 42;
-    // The site's pastel-purple accent (--color-neon), not the classic
-    // Matrix green this used to hardcode — a canvas fillStyle can't read
-    // a CSS variable directly, so the value is duplicated here; keep it
-    // in sync with --color-neon in src/styles/global.css.
-    const PARTICLE_GLOW = '185, 138, 239';
+    // Matches the page's own text color (white in dark mode, near-black
+    // in light mode) rather than a fixed hardcoded hue — a flat white
+    // particle would be invisible against light mode's page, and this
+    // site has no color anywhere outside the glass highlights anyway.
+    // Read once at load: a canvas fillStyle can't reference a live CSS
+    // variable, and this effect doesn't need to react to a theme toggle
+    // mid-session (a page reload already re-runs this script).
+    const textColor = getComputedStyle(document.documentElement).getPropertyValue('--color-text').trim();
+    const PARTICLE_GLOW = hexToRgbTriplet(textColor) ?? '244, 244, 245';
+
+    function hexToRgbTriplet(hex: string): string | null {
+      const match = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+      if (!match) return null;
+      return [match[1], match[2], match[3]].map((h) => parseInt(h, 16)).join(', ');
+    }
 
     type Particle = { x: number; y: number; vx: number; vy: number; life: number; maxLife: number; size: number; char: string; active: boolean };
 

@@ -1,14 +1,15 @@
 ---
-// Three big, soft purple/blue glows behind every page — the ambient
-// "glowing from behind" haze every liquid-glass reference uses, pastel
-// and low-opacity rather than a dominant colored wash. Fixed to the
-// viewport, rendered once from BaseLayout, same tokens as apps/learn's
-// EduBackground orbs (--color-orb-purple / --color-orb-blue) so both
-// sites share one background. Purely cosmetic: aria-hidden,
-// pointer-events none. Static (no drift animation) — a blurred,
-// animated fixed-position element at this size has a real continuous
-// compositing/GPU cost for no real benefit; the glow look is unchanged,
-// it just no longer moves.
+// Three big, soft monochrome glows behind every page — the ambient
+// "glowing from behind" haze every liquid-glass reference uses, with NO
+// hue (a bright white bloom + a mid-gray shadow patch, not a colored
+// wash) per explicit reference images. Fixed to the viewport, rendered
+// once from BaseLayout, same tokens as apps/learn's EduBackground orbs
+// (--color-orb-purple / --color-orb-blue, both grayscale now despite
+// the names) so both sites share one background. Purely cosmetic:
+// aria-hidden, pointer-events none. Static (no drift animation) — a
+// blurred, animated fixed-position element at this size has a real
+// continuous compositing/GPU cost for no real benefit; the glow look is
+// unchanged, it just no longer moves.
 ---
 
 <div class="ambient-orbs" aria-hidden="true">

@@ -92,10 +92,11 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
   /* The YouTube-"ambient mode" bleed: a large, heavily blurred glow
      sitting behind the card and spilling well past its edges, rather
      than a hard-edged shadow. Pulses gently rather than sitting static,
-     so it reads as ambient light, not a flat background shape. Purple +
-     yellow, matching the rest of the site's glass wash, kept lower-
-     opacity than everywhere else per "minimal, not all RGB" — this is
-     a brief interruption, not a card that should dominate the screen. */
+     so it reads as ambient light, not a flat background shape. White,
+     matching the rest of the site's monochrome glass — no hue anywhere,
+     per explicit reference images — kept lower-opacity than everywhere
+     else per "minimal, not all RGB": this is a brief interruption, not
+     a card that should dominate the screen. */
   .news-popup-ambience {
     position: absolute;
     inset: -3.5rem;
@@ -139,11 +140,13 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
       inset 0 1px 0 0 var(--glass-highlight);
   }
 
-  /* Two bright comet-heads — purple and yellow, this site's accent pair
-     — chasing each other clockwise 180° apart around the card's edge,
-     same masked-ring technique as the Learn auth cards' border glow.
-     Thicker and brighter than the equivalent ring on ordinary glass
-     cards, since this IS the color on an otherwise solid card. */
+  /* Two bright white comet-heads chasing each other clockwise 180°
+     apart around the card's edge, same masked-ring technique as the
+     Learn auth cards' border glow — a shimmering mirror-highlight ring,
+     not a colored one (both var(--color-success)/var(--color-neon)
+     below resolve to white). Thicker and brighter than the equivalent
+     ring on ordinary glass cards, since this IS the only "light" effect
+     on an otherwise solid card. */
   .news-popup-card::before,
   .news-popup-card::after {
     content: '';
