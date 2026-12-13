@@ -70,7 +70,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
     top: 50%;
     left: 50%;
     z-index: 150;
-    width: min(23rem, calc(100vw - 3rem));
+    width: min(28rem, calc(100vw - 3rem));
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.96);
     transition:
@@ -131,8 +131,8 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
      border and the glow bleeding out from it, not in the card body. */
   .news-popup-card {
     position: relative;
-    border-radius: 1.1rem;
-    padding: 1.1rem 2.1rem 1.1rem 1.1rem;
+    border-radius: 1.25rem;
+    padding: 1.5rem 2.5rem 1.5rem 1.5rem;
     background: color-mix(in oklab, var(--color-bg-elevated) 97%, transparent);
     box-shadow:
       0 20px 48px -16px rgba(0, 0, 0, 0.45),
@@ -245,13 +245,13 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
     text-transform: uppercase;
     font-size: 0.65rem;
     letter-spacing: 0.1em;
-    color: var(--color-neon-soft);
+    color: var(--color-accent-text);
   }
 
   .news-popup-title {
-    margin: 0 0 0.4rem;
+    margin: 0 0 0.5rem;
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: 1.15rem;
     line-height: 1.3;
     color: var(--color-text);
     display: -webkit-box;
@@ -261,8 +261,8 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
   }
 
   .news-popup-desc {
-    margin: 0 0 0.75rem;
-    font-size: 0.82rem;
+    margin: 0 0 0.9rem;
+    font-size: 0.9rem;
     line-height: 1.5;
     color: var(--color-text-muted);
     display: -webkit-box;
@@ -278,13 +278,13 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.02em;
-    color: var(--color-success-soft);
+    color: var(--color-accent-text-warm);
     transition: color 160ms ease;
   }
 
   .news-popup-link:hover,
   .news-popup-link:focus-visible {
-    color: var(--color-success);
+    color: var(--color-accent-text-warm-hover);
   }
 
   @media (prefers-reduced-motion: reduce) {

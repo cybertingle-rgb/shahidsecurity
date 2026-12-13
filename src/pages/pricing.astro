@@ -229,13 +229,13 @@ if (faq) jsonLd.push(faq);
           <ul class="mt-4 flex-1 space-y-1.5 text-sm text-(--color-text-muted)">
             {plan.includedFeatures.slice(0, CARD_FEATURE_LIMIT).map((f) => (
               <li class="flex items-start gap-2">
-                <Icon name="lucide:check" class="mt-0.5 size-3.5 flex-shrink-0 text-(--color-neon)" aria-hidden="true" />
+                <Icon name="lucide:check" class="mt-0.5 size-3.5 flex-shrink-0 text-(--color-accent-icon)" aria-hidden="true" />
                 <span>{f}</span>
               </li>
             ))}
           </ul>
           {plan.includedFeatures.length > CARD_FEATURE_LIMIT && (
-            <a href="#comparison" class="mt-2 inline-block font-mono text-xs text-(--color-neon-soft) hover:underline">
+            <a href="#comparison" class="mt-2 inline-block font-mono text-xs text-(--color-accent-text) hover:underline">
               +{plan.includedFeatures.length - CARD_FEATURE_LIMIT} more — full comparison ↓
             </a>
           )}
@@ -324,7 +324,7 @@ if (faq) jsonLd.push(faq);
           <ul class="mt-4 flex-1 space-y-1.5 text-sm text-(--color-text-muted)">
             {plan.includedFeatures.slice(0, CARD_FEATURE_LIMIT).map((f) => (
               <li class="flex items-start gap-2">
-                <Icon name="lucide:check" class="mt-0.5 size-3.5 flex-shrink-0 text-(--color-neon)" aria-hidden="true" />
+                <Icon name="lucide:check" class="mt-0.5 size-3.5 flex-shrink-0 text-(--color-accent-icon)" aria-hidden="true" />
                 <span>{f}</span>
               </li>
             ))}
@@ -361,7 +361,7 @@ if (faq) jsonLd.push(faq);
               <span data-price-usd={a.startingPriceUsd ?? ''}>{a.startingPriceUsd !== null ? `From ${formatUsd(a.startingPriceUsd)}` : 'Custom Quote'}</span>
               <span class="ml-1 text-xs text-(--color-text-muted)" data-price-converted></span>
             </p>
-            <a href="/contact/" class="font-mono text-xs text-(--color-neon-soft) hover:underline">Enquire →</a>
+            <a href="/contact/" class="font-mono text-xs text-(--color-accent-text) hover:underline">Enquire →</a>
           </div>
         </div>
       ))}
@@ -391,18 +391,18 @@ if (faq) jsonLd.push(faq);
       <div class="lg:col-span-3">
         <h2 class="font-display text-lg font-semibold text-(--color-text)">Contract & Commercial Terms</h2>
         <ul class="mt-3 grid gap-x-6 gap-y-1.5 text-sm text-(--color-text-muted) sm:grid-cols-2">
-          <li class="flex gap-2"><span class="text-(--color-neon)">•</span>3-month minimum initial term for standard plans</li>
-          <li class="flex gap-2"><span class="text-(--color-neon)">•</span>Monthly billing, in advance</li>
-          <li class="flex gap-2"><span class="text-(--color-neon)">•</span>Enterprise terms normally 12 months</li>
-          <li class="flex gap-2"><span class="text-(--color-neon)">•</span>Onboarding fee may apply (complexity-based)</li>
-          <li class="flex gap-2"><span class="text-(--color-neon)">•</span>Out-of-scope work requires written approval</li>
-          <li class="flex gap-2"><span class="text-(--color-neon)">•</span>Taxes and applicable fees are additional</li>
-          <li class="flex gap-2 sm:col-span-2"><span class="text-(--color-neon)">•</span>Governed by a signed MSA, SOW, and SLA — reviewed by qualified legal counsel for your jurisdiction</li>
+          <li class="flex gap-2"><span class="text-(--color-accent-icon)">•</span>3-month minimum initial term for standard plans</li>
+          <li class="flex gap-2"><span class="text-(--color-accent-icon)">•</span>Monthly billing, in advance</li>
+          <li class="flex gap-2"><span class="text-(--color-accent-icon)">•</span>Enterprise terms normally 12 months</li>
+          <li class="flex gap-2"><span class="text-(--color-accent-icon)">•</span>Onboarding fee may apply (complexity-based)</li>
+          <li class="flex gap-2"><span class="text-(--color-accent-icon)">•</span>Out-of-scope work requires written approval</li>
+          <li class="flex gap-2"><span class="text-(--color-accent-icon)">•</span>Taxes and applicable fees are additional</li>
+          <li class="flex gap-2 sm:col-span-2"><span class="text-(--color-accent-icon)">•</span>Governed by a signed MSA, SOW, and SLA — reviewed by qualified legal counsel for your jurisdiction</li>
         </ul>
 
         <h3 class="mt-5 font-mono text-xs text-(--color-text-muted)">How it works</h3>
         <ol class="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-(--color-text-muted)">
-          {HOW_IT_WORKS.map((step, i) => <li class="flex items-center gap-1.5"><span class="font-mono text-(--color-neon)">{i + 1}.</span>{step}</li>)}
+          {HOW_IT_WORKS.map((step, i) => <li class="flex items-center gap-1.5"><span class="font-mono text-(--color-accent-icon)">{i + 1}.</span>{step}</li>)}
         </ol>
       </div>
     </div>

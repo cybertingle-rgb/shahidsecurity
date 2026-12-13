@@ -34,6 +34,22 @@
   /* Ambient background orbs (AmbientOrbs.astro) — purple/blue duo. */
   --color-orb-purple: #b98aef;
   --color-orb-blue: #83d6f3;
+  /* "Readable accent" variants — for places the pastel hues above are
+     used as actual TEXT/icon color (eyebrows, links, star ratings), not
+     a background wash or border. The pastel tones are light enough to
+     read fine on dark mode's near-black page, but have poor contrast
+     against light mode's now-silver page — so light mode (below)
+     overrides these to a properly saturated, dark-enough purple/gold
+     instead of reusing the same light pastel value on both themes. */
+  --color-accent-text: var(--color-neon-soft);
+  --color-accent-text-hover: #e0cdfa;
+  /* Same idea, mapped from --color-neon instead of --color-neon-soft —
+     for the many icon/bullet/number-marker spots sitewide that use
+     text-(--color-neon) (Tailwind's text-color utility, so always a
+     foreground color, never a background/border). */
+  --color-accent-icon: var(--color-neon);
+  --color-accent-text-warm: var(--color-success-soft);
+  --color-accent-text-warm-hover: var(--color-success);
   /* Soft yellow — the other half of the two-tone glass wash, and the
      primary-CTA fill. */
   --color-success: #f8d957;
@@ -89,9 +105,12 @@
   /* "Light"/day mode — per explicit direction, this is now the DEFAULT
      theme (see the inline script in BaseLayout.astro's <head>, which
      only opts into dark when the visitor's stored choice says 'dark')
-     and a genuine bright white theme, not a lighter shade of the dark
-     palette. Apple-style white glassmorphism: a near-white page, white
-     translucent glass cards, dark near-black text. Accent hues
+     and a genuine bright theme, not a lighter shade of the dark palette
+     — but NOT stark white either: a cool silver-gray "mirror glass"
+     page, translucent cards, dark near-black text. A flat white page
+     gives a translucent card nothing to reflect, so it just reads as
+     empty; the silver cast is what makes it read as glass/metal rather
+     than a plain light page. Accent hues
      (--color-neon, --color-success, --color-orb-*, etc.) are left
      untouched here and simply cascade down from the @theme block, so
      the pastel purple/yellow wash still bleeds through every card the
@@ -101,33 +120,48 @@
      <head> to avoid a flash of the wrong theme. */
   :root[data-theme='light'] {
     color-scheme: light;
-    --color-bg: #f5f5f7;
-    --color-bg-elevated: #ffffff;
-    --color-surface: #ffffff;
-    --color-border: #e4e4e7;
-    --color-border-strong: #d4d4d8;
-    --color-text: #18181b;
-    --color-text-muted: #6e6e73;
+    /* Cool silver-gray, not stark white — "mirror glass" rather than a
+       flat white page. A pure #ffffff surface behind a translucent card
+       has nothing to reflect/refract, so it just reads as flat and
+       empty; a soft gray-silver cast gives the glass something to catch
+       and bounce, the same way brushed steel or a two-way mirror reads
+       as reflective precisely because it's never pure white. */
+    --color-bg: #c9ced4;
+    --color-bg-elevated: #dadee2;
+    --color-surface: #dadee2;
+    --color-border: #b7bcc3;
+    --color-border-strong: #9aa0a9;
+    --color-text: #1c1c1e;
+    --color-text-muted: #52565c;
     --color-neon-dim: rgba(185, 138, 239, 0.12);
 
-    /* A bright highlight on a white card needs to come from the shadow
+    /* A bright highlight on a silver card needs to come from the shadow
        doing the work, not a "brighter than white" sheen — so the rim
-       goes from a crisp white top edge to a soft gray-black bottom
+       goes from a crisp bright top edge to a cool gray-silver bottom
        edge (a thin outline more than a glow), and the drop shadow is a
-       much lighter, softer gray instead of the near-black one dark
-       mode uses against its near-black page. */
-    --glass-sheen: rgba(255, 255, 255, 0.65);
+       soft cool gray instead of the near-black one dark mode uses
+       against its near-black page. */
+    --glass-sheen: rgba(255, 255, 255, 0.55);
     --glass-rim-a: rgba(255, 255, 255, 0.95);
-    --glass-rim-b: rgba(0, 0, 0, 0.03);
-    --glass-rim-c: rgba(0, 0, 0, 0.1);
+    --glass-rim-b: rgba(90, 98, 110, 0.1);
+    --glass-rim-c: rgba(90, 98, 110, 0.22);
     --glass-rim-a-hover: rgba(255, 255, 255, 1);
-    --glass-rim-b-hover: rgba(0, 0, 0, 0.04);
-    --glass-rim-c-hover: rgba(0, 0, 0, 0.14);
-    --glass-highlight: rgba(255, 255, 255, 0.85);
-    --glass-highlight-hover: rgba(255, 255, 255, 0.95);
-    --glass-glow-hover: rgba(0, 0, 0, 0.1);
-    --glass-shadow: rgba(0, 0, 0, 0.14);
-    --glass-shadow-hover: rgba(0, 0, 0, 0.18);
+    --glass-rim-b-hover: rgba(90, 98, 110, 0.14);
+    --glass-rim-c-hover: rgba(90, 98, 110, 0.28);
+    --glass-highlight: rgba(255, 255, 255, 0.8);
+    --glass-highlight-hover: rgba(255, 255, 255, 0.9);
+    --glass-glow-hover: rgba(90, 98, 110, 0.16);
+    --glass-shadow: rgba(40, 44, 50, 0.16);
+    --glass-shadow-hover: rgba(40, 44, 50, 0.22);
+
+    /* Readable-accent overrides — properly dark/saturated, not the
+       light pastel values above, which have poor contrast as text or
+       icon color against this theme's silver page. */
+    --color-accent-text: #7c3aed;
+    --color-accent-text-hover: #6425c4;
+    --color-accent-icon: #7c3aed;
+    --color-accent-text-warm: #8a6d00;
+    --color-accent-text-warm-hover: #6b5400;
   }
 
   * {
@@ -210,7 +244,7 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-neon-soft);
+    color: var(--color-accent-text);
   }
 
   /* "Liquid Glass" card material (Apple's visionOS/iOS-26-era look,

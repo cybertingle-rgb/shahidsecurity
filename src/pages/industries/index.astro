@@ -36,7 +36,7 @@ const industries = (await getCollection('industries')).sort((a, b) => a.data.ord
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {industries.map((ind) => (
         <a href={`/industries/${ind.id}/`} class="glass-card corner-brackets reveal-up block p-6 transition-colors hover:border-(--color-neon-soft)">
-          <Icon name={ind.data.icon} class="size-6 text-(--color-neon)" aria-hidden="true" />
+          <Icon name={ind.data.icon} class="size-6 text-(--color-accent-icon)" aria-hidden="true" />
           <h2 class="mt-3 font-display text-lg font-semibold text-(--color-text)">{ind.data.title}</h2>
           <p class="mt-2 text-sm leading-relaxed text-(--color-text-muted)">{ind.data.tagline}</p>
           <span class="mt-4 inline-flex items-center gap-1 font-mono text-xs text-(--color-text-muted)">

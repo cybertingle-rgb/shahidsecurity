@@ -13,7 +13,7 @@ const { title, description, href, icon, class: className } = Astro.props;
 ---
 
 <a href={href} class:list={['glass-card corner-brackets reveal-up group block p-6', className]}>
-  <Icon name={icon} class="size-8 text-(--color-neon)" aria-hidden="true" />
+  <Icon name={icon} class="size-8 text-(--color-accent-icon)" aria-hidden="true" />
   <h3 class="mt-4 font-display text-lg font-semibold text-(--color-text)">{title}</h3>
   <p class="mt-2 text-sm leading-relaxed text-(--color-text-muted)">{description}</p>
   <span class="mt-4 inline-flex items-center gap-1 font-mono text-xs text-(--color-text-muted) transition-colors group-hover:text-(--color-text)">

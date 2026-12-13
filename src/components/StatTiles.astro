@@ -43,7 +43,11 @@ const { tiles = DEFAULT_TILES } = Astro.props;
 
 <style>
   .stat-tile-icon {
-    color: var(--color-neon-soft);
+    /* --color-accent-text, not --color-neon-soft directly — the pastel
+       value has poor contrast as an icon color on light mode's silver
+       card; this resolves to the same pastel in dark mode but a
+       properly saturated purple in light mode. */
+    color: var(--color-accent-text);
     background: color-mix(in oklab, var(--color-neon-soft) 18%, transparent);
   }
 
