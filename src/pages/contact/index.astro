@@ -4,15 +4,15 @@ import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import ContactForm from '@/components/ContactForm.astro';
-import InfoPanel from '@/components/InfoPanel.astro';
+import TerminalTips from '@/components/TerminalTips.astro';
 import { Icon } from 'astro-icon/components';
 import { site, mailtoLink } from '@/lib/site';
 
 const supportTips = [
-  { icon: 'lucide:mail', note: 'Every message gets a human reply, not a bot' },
-  { icon: 'lucide:clock', note: 'Standard reply window: within 24 hours, business days' },
-  { icon: 'lucide:alert-triangle', note: 'Active breach or ransomware? Mark it urgent in your message' },
-  { icon: 'lucide:lock', note: 'Sensitive details stay confidential — NDA on request' },
+  { cmd: 'mail -s "New inquiry" info@shahidsecurity.com', note: 'Every message gets a human reply, not a bot' },
+  { cmd: 'cat /etc/support/sla.conf', note: 'Standard reply window: within 24 hours, business days' },
+  { cmd: 'echo "[URGENT]" >> subject.txt', note: 'Active breach or ransomware? Mark it urgent in your message' },
+  { cmd: 'gpg --encrypt message.txt', note: 'Sensitive details stay confidential — NDA on request' },
 ];
 
 const cards = [
@@ -57,7 +57,7 @@ const cards = [
         intro="Tell us what you're worried about. We reply within 24 hours on working days — for emergencies (active hack, ransomware), mark it urgent in your message."
       />
       <div class="hidden lg:block">
-        <InfoPanel title="contact" items={supportTips} />
+        <TerminalTips label="support --status" tips={supportTips} />
       </div>
     </div>
   </Section>

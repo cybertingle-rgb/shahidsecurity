@@ -4,13 +4,13 @@ import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import BookingForm from '@/components/BookingForm.astro';
-import InfoPanel from '@/components/InfoPanel.astro';
+import TerminalTips from '@/components/TerminalTips.astro';
 
 const bookingTips = [
-  { icon: 'lucide:clipboard-list', note: 'Have your domain, hosting provider, and main concern ready' },
-  { icon: 'lucide:users', note: "No wrong answer — we tailor the call to your technical level" },
-  { icon: 'lucide:receipt', note: 'One fixed, fully disclosed fee — no surprise add-ons after' },
-  { icon: 'lucide:calendar-check', note: 'Pick any open slot; we confirm by email within 24h' },
+  { cmd: 'cat ./before-the-call.md', note: 'Have your domain, hosting provider, and main concern ready' },
+  { cmd: 'whoami --role', note: "No wrong answer — we tailor the call to your technical level" },
+  { cmd: 'echo $CONSULTATION_FEE', note: 'One fixed, fully disclosed fee — no surprise add-ons after' },
+  { cmd: 'date --next-available', note: 'Pick any open slot; we confirm by email within 24h' },
 ];
 ---
 
@@ -40,7 +40,7 @@ const bookingTips = [
         </p>
       </div>
       <div class="hidden lg:block">
-        <InfoPanel title="book" items={bookingTips} />
+        <TerminalTips label="book --prep" tips={bookingTips} />
       </div>
     </div>
   </Section>

@@ -8,7 +8,7 @@ import ProcessSteps from '@/components/ProcessSteps.astro';
 import CTABand from '@/components/CTABand.astro';
 import TrustBar from '@/components/TrustBar.astro';
 import StatTiles from '@/components/StatTiles.astro';
-import InfoPanel from '@/components/InfoPanel.astro';
+import TerminalTips from '@/components/TerminalTips.astro';
 import ScanDivider from '@/components/ScanDivider.astro';
 import Testimonials from '@/components/Testimonials.astro';
 import StudentLaptopArt from '@/components/StudentLaptopArt.astro';
@@ -128,15 +128,7 @@ const trustItems = [
       <div class="flex flex-col gap-6">
         <StatTiles />
         <div class="hidden lg:block">
-          <InfoPanel
-            title="Why clients work with us"
-            items={[
-              { icon: 'lucide:user-check', note: 'Manual testing by a human, not just an automated scanner' },
-              { icon: 'lucide:file-text', note: 'Plain-language reports your management and developers can both use' },
-              { icon: 'lucide:refresh-cw', note: 'Free re-test included once you have applied the fixes' },
-              { icon: 'lucide:shield-check', note: 'Every engagement starts with written authorisation and an NDA' },
-            ]}
-          />
+          <TerminalTips />
         </div>
       </div>
     </div>

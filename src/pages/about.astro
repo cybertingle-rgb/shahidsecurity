@@ -5,7 +5,7 @@ import SectionHeading from '@/components/SectionHeading.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import CTABand from '@/components/CTABand.astro';
 import CaseStudyCard from '@/components/CaseStudyCard.astro';
-import InfoPanel from '@/components/InfoPanel.astro';
+import TerminalTips from '@/components/TerminalTips.astro';
 import { Icon } from 'astro-icon/components';
 import { getCollection } from 'astro:content';
 import { site } from '@/lib/site';
@@ -72,10 +72,10 @@ const values = [
 ];
 
 const aboutTips = [
-  { icon: 'lucide:user', note: `${site.founder} — Founder, Shahid Security` },
-  { icon: 'lucide:briefcase', note: `Cybersecurity & SOC analyst since ${site.founderExperienceSince}` },
-  { icon: 'lucide:graduation-cap', note: 'Final-year project: attack study on an IoT-based smart campus system' },
-  { icon: 'lucide:quote', note: `"${site.taglineSecondary}"` },
+  { cmd: 'whoami', note: `${site.founder} — Founder, Shahid Security` },
+  { cmd: 'cat background.txt', note: `Cybersecurity & SOC analyst since ${site.founderExperienceSince}` },
+  { cmd: 'cat final-year-project.txt', note: 'Attack study on an IoT-based smart campus system' },
+  { cmd: 'cat philosophy.txt', note: `"${site.taglineSecondary}"` },
 ];
 
 const jsonLd = [personSchema()];
@@ -120,7 +120,7 @@ const yearsExperience = new Date().getFullYear() - site.founderExperienceSince;
           </p>
         </div>
         <div class="hidden shrink-0 lg:block">
-          <InfoPanel title="about" items={aboutTips} />
+          <TerminalTips label="whoami" tips={aboutTips} />
         </div>
       </div>
     </div>
