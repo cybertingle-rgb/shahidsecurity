@@ -153,34 +153,64 @@ import '@/styles/theme-pull-cord.css';
       0 6px 18px -8px var(--glass-shadow);
   }
 
-  /* "RGB effect on the holding side" — a colorful glow visible only
-     while the cord is actively gripped, cycling through the site's own
-     violet/ice-blue/magenta trio rather than a generic white glow.
-     Literal rgba() here, not var(--color-neon) etc. — this has to read
-     as a fixed trio regardless of how far the live theme-blend above
-     has shifted the accent tokens at that instant. */
+  /* Ambient RGB border glow — always on (not just while held), same
+     masked-ring technique as NewsPopup's comet-ring and SocialRail's
+     icon rings, so this bead reads as part of the same visual language
+     rather than a one-off effect. Three comet heads (violet, magenta,
+     ice blue) chasing each other around the bead's own edge; literal
+     rgba() here, not var(--color-neon) etc. — this has to read as a
+     fixed trio regardless of how far the live theme-blend above has
+     shifted the accent tokens at that instant. "On the holding side"
+     (the explicit ask behind this) intensifies further via
+     .is-dragging below, rather than being the only time it's visible. */
+  .theme-cord-bead::before,
   .theme-cord-bead::after {
     content: '';
     position: absolute;
-    inset: -8px;
+    inset: -4px;
     border-radius: inherit;
+    padding: 2px;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: cord-glow-spin 3s linear infinite;
     background: conic-gradient(
       from 0deg,
-      rgba(121, 86, 232, 0.9),
-      rgba(232, 121, 185, 0.9),
-      rgba(131, 216, 245, 0.9),
-      rgba(121, 86, 232, 0.9)
+      rgba(121, 86, 232, 0.95) 0deg,
+      rgba(121, 86, 232, 0.95) 40deg,
+      transparent 70deg,
+      transparent 110deg,
+      rgba(232, 121, 185, 0.95) 140deg,
+      rgba(232, 121, 185, 0.95) 180deg,
+      transparent 210deg,
+      transparent 250deg,
+      rgba(131, 216, 245, 0.95) 280deg,
+      rgba(131, 216, 245, 0.95) 320deg,
+      transparent 350deg,
+      transparent 360deg
     );
-    filter: blur(10px);
-    opacity: 0;
-    z-index: -1;
     transition: opacity 200ms ease;
-    animation: cord-glow-spin 2.4s linear infinite;
-    pointer-events: none;
+  }
+
+  .theme-cord-bead::before {
+    opacity: 0.8;
+  }
+
+  .theme-cord-bead::after {
+    filter: blur(8px);
+    opacity: 0.5;
+  }
+
+  .theme-cord-hit.is-dragging .theme-cord-bead::before {
+    opacity: 1;
   }
 
   .theme-cord-hit.is-dragging .theme-cord-bead::after {
-    opacity: 0.75;
+    opacity: 0.85;
+    filter: blur(11px);
   }
 
   @keyframes cord-glow-spin {
@@ -239,6 +269,7 @@ import '@/styles/theme-pull-cord.css';
     .theme-cord-swing {
       animation: none;
     }
+    .theme-cord-bead::before,
     .theme-cord-bead::after {
       animation: none;
     }
