@@ -252,26 +252,12 @@
      "crashing" (see src/pages/pricing.astro's --recommended animation
      and apps/gateway's new /admin/api/public/health keep-warm route). */
   .glass-card {
-    /* The base fill (color-mix(...) padding-box) has to come AFTER the
-       border-box rim gradient here, not before it — confirmed as a real,
-       previously-silent bug via getComputedStyle and pixel sampling on
-       ThemePullCord's bead, which used this exact pattern: a plain
-       <color> (color-mix() resolves to one) is only valid as the LAST
-       layer of the background shorthand. Chromium drops the ENTIRE
-       declaration, not just that one layer, whenever a bare color
-       appears earlier — every glass surface below was almost certainly
-       rendering with NO background at all (background-image: none),
-       relying solely on backdrop-filter + the border rim + box-shadow to
-       read as "glass" this whole time. Painting order between the
-       padding-box fill and the border-box rim doesn't actually matter —
-       they occupy non-overlapping regions — only validity does, so
-       reordering here is purely a syntax fix, not a visual redesign. */
     background:
       linear-gradient(165deg, var(--glass-sheen) 0%, transparent 40%) padding-box,
       radial-gradient(circle at 18% 12%, color-mix(in oklab, var(--color-neon-soft) 30%, transparent) 0%, transparent 62%) padding-box,
       radial-gradient(circle at 88% 92%, color-mix(in oklab, var(--color-success) 24%, transparent) 0%, transparent 62%) padding-box,
-      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 40%, var(--glass-rim-c) 100%) border-box,
-      color-mix(in oklab, var(--color-surface) 16%, transparent) padding-box;
+      color-mix(in oklab, var(--color-surface) 16%, transparent) padding-box,
+      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 40%, var(--glass-rim-c) 100%) border-box;
     border: 1.5px solid transparent;
     border-radius: 1.5rem;
     backdrop-filter: blur(36px) saturate(200%) brightness(1.08);
@@ -314,14 +300,11 @@
   /* A lighter glass surface for nested panels inside a .glass-card, or standalone chrome
      like a sticky header — same liquid-glass material, less visually heavy. */
   .glass-panel {
-    /* Fill layer moved after the border-box rim — see .glass-card's
-       comment above for why a bare color-mix() earlier in this list
-       silently invalidates the entire declaration. */
     background:
       linear-gradient(165deg, var(--glass-sheen) 0%, transparent 45%) padding-box,
       radial-gradient(circle at 85% 15%, color-mix(in oklab, var(--color-neon-soft) 20%, transparent) 0%, transparent 60%) padding-box,
-      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 50%, var(--glass-rim-c) 100%) border-box,
-      color-mix(in oklab, var(--color-bg-elevated) 14%, transparent) padding-box;
+      color-mix(in oklab, var(--color-bg-elevated) 14%, transparent) padding-box,
+      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 50%, var(--glass-rim-c) 100%) border-box;
     border: 1.5px solid transparent;
     backdrop-filter: blur(40px) saturate(200%) brightness(1.06);
     -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(1.06);
@@ -435,18 +418,12 @@
      a translucent neutral base never flips polarity the way a solid
      bright fill did, so there's nothing left for --color-bg to break. */
   .btn-primary {
-    /* Fill layer moved after the border-box rim — see .glass-card's
-       comment above. This one matters more than most: with the bare
-       color-mix() earlier in the list, the ENTIRE background was
-       invalid (background-image: none), so this button has been
-       rendering with no fill at all this whole time — visible only via
-       backdrop-filter blur, the border rim and the glow box-shadow. */
     background:
       linear-gradient(165deg, var(--glass-sheen) 0%, transparent 45%) padding-box,
       radial-gradient(circle at 25% 20%, color-mix(in oklab, var(--color-neon-soft) 45%, transparent) 0%, transparent 65%) padding-box,
       radial-gradient(circle at 80% 90%, color-mix(in oklab, var(--color-success) 40%, transparent) 0%, transparent 65%) padding-box,
-      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 40%, var(--glass-rim-c) 100%) border-box,
-      color-mix(in oklab, var(--color-surface) 55%, transparent) padding-box;
+      color-mix(in oklab, var(--color-surface) 55%, transparent) padding-box,
+      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 40%, var(--glass-rim-c) 100%) border-box;
     border: 1.5px solid transparent;
     color: var(--color-text);
     backdrop-filter: blur(28px) saturate(200%) brightness(1.1);
@@ -468,13 +445,11 @@
   /* Liquid-glass pill — same material and rim-highlight trick as
      .glass-card, just lighter, so every glass surface on the site
      (cards and this button alike) reads as one consistent material. */
-  /* Fill layer moved after the border-box rim in both rules below —
-     see .glass-card's comment above. */
   .btn-secondary {
     background:
       linear-gradient(165deg, var(--glass-sheen) 0%, transparent 45%) padding-box,
-      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 45%, var(--glass-rim-c) 100%) border-box,
-      color-mix(in oklab, var(--color-surface) 18%, transparent) padding-box;
+      color-mix(in oklab, var(--color-surface) 18%, transparent) padding-box,
+      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 45%, var(--glass-rim-c) 100%) border-box;
     color: var(--color-text);
     border: 1.5px solid transparent;
     backdrop-filter: blur(26px) saturate(190%) brightness(1.08);
@@ -486,9 +461,9 @@
     color: var(--color-text);
     background:
       linear-gradient(165deg, var(--glass-sheen) 0%, transparent 45%) padding-box,
+      color-mix(in oklab, var(--color-surface) 30%, transparent) padding-box,
       linear-gradient(155deg, var(--glass-rim-a-hover) 0%, var(--glass-rim-b-hover) 45%, var(--glass-rim-c-hover) 100%)
-        border-box,
-      color-mix(in oklab, var(--color-surface) 30%, transparent) padding-box;
+        border-box;
   }
 
   .btn-ghost {
