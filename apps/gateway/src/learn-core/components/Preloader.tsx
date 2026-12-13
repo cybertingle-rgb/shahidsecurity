@@ -74,7 +74,6 @@ export function Preloader() {
         </svg>
       </div>
       <p id="preloader-terminal" className="preloader-terminal font-mono">
-        <span className="preloader-prompt">shahid@security:~$</span>
         <span className="preloader-static">SHAHID SECURITY</span>
         <span className="preloader-typed" />
         <span className="cursor-blink">█</span>

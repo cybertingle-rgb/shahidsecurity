@@ -76,10 +76,12 @@ import { site } from '@/lib/site';
   }
 
   /* Two comet-heads chasing each other clockwise 180° apart around every
-     icon's circle, always on (not just on hover) — but unlike the old
-     shared green+blue pair, each platform now gets its own neon ring
-     colored from its own brand hue (set per data-accent below), so the
-     moving line visually belongs to the icon it surrounds. The padding +
+     icon's circle, always on (not just on hover). Previously each
+     platform got its own neon ring colored from its own brand hue
+     (Facebook blue, Instagram pink/orange, X white) — per the sitewide
+     move to a monochrome UI, every ring is now the same neutral
+     white/gray regardless of platform; icons are "UI chrome" like any
+     other nav element, not a place color survives. The padding +
      content-box/exclude mask keeps the gradient confined to a thin ring
      at the edge rather than a solid wedge filling the circle.
 
@@ -121,89 +123,31 @@ import { site } from '@/lib/site';
     opacity: 0.55;
   }
 
-  /* Facebook — brand blue neon. */
-  .social-ring[data-accent='facebook']::before {
-    background: conic-gradient(
-      from 0deg,
-      #4da3ff 0deg,
-      #4da3ff 30deg,
-      transparent 70deg,
-      transparent 180deg,
-      #1877f2 210deg,
-      #1877f2 240deg,
-      transparent 280deg,
-      transparent 360deg
-    );
-  }
-  .social-ring[data-accent='facebook']::after {
-    background: conic-gradient(
-      from 0deg,
-      transparent 0deg,
-      rgba(24, 119, 242, 0.55) 4deg,
-      #4da3ff 30deg,
-      transparent 70deg,
-      transparent 180deg,
-      rgba(77, 163, 255, 0.55) 184deg,
-      #1877f2 240deg,
-      transparent 280deg,
-      transparent 360deg
-    );
-  }
-
-  /* Instagram — the real IG gradient hues (pink + orange) as the two
-     comet heads, rather than a single flat brand color. */
-  .social-ring[data-accent='instagram']::before {
-    background: conic-gradient(
-      from 0deg,
-      #fcaf45 0deg,
-      #fcaf45 30deg,
-      transparent 70deg,
-      transparent 180deg,
-      #e4405f 210deg,
-      #e4405f 240deg,
-      transparent 280deg,
-      transparent 360deg
-    );
-  }
-  .social-ring[data-accent='instagram']::after {
-    background: conic-gradient(
-      from 0deg,
-      transparent 0deg,
-      rgba(228, 64, 95, 0.55) 4deg,
-      #fcaf45 30deg,
-      transparent 70deg,
-      transparent 180deg,
-      rgba(252, 175, 69, 0.55) 184deg,
-      #e4405f 240deg,
-      transparent 280deg,
-      transparent 360deg
-    );
-  }
-
-  /* X — bright neon white, matching its dark-background brand mark. */
-  .social-ring[data-accent='x']::before {
+  /* One shared neutral ring for every platform — see the comment above
+     on why this is no longer per-brand-colored. */
+  .social-ring::before {
     background: conic-gradient(
       from 0deg,
       #ffffff 0deg,
       #ffffff 30deg,
       transparent 70deg,
       transparent 180deg,
-      #b6d8ff 210deg,
-      #b6d8ff 240deg,
+      #d4d4d8 210deg,
+      #d4d4d8 240deg,
       transparent 280deg,
       transparent 360deg
     );
   }
-  .social-ring[data-accent='x']::after {
+  .social-ring::after {
     background: conic-gradient(
       from 0deg,
       transparent 0deg,
-      rgba(182, 216, 255, 0.55) 4deg,
+      rgba(212, 212, 216, 0.55) 4deg,
       #ffffff 30deg,
       transparent 70deg,
       transparent 180deg,
       rgba(255, 255, 255, 0.55) 184deg,
-      #b6d8ff 240deg,
+      #d4d4d8 240deg,
       transparent 280deg,
       transparent 360deg
     );
@@ -266,32 +210,13 @@ import { site } from '@/lib/site';
     transform: translateY(-2px);
   }
 
-  /* Per-platform brand colors — the icon glyph itself now always shows
-     its real brand color (not just on hover), with hover only brightening
-     the pill's border/glow to match. CSS custom properties can't be set
-     via an inline style="" attribute under this site's strict CSP (no
-     unsafe-inline for style-src-attr — only Astro's own hashed <style>
-     blocks are allowed), so each platform gets a plain class here instead. */
-  .social-pill[data-accent='facebook'] .social-icon svg {
-    color: #1877f2;
+  /* Monochrome icon glyphs and hover state — every platform shares the
+     same neutral treatment now (see the comment above .social-ring). */
+  .social-icon svg {
+    color: var(--color-text-muted);
   }
-  .social-pill[data-accent='facebook']:hover {
-    border-color: #1877f2;
-    box-shadow: 0 0 20px -6px #1877f2;
-  }
-  .social-pill[data-accent='instagram'] .social-icon svg {
-    color: #e4405f;
-  }
-  .social-pill[data-accent='instagram']:hover {
-    border-color: #e4405f;
-    box-shadow: 0 0 20px -6px #e4405f;
-  }
-  .social-pill[data-accent='x'] .social-icon svg {
-    color: #eef0f8;
-  }
-  .social-pill[data-accent='x']:hover {
-    border-color: #eef0f8;
-    box-shadow: 0 0 20px -6px #eef0f8;
+  .social-pill:hover .social-icon svg {
+    color: var(--color-text);
   }
 
   .social-icon {

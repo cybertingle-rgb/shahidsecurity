@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 
 /**
  * Glass/terminal-style card used by /login and /register. Stays put —
- * no pointer-tracked tilt — with two comet-heads (neon green + neon
- * blue) chasing each other clockwise around the border, 180° apart (a
+ * no pointer-tracked tilt — with two neutral white/silver comet-heads
+ * chasing each other clockwise around the border, 180° apart (a
  * conic-gradient rotated via the registered --auth-angle custom
  * property).
  */

@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 
 /**
  * Glass/terminal-style card used by auth pages. Stays put — no pointer-
- * tracked tilt — with two comet-heads (neon green + neon blue) chasing
- * each other clockwise around the border, 180° apart (a conic-gradient
+ * tracked tilt — with two neutral white/silver comet-heads chasing each
+ * other clockwise around the border, 180° apart (a conic-gradient
  * rotated via the registered --auth-angle custom property).
  */
 export default function AuthCard({ title, children }: { title: string; children: ReactNode }) {

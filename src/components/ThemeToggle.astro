@@ -110,7 +110,7 @@ const { class: className } = Astro.props;
       const next = currentTheme() === 'light' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', next);
       const meta = document.getElementById('theme-color-meta');
-      meta?.setAttribute('content', next === 'light' ? '#f6f4fb' : '#05060d');
+      meta?.setAttribute('content', next === 'light' ? '#151517' : '#0a0a0b');
       try {
         localStorage.setItem(STORAGE_KEY, next);
       } catch {

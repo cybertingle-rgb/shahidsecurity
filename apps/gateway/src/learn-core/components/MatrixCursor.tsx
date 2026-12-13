@@ -7,8 +7,10 @@ import { useEffect, useRef } from 'react';
  * the root marketing site's CursorParticles.astro. Same pooled-particle
  * flow (a capped pool, pre-allocated and reused, each "respawned" near
  * the cursor on movement and fading out over its lifetime), just with
- * each particle carrying a '0'/'1' glyph in Matrix-movie green instead of
- * a plain dot. Canvas-based rather than one DOM node per particle.
+ * each particle carrying a '0'/'1' glyph instead of a plain dot. Canvas-
+ * based rather than one DOM node per particle. Rendered in a neutral
+ * white/silver (not the original Matrix-movie green) to match the
+ * monochrome rebrand — no hue anywhere outside the ambient glow.
  */
 export default function MatrixCursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -20,7 +22,7 @@ export default function MatrixCursor() {
     if (!canvas || !ctx || prefersReducedMotion) return;
 
     const PARTICLE_COUNT = 42;
-    const MATRIX_GREEN = '57, 255, 90';
+    const MATRIX_GLOW = '244, 244, 245';
 
     type Particle = { x: number; y: number; vx: number; vy: number; life: number; maxLife: number; size: number; char: string; active: boolean };
 
@@ -86,8 +88,8 @@ export default function MatrixCursor() {
         }
         const alpha = p.life / p.maxLife;
         ctx.font = `600 ${(p.size * alpha).toFixed(1)}px 'JetBrains Mono', monospace`;
-        ctx.fillStyle = `rgba(${MATRIX_GREEN}, ${(alpha * 0.85).toFixed(3)})`;
-        ctx.shadowColor = `rgba(${MATRIX_GREEN}, ${(alpha * 0.9).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${MATRIX_GLOW}, ${(alpha * 0.85).toFixed(3)})`;
+        ctx.shadowColor = `rgba(${MATRIX_GLOW}, ${(alpha * 0.9).toFixed(3)})`;
         ctx.shadowBlur = 8;
         ctx.fillText(p.char, p.x, p.y);
       }

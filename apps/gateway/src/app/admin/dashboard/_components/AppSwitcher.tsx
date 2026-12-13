@@ -32,7 +32,7 @@ export function AppSwitcher({ canAccessLearn }: AppSwitcherProps) {
           each button abruptly swapping its own background. */}
       <div
         aria-hidden
-        className={`absolute inset-y-1.5 left-1.5 w-[calc(50%-0.375rem)] rounded-xl bg-gradient-to-b from-neon-soft to-neon shadow-[0_4px_20px_-2px_rgba(0,191,99,0.6),inset_0_1px_0_0_rgba(255,255,255,0.35)] transition-transform duration-300 ease-out ${
+        className={`absolute inset-y-1.5 left-1.5 w-[calc(50%-0.375rem)] rounded-xl bg-gradient-to-b from-neon-soft to-neon shadow-[0_4px_20px_-2px_rgba(255,255,255,0.45),inset_0_1px_0_0_rgba(255,255,255,0.35)] transition-transform duration-300 ease-out ${
           inLearn ? 'translate-x-[calc(100%+0.375rem)]' : 'translate-x-0'
         }`}
       />

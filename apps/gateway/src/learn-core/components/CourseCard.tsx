@@ -13,13 +13,15 @@ const LEVEL_LABEL: Record<string, string> = {
 };
 
 // Each level gets its own small accent so the badge reads at a glance in a
-// dense grid, without introducing a new color outside the site's own
-// violet/amber/danger/warn token set.
+// dense grid. Monochrome rebrand: these ramp by shade-of-gray/contrast
+// instead of hue (easiest = most muted, hardest = highest-contrast solid
+// chip) — --color-danger (red) is reserved for genuine error/destructive
+// states, not a difficulty label, so "expert" no longer borrows it.
 const LEVEL_ACCENT: Record<string, string> = {
-  beginner: 'text-success border-success/40 bg-success/10',
+  beginner: 'text-text-muted border-border-strong bg-white/5',
   intermediate: 'text-neon-soft border-neon-soft/40 bg-neon-soft/10',
   advanced: 'text-warn border-warn/40 bg-warn/10',
-  expert: 'text-danger border-danger/40 bg-danger/10',
+  expert: 'text-bg border-text bg-text',
 };
 
 function ModuleIcon() {
