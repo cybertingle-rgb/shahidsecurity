@@ -1,13 +1,14 @@
 ---
-// Three big, dominant, overlapping circles behind every page — the
-// purple-to-blue gradient-mesh backdrop from the glassmorphism reference,
-// not small corner glows. Fixed to the viewport, rendered once from
-// BaseLayout, same technique and tokens as apps/learn's EduBackground
-// orbs (--color-orb-purple / --color-orb-blue) so both sites share one
+// Three big, soft white/silver glows behind every page — a neutral
+// ambient haze (YouTube-ambient-mode technique, no colored source to
+// sample from so it stays monochrome) rather than a colored gradient
+// mesh. Fixed to the viewport, rendered once from BaseLayout, same
+// tokens as apps/learn's EduBackground orbs (--color-orb-purple /
+// --color-orb-blue, both white/gray now) so both sites share one
 // background. Purely cosmetic: aria-hidden, pointer-events none. Static
 // (no drift animation) — a blurred, animated fixed-position element at
 // this size has a real continuous compositing/GPU cost for no real
-// benefit; the gradient look is unchanged, it just no longer moves.
+// benefit; the glow look is unchanged, it just no longer moves.
 ---
 
 <div class="ambient-orbs" aria-hidden="true">
@@ -25,28 +26,19 @@
     pointer-events: none;
   }
 
+  /* White reads much brighter than the old tinted hues at the same
+     opacity, so these are well below the former 0.55/0.6/0.3 — a
+     subtle haze bleeding in from the edges, not a wash that lightens
+     the whole page. The page must stay predominantly black. */
   .ambient-orb {
     position: absolute;
     border-radius: 50%;
     filter: blur(90px);
-    opacity: 0.55;
+    opacity: 0.1;
   }
 
-  /* Light mode: the same orbs read as muddy, low-contrast smudges at
-     dark-mode opacity against a light background instead of an ambient
-     glow — halved here rather than given a separate light-mode palette,
-     since the brief for light mode is "same brand hues, inverted", not
-     a redesigned background treatment. */
   :global(:root[data-theme='light']) .ambient-orb {
-    opacity: 0.28;
-  }
-
-  :global(:root[data-theme='light']) .ambient-orb-b {
-    opacity: 0.3;
-  }
-
-  :global(:root[data-theme='light']) .ambient-orb-c {
-    opacity: 0.16;
+    opacity: 0.14;
   }
 
   .ambient-orb-a {
@@ -67,7 +59,11 @@
     max-width: 1300px;
     max-height: 1300px;
     background: radial-gradient(circle at 60% 60%, var(--color-orb-blue), transparent 70%);
-    opacity: 0.6;
+    opacity: 0.11;
+  }
+
+  :global(:root[data-theme='light']) .ambient-orb-b {
+    opacity: 0.15;
   }
 
   .ambient-orb-c {
@@ -78,6 +74,10 @@
     max-width: 520px;
     max-height: 520px;
     background: radial-gradient(circle, var(--color-orb-purple), transparent 70%);
-    opacity: 0.3;
+    opacity: 0.06;
+  }
+
+  :global(:root[data-theme='light']) .ambient-orb-c {
+    opacity: 0.08;
   }
 </style>

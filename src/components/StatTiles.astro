@@ -1,13 +1,13 @@
 ---
-// Colorful dashboard-style stat tiles — a bento grid of small glass cards,
-// each tinted with one accent color, replacing the old terminal-window
-// hero visual. Every value/label here must be a real fact already stated
-// elsewhere on the site (never an invented number or achievement).
+// Monochrome dashboard-style stat tiles — a bento grid of small glass
+// cards, each with a plain white/gray icon chip (no per-tile color
+// coding — the UI stays black/white/gray throughout). Every value/label
+// here must be a real fact already stated elsewhere on the site (never
+// an invented number or achievement).
 import { Icon } from 'astro-icon/components';
 
 interface Tile {
   icon: string;
-  color: 'yellow' | 'purple' | 'green' | 'blue' | 'orange';
   value: string;
   label: string;
 }
@@ -17,10 +17,10 @@ interface Props {
 }
 
 const DEFAULT_TILES: Tile[] = [
-  { icon: 'lucide:reply', color: 'yellow', value: '24h', label: 'Reply window' },
-  { icon: 'lucide:badge-check', color: 'purple', value: 'CEH', label: 'Trained analyst' },
-  { icon: 'lucide:file-lock-2', color: 'green', value: 'NDA', label: 'On request' },
-  { icon: 'lucide:shield-check', color: 'blue', value: '2020', label: 'SOC experience since' },
+  { icon: 'lucide:reply', value: '24h', label: 'Reply window' },
+  { icon: 'lucide:badge-check', value: 'CEH', label: 'Trained analyst' },
+  { icon: 'lucide:file-lock-2', value: 'NDA', label: 'On request' },
+  { icon: 'lucide:shield-check', value: '2020', label: 'SOC experience since' },
 ];
 
 const { tiles = DEFAULT_TILES } = Astro.props;
@@ -28,7 +28,7 @@ const { tiles = DEFAULT_TILES } = Astro.props;
 
 <div class="stat-tiles grid grid-cols-2 gap-4">
   {tiles.map((tile) => (
-    <div class={`stat-tile stat-tile-${tile.color} glass-card reveal-up flex flex-col gap-3 p-5`}>
+    <div class="stat-tile glass-card reveal-up flex flex-col gap-3 p-5">
       <span class="stat-tile-icon inline-flex size-9 items-center justify-center rounded-full">
         <Icon name={tile.icon} class="size-4.5" aria-hidden="true" />
       </span>
@@ -42,27 +42,11 @@ const { tiles = DEFAULT_TILES } = Astro.props;
 
 <style>
   .stat-tile-icon {
-    color: var(--tile-color);
-    background: color-mix(in oklab, var(--tile-color) 18%, transparent);
-  }
-
-  .stat-tile-yellow {
-    --tile-color: var(--color-accent-yellow);
-  }
-  .stat-tile-purple {
-    --tile-color: var(--color-accent-purple);
-  }
-  .stat-tile-green {
-    --tile-color: var(--color-accent-green);
-  }
-  .stat-tile-blue {
-    --tile-color: var(--color-accent-blue);
-  }
-  .stat-tile-orange {
-    --tile-color: var(--color-accent-orange);
+    color: var(--color-text);
+    background: color-mix(in oklab, white 12%, transparent);
   }
 
   .stat-tile {
-    border-top: 2px solid color-mix(in oklab, var(--tile-color) 55%, transparent);
+    border-top: 2px solid color-mix(in oklab, white 20%, transparent);
   }
 </style>

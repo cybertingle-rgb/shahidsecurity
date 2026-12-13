@@ -4,47 +4,50 @@
 @import '@fontsource-variable/jetbrains-mono';
 
 @theme {
-  /* Dark glassmorphism / premium-SaaS palette (2026-12 redesign) —
-     replaces the earlier cinematic indigo/violet/amber brand identity
-     entirely, per explicit direction: a darker neutral base plus a set
-     of soft pastel accents (yellow/purple/green/blue/orange) used the
-     way a modern dashboard product uses them — one dominant accent
-     (purple, --color-neon) for primary interactive elements, the rest
-     used sparingly to distinguish specific tiles/categories rather than
-     painted across the whole site. Same variable names as before are
-     kept so every existing component picks up the new identity through
-     its existing var()/color-mix() references, with no
-     component-by-component rewiring — only the hex values changed.
-     Primary background: */
-  --color-bg: #111720;
-  --color-bg-elevated: #171d27;
-  --color-surface: #1b222d;
-  --color-border: #262e3a;
-  --color-border-strong: #39424f;
-  --color-text: #f2f3f5;
-  --color-text-muted: #a8b0bc;
-  /* Pastel purple — the one dominant brand accent (primary buttons,
-     links, borders, focus rings). */
-  --color-neon: #b98aef;
-  --color-neon-soft: #cbb0f5;
-  --color-neon-dim: rgba(185, 138, 239, 0.16);
-  /* Ambient background orbs (AmbientOrbs.astro) — purple/blue duo. */
-  --color-orb-purple: #b98aef;
-  --color-orb-blue: #83d6f3;
-  /* Soft yellow — the other prominent accent, used for primary CTAs and
-     "active"/positive indicators (mirrors the old amber's role). */
-  --color-success: #f8d957;
-  --color-success-soft: #fde896;
+  /* Blackish glassmorphism (2026-12 rebrand) — replaces every prior
+     colored identity (indigo/violet/amber, then purple/yellow pastel)
+     with a monochrome black/white/gray UI: no hue anywhere in chrome
+     (buttons, links, nav, icons, badges, borders). The only color left
+     on the page is a soft, neutral white/silver ambient glow bleeding
+     out from behind glass cards and the page background orbs — the
+     same "ambient mode" technique YouTube uses around its player, just
+     without a colored source to sample from, so it stays white/gray
+     rather than hued. Same variable names as before are kept so every
+     existing component picks up the new identity through its existing
+     var()/color-mix() references, with no component-by-component
+     rewiring — only the hex values changed. Primary background: */
+  --color-bg: #0a0a0b;
+  --color-bg-elevated: #121214;
+  --color-surface: #18181b;
+  --color-border: #27272a;
+  --color-border-strong: #3f3f46;
+  --color-text: #f4f4f5;
+  --color-text-muted: #a1a1aa;
+  /* The one "accent" — pure white/near-white, used everywhere the old
+     purple was (primary links, borders, focus rings). Not a hue, just
+     the brightest neutral available, so it reads as monochrome. */
+  --color-neon: #ffffff;
+  --color-neon-soft: #e4e4e7;
+  --color-neon-dim: rgba(255, 255, 255, 0.1);
+  /* Ambient background orbs (AmbientOrbs.astro) — soft white/silver,
+     not a brand hue, so the page-wide glow stays neutral. */
+  --color-orb-purple: #ffffff;
+  --color-orb-blue: #d4d4d8;
+  /* Primary-CTA fill — same white/near-white as --color-neon rather
+     than a separate "positive" hue, so the brightest button on the
+     page is still monochrome (dark text on a near-white pill). */
+  --color-success: #ffffff;
+  --color-success-soft: #e4e4e7;
   --color-danger: #ff3b5c;
-  --color-warn: #ff9d64;
-  /* Extra pastel accents, used sparingly to color-code distinct
-     stat tiles/categories (e.g. the homepage's trust-tile grid) rather
-     than painted broadly across the site. */
-  --color-accent-yellow: #f8d957;
-  --color-accent-purple: #b98aef;
-  --color-accent-green: #a7e96b;
-  --color-accent-blue: #83d6f3;
-  --color-accent-orange: #ff9d64;
+  --color-warn: #d4d4d8;
+  /* Former per-tile rainbow accents — now all the same neutral white,
+     so StatTiles (and anything else that used to color-code by
+     category) differentiates tiles by icon/label only. */
+  --color-accent-yellow: #ffffff;
+  --color-accent-purple: #ffffff;
+  --color-accent-green: #ffffff;
+  --color-accent-blue: #ffffff;
+  --color-accent-orange: #ffffff;
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, sans-serif;
@@ -61,29 +64,28 @@
     color-scheme: dark;
   }
 
-  /* Light mode — same pastel accents (purple/yellow/green/blue/orange)
-     as the dark palette above, inverted: light backgrounds, dark text.
-     Deliberately NOT a from-scratch light palette — the accent colors
-     (--color-neon, --color-neon-soft, --color-orb-purple/blue,
-     --color-success*, --color-danger, --color-warn, --color-accent-*)
-     are left untouched here and simply cascade down from the @theme
-     block, so every component that already references them stays
-     on-brand in both themes automatically. Only the neutrals
-     (bg/surface/border/text) get a light-mode value. Toggled via
-     [data-theme] on <html>, set before first paint by the inline script
-     in BaseLayout.astro's <head> (see that file) to avoid a flash of
-     the wrong theme — this selector only ever matters after that
-     script (or the toggle) has already run. */
+  /* "Light" mode — per explicit direction, day and night should look
+     the same: blackish glass in both. This is deliberately NOT an
+     inverted light palette; it's a few shades lighter black than the
+     default dark theme so the toggle still visibly does *something*,
+     while staying unmistakably dark either way — no white/light-gray
+     page background ever appears. Accent colors (--color-neon,
+     --color-success, --color-orb-*, etc.) are left untouched here and
+     simply cascade down from the @theme block, same as before. Toggled
+     via [data-theme] on <html>, set before first paint by the inline
+     script in BaseLayout.astro's <head> (see that file) to avoid a
+     flash of the wrong theme — this selector only ever matters after
+     that script (or the toggle) has already run. */
   :root[data-theme='light'] {
-    color-scheme: light;
-    --color-bg: #f6f4fb;
-    --color-bg-elevated: #eeeaf7;
-    --color-surface: #ffffff;
-    --color-border: #ddd7ee;
-    --color-border-strong: #c7bee0;
-    --color-text: #201e2c;
-    --color-text-muted: #5b5770;
-    --color-neon-dim: rgba(185, 138, 239, 0.14);
+    color-scheme: dark;
+    --color-bg: #151517;
+    --color-bg-elevated: #1c1c1f;
+    --color-surface: #222225;
+    --color-border: #333338;
+    --color-border-strong: #4a4a52;
+    --color-text: #f4f4f5;
+    --color-text-muted: #a1a1aa;
+    --color-neon-dim: rgba(255, 255, 255, 0.12);
   }
 
   * {
@@ -303,12 +305,10 @@
     }
   }
 
-  /* Primary CTAs are green rather than the blue UI accent — a "go"/positive
-     cue (book, submit, buy) that stands apart from links and navigation,
-     which stay the blue accent. Text is dark (not white) on this fill: white
-     text at AA weight only reaches ~2.4:1 against this green and previously
-     needed a black outline hack to stay legible — dark text on the bright
-     fill clears 8:1+ with a clean solid color and no stroke. */
+  /* The brightest element on the page — a near-white pill with dark
+     text, the one "inverted" surface in an otherwise black UI. Text is
+     dark (not white) on this fill for contrast: a light fill needs dark
+     text to stay legible, not the reverse. */
   .btn-primary {
     background: linear-gradient(180deg, var(--color-success-soft) 0%, var(--color-success) 100%);
     color: var(--color-bg);
