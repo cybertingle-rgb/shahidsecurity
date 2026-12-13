@@ -1,15 +1,14 @@
 ---
-// Three big, soft monochrome glows behind every page — the ambient
-// "glowing from behind" haze every liquid-glass reference uses, with NO
-// hue (a bright white bloom + a mid-gray shadow patch, not a colored
-// wash) per explicit reference images. Fixed to the viewport, rendered
-// once from BaseLayout, same tokens as apps/learn's EduBackground orbs
-// (--color-orb-purple / --color-orb-blue, both grayscale now despite
-// the names) so both sites share one background. Purely cosmetic:
-// aria-hidden, pointer-events none. Static (no drift animation) — a
-// blurred, animated fixed-position element at this size has a real
-// continuous compositing/GPU cost for no real benefit; the glow look is
-// unchanged, it just no longer moves.
+// Three big, soft color glows behind every page — the atmospheric
+// "glowing from behind" haze the 2026 Liquid Glass spec calls for:
+// violet, ice blue and soft magenta blooms, not a flat solid
+// background. Fixed to the viewport, rendered once from BaseLayout,
+// same tokens as apps/learn's EduBackground orbs (--color-orb-purple /
+// --color-orb-blue / --color-orb-pink) so both sites share one
+// background. Purely cosmetic: aria-hidden, pointer-events none.
+// Static (no drift animation) — a blurred, animated fixed-position
+// element at this size has a real continuous compositing/GPU cost for
+// no real benefit; the glow look is unchanged, it just no longer moves.
 ---
 
 <div class="ambient-orbs" aria-hidden="true">
@@ -27,12 +26,12 @@
     pointer-events: none;
   }
 
-  /* Pastel, not the original 0.55/0.6/0.3 (too strong — read as a
-     dominant color wash across the whole page) — a soft haze bleeding
-     in from the edges while the page itself (black in dark mode, white
-     in light mode) still reads as the dominant surface. The light-mode
-     override below is slightly stronger since pastel hues read fainter
-     against white than against near-black. */
+  /* Soft, not the original 0.55/0.6/0.3 (too strong — read as a
+     dominant color wash across the whole page) — a gentle haze bleeding
+     in from the edges while the page itself still reads as the
+     dominant surface. The light-mode override below is slightly
+     stronger since these hues read fainter against a pale pastel page
+     than against near-black. */
   .ambient-orb {
     position: absolute;
     border-radius: 50%;
@@ -76,7 +75,7 @@
     height: 45vw;
     max-width: 520px;
     max-height: 520px;
-    background: radial-gradient(circle, var(--color-orb-purple), transparent 70%);
+    background: radial-gradient(circle, var(--color-orb-pink), transparent 70%);
     opacity: 0.18;
   }
 

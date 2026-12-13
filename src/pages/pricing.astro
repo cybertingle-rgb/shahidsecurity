@@ -564,10 +564,13 @@ if (faq) jsonLd.push(faq);
     font-size: 0.65rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    /* Fixed dark text, not var(--color-bg) — see global.css's .btn-primary
-       for why that broke once light mode's background went white. */
-    color: #1a1a1a;
-    background: linear-gradient(135deg, var(--color-neon-soft), var(--color-neon));
+    /* Solid violet, not the neon-soft→neon gradient this used to be —
+       that gradient spans light lavender to a darker saturated violet,
+       so no single text color (dark or white) stayed legible across
+       its whole width. White text on a flat electric-violet fill
+       passes contrast everywhere instead. */
+    color: #ffffff;
+    background: var(--color-neon);
   }
 
   .addon-card {

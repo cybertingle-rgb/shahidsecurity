@@ -4,75 +4,73 @@
 @import '@fontsource-variable/jetbrains-mono';
 
 @theme {
-  /* Monochrome "mirror glass" (2026-12, final). Per explicit reference
-     images: no hue anywhere, including inside the glass itself — the
-     earlier pastel purple/yellow wash is gone. The glass's only color is
-     what shows through it (dark blurred shapes behind a card, via
-     backdrop-filter blur + AmbientOrbs' page-wide glow, now also
-     monochrome) plus bright white specular highlights at its edge —
-     exactly the two things every reference image actually shows. Same
-     variable names as the earlier passes are kept so every existing
+  /* Iridescent "Liquid Glass" palette (2026-12, final). Per the pasted
+     2026 Liquid Glass / Glassmorphism master-prompt spec: electric
+     violet, soft magenta and ice blue as the accent trio, with soft
+     pastel lavender/mist backgrounds in light mode and a violet-tinted
+     near-black in dark mode — replacing the earlier monochrome-silver
+     pass. Same variable names as before are kept so every existing
      component picks up this identity through its existing
      var()/color-mix() references — only the hex values changed.
      Primary background: */
-  --color-bg: #0a0a0b;
-  --color-bg-elevated: #121214;
-  --color-surface: #18181b;
-  --color-border: #27272a;
-  --color-border-strong: #3f3f46;
-  --color-text: #f4f4f5;
-  --color-text-muted: #a1a1aa;
-  /* The one "accent" — pure white/near-white, not a hue. */
-  --color-neon: #ffffff;
-  --color-neon-soft: #e4e4e7;
-  --color-neon-dim: rgba(255, 255, 255, 0.1);
-  /* Ambient background orbs (AmbientOrbs.astro) — white/silver, not a
-     purple/blue duo. */
-  --color-orb-purple: #ffffff;
-  --color-orb-blue: #d4d4d8;
+  --color-bg: #0b0a14;
+  --color-bg-elevated: #15131f;
+  --color-surface: #1c1929;
+  --color-border: #2c273c;
+  --color-border-strong: #423a59;
+  --color-text: #f5f3fa;
+  --color-text-muted: #ada6c2;
+  /* Electric violet — primary accent/icon/focus-ring color. */
+  --color-neon: #7956e8;
+  --color-neon-soft: #c9bbfa;
+  --color-neon-dim: rgba(121, 86, 232, 0.16);
+  /* Ambient background orbs (AmbientOrbs.astro) — violet + ice blue +
+     soft magenta trio, not a single hue. */
+  --color-orb-purple: #7956e8;
+  --color-orb-blue: #83d8f5;
+  --color-orb-pink: #e879b9;
   /* Readable-text variants — see the light-mode override below for why
      these exist as separate tokens from --color-neon/--color-success:
-     dark mode just mirrors them (zero visual change there), light mode
-     needs a dark-enough neutral instead of a light pastel to stay
-     legible, and still with no hue in either case. */
+     dark mode just mirrors the brand hue (a light lavender-violet reads
+     fine on near-black), light mode needs a deeper-saturated version of
+     the same hue to stay legible against a pale pastel page. */
   --color-accent-text: var(--color-neon-soft);
-  --color-accent-text-hover: #ffffff;
+  --color-accent-text-hover: #e4d9ff;
   --color-accent-icon: var(--color-neon);
   --color-accent-text-warm: var(--color-success-soft);
   --color-accent-text-warm-hover: var(--color-success);
-  /* Primary-CTA fill — same white/near-white as --color-neon. */
-  --color-success: #ffffff;
-  --color-success-soft: #e4e4e7;
+  /* Soft magenta — secondary accent / primary-CTA fill. */
+  --color-success: #e879b9;
+  --color-success-soft: #f6c6e0;
   --color-danger: #ff3b5c;
-  --color-warn: #d4d4d8;
-  /* Former per-tile rainbow accents — all neutral white now. */
-  --color-accent-yellow: #ffffff;
-  --color-accent-purple: #ffffff;
-  --color-accent-green: #ffffff;
-  --color-accent-blue: #ffffff;
-  --color-accent-orange: #ffffff;
+  --color-warn: #e6b800;
+  /* Per-tile accents, completing the palette family for any future use. */
+  --color-accent-yellow: #a4f1ee;
+  --color-accent-purple: #7956e8;
+  --color-accent-green: #9fe6c4;
+  --color-accent-blue: #83d8f5;
+  --color-accent-orange: #e879b9;
 
   /* Theme-aware glass-highlight tokens — the bits of every liquid-glass
      surface (.glass-card, .glass-panel, .btn-secondary, pricing.astro's
-     cards) that can't just be "the accent color": the specular sheen,
-     the bright-to-dim rim-highlight gradient, and the shadow strength.
-     A bright white highlight reads as "light catching glass" against a
-     near-black page, but is invisible against a white one — so light
-     mode (below) overrides these to a brighter sheen/rim plus a much
-     softer, lighter drop shadow, rather than reusing the same literal
-     rgba(255,255,255,...) values on both themes. */
-  --glass-sheen: rgba(255, 255, 255, 0.14);
-  --glass-rim-a: rgba(255, 255, 255, 0.55);
-  --glass-rim-b: rgba(255, 255, 255, 0.06);
-  --glass-rim-c: rgba(255, 255, 255, 0.22);
-  --glass-rim-a-hover: rgba(255, 255, 255, 0.7);
-  --glass-rim-b-hover: rgba(255, 255, 255, 0.08);
-  --glass-rim-c-hover: rgba(255, 255, 255, 0.3);
-  --glass-highlight: rgba(255, 255, 255, 0.2);
-  --glass-highlight-hover: rgba(255, 255, 255, 0.28);
-  --glass-glow-hover: rgba(255, 255, 255, 0.25);
-  --glass-shadow: rgba(0, 0, 0, 0.7);
-  --glass-shadow-hover: rgba(0, 0, 0, 0.75);
+     cards) that can't just be "the accent color": the specular sheen and
+     an iridescent rim-highlight gradient (violet -> magenta -> ice blue,
+     the "pink, blue and violet reflections" the spec calls for) rather
+     than a flat single-hue border. Light mode (below) brightens the
+     sheen/rim and swaps the shadow to a soft violet-gray instead of
+     reusing the same literal values on both themes. */
+  --glass-sheen: rgba(255, 255, 255, 0.12);
+  --glass-rim-a: rgba(201, 187, 250, 0.65);
+  --glass-rim-b: rgba(232, 121, 185, 0.12);
+  --glass-rim-c: rgba(131, 216, 245, 0.35);
+  --glass-rim-a-hover: rgba(201, 187, 250, 0.85);
+  --glass-rim-b-hover: rgba(232, 121, 185, 0.2);
+  --glass-rim-c-hover: rgba(131, 216, 245, 0.5);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-highlight-hover: rgba(255, 255, 255, 0.3);
+  --glass-glow-hover: rgba(121, 86, 232, 0.32);
+  --glass-shadow: rgba(5, 4, 14, 0.65);
+  --glass-shadow-hover: rgba(5, 4, 14, 0.72);
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, sans-serif;
@@ -89,73 +87,67 @@
     color-scheme: dark;
   }
 
-  /* "Light"/day mode — per explicit direction, this is now the DEFAULT
-     theme (see the inline script in BaseLayout.astro's <head>, which
-     only opts into dark when the visitor's stored choice says 'dark')
-     and a genuine bright theme, not a lighter shade of the dark palette
-     — but NOT stark white either: a cool silver-gray "mirror glass"
-     page, translucent cards, dark near-black text, and per explicit
-     reference images, NO color anywhere (not even a pastel wash) —
-     monochrome glass and chrome alike. A flat white page gives a
-     translucent card nothing to reflect, so it just reads as empty; the
-     silver cast is what makes it read as glass/metal rather than a
-     plain light page. Toggled via [data-theme] on <html>, set before
-     first paint by the inline script in BaseLayout.astro's <head> to
-     avoid a flash of the wrong theme. */
+  /* "Light"/day mode — per explicit direction, this is the DEFAULT theme
+     (see the inline script in BaseLayout.astro's <head>, which only
+     opts into dark when the visitor's stored choice says 'dark') and
+     the primary target of the pasted 2026 Liquid Glass spec: soft
+     lavender/mist-white atmospheric backgrounds, dark charcoal text, and
+     an electric-violet/soft-magenta/ice-blue accent trio with iridescent
+     glass reflections — not a flat white page or a monochrome one.
+     Toggled via [data-theme] on <html>, set before first paint by the
+     inline script in BaseLayout.astro's <head> to avoid a flash of the
+     wrong theme. */
   :root[data-theme='light'] {
     color-scheme: light;
-    /* Cool silver-gray, not stark white — "mirror glass" rather than a
-       flat white page. A pure #ffffff surface behind a translucent card
-       has nothing to reflect/refract, so it just reads as flat and
-       empty; a soft gray-silver cast gives the glass something to catch
-       and bounce, the same way brushed steel or a two-way mirror reads
-       as reflective precisely because it's never pure white. */
-    --color-bg: #c9ced4;
-    --color-bg-elevated: #dadee2;
-    --color-surface: #dadee2;
-    --color-border: #b7bcc3;
-    --color-border-strong: #9aa0a9;
-    --color-text: #1c1c1e;
-    --color-text-muted: #52565c;
-    --color-neon-dim: rgba(0, 0, 0, 0.06);
+    /* Mist-white with a faint lavender cast, not stark #ffffff — a pure
+       white surface behind a translucent card has nothing to
+       reflect/refract, so it just reads as flat and empty; the soft
+       lavender tint (plus AmbientOrbs' blurred color blooms) gives the
+       glass something to catch and bounce. */
+    --color-bg: #f5f3fc;
+    --color-bg-elevated: #fbfaff;
+    --color-surface: #efeafb;
+    --color-border: #dcd4f2;
+    --color-border-strong: #c3b6e8;
+    --color-text: #221c35;
+    --color-text-muted: #5c5570;
+    --color-neon-dim: rgba(121, 86, 232, 0.08);
 
-    /* A bright highlight on a silver card needs to come from the shadow
-       doing the work, not a "brighter than white" sheen — so the rim
-       goes from a crisp bright top edge to a cool gray-silver bottom
-       edge (a thin outline more than a glow), and the drop shadow is a
-       soft cool gray instead of the near-black one dark mode uses
-       against its near-black page. */
-    --glass-sheen: rgba(255, 255, 255, 0.55);
-    --glass-rim-a: rgba(255, 255, 255, 0.95);
-    --glass-rim-b: rgba(90, 98, 110, 0.1);
-    --glass-rim-c: rgba(90, 98, 110, 0.22);
+    /* Iridescent rim — a bright white top edge (light catching the
+       glass) shading through violet into soft magenta at the bottom,
+       the "pink, blue and violet reflections" the spec calls for. The
+       drop shadow is a soft violet-gray rather than the near-black one
+       dark mode uses against its near-black page. */
+    --glass-sheen: rgba(255, 255, 255, 0.6);
+    --glass-rim-a: rgba(255, 255, 255, 0.9);
+    --glass-rim-b: rgba(121, 86, 232, 0.14);
+    --glass-rim-c: rgba(232, 121, 185, 0.32);
     --glass-rim-a-hover: rgba(255, 255, 255, 1);
-    --glass-rim-b-hover: rgba(90, 98, 110, 0.14);
-    --glass-rim-c-hover: rgba(90, 98, 110, 0.28);
-    --glass-highlight: rgba(255, 255, 255, 0.8);
-    --glass-highlight-hover: rgba(255, 255, 255, 0.9);
-    --glass-glow-hover: rgba(90, 98, 110, 0.16);
-    --glass-shadow: rgba(40, 44, 50, 0.16);
-    --glass-shadow-hover: rgba(40, 44, 50, 0.22);
+    --glass-rim-b-hover: rgba(121, 86, 232, 0.2);
+    --glass-rim-c-hover: rgba(232, 121, 185, 0.42);
+    --glass-highlight: rgba(255, 255, 255, 0.75);
+    --glass-highlight-hover: rgba(255, 255, 255, 0.88);
+    --glass-glow-hover: rgba(121, 86, 232, 0.2);
+    --glass-shadow: rgba(80, 60, 120, 0.18);
+    --glass-shadow-hover: rgba(80, 60, 120, 0.26);
 
-    /* Readable-accent overrides — properly dark/saturated, not the
-       light pastel values above, which have poor contrast as text or
-       icon color against this theme's silver page — a dark neutral
-       gray, not a saturated hue, keeping these monochrome too. */
-    --color-accent-text: #3f3f46;
-    --color-accent-text-hover: #18181b;
-    --color-accent-icon: #3f3f46;
-    --color-accent-text-warm: #3f3f46;
-    --color-accent-text-warm-hover: #18181b;
+    /* Readable-accent overrides — a deeper-saturated version of the same
+       violet/magenta hues (not the lighter dark-mode values), so text
+       and icon color stay legible against this theme's pale pastel
+       page. */
+    --color-accent-text: #5b3fd6;
+    --color-accent-text-hover: #3f2a9e;
+    --color-accent-icon: #7956e8;
+    --color-accent-text-warm: #c23e8a;
+    --color-accent-text-warm-hover: #9c2a6d;
 
-    /* Ambient orbs (AmbientOrbs.astro): pure white is invisible against
-       a page that's already light silver, so this pairs one bright
-       white highlight with one mid-gray "shadow" patch instead of two
-       identical whites — closer to how the reference images show both
-       bright specular blooms AND darker blurred patches, not just one
-       uniform tint. */
-    --color-orb-purple: #ffffff;
-    --color-orb-blue: #9aa3b0;
+    /* Ambient orbs (AmbientOrbs.astro): the same violet/ice-blue/pink
+       trio stays saturated in light mode too — a blurred, saturated
+       color bloom over a pale page is exactly the "soft blurred color
+       orb" atmosphere the spec describes. */
+    --color-orb-purple: #7956e8;
+    --color-orb-blue: #83d8f5;
+    --color-orb-pink: #e879b9;
   }
 
   * {
@@ -390,11 +382,11 @@
      text to stay legible, not the reverse. */
   .btn-primary {
     background: linear-gradient(180deg, var(--color-success-soft) 0%, var(--color-success) 100%);
-    /* Fixed dark text, not var(--color-bg) — this button's yellow fill
+    /* Fixed dark text, not var(--color-bg) — this button's magenta fill
        stays bright in BOTH themes, but --color-bg flips from near-black
-       (dark mode) to near-white (light mode), which made this text
+       (dark mode) to a pale pastel (light mode), which made this text
        nearly invisible once light mode's background went genuinely
-       white. The fill needs dark text regardless of theme. */
+       light. The fill needs dark text regardless of theme. */
     color: #1a1a1a;
     box-shadow:
       0 0 0 1px color-mix(in oklab, var(--color-success-soft) 45%, transparent),

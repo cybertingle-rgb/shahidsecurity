@@ -7,7 +7,6 @@ import ServiceCard from '@/components/ServiceCard.astro';
 import ProcessSteps from '@/components/ProcessSteps.astro';
 import CTABand from '@/components/CTABand.astro';
 import TrustBar from '@/components/TrustBar.astro';
-import StatTiles from '@/components/StatTiles.astro';
 import TerminalTips from '@/components/TerminalTips.astro';
 import ScanDivider from '@/components/ScanDivider.astro';
 import Testimonials from '@/components/Testimonials.astro';
@@ -125,11 +124,8 @@ const trustItems = [
           />
         </div>
       </div>
-      <div class="flex flex-col gap-6">
-        <StatTiles />
-        <div class="hidden lg:block">
-          <TerminalTips />
-        </div>
+      <div>
+        <TerminalTips />
       </div>
     </div>
   </Section>

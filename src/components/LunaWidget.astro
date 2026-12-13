@@ -283,11 +283,11 @@
   .luna-bubble-user {
     margin-left: auto;
     background: var(--color-neon);
-    /* Fixed dark text, not var(--color-bg) — this pastel-purple fill is
-       bright in both themes, but --color-bg flips from near-black to
-       near-white between dark/light mode, which broke contrast here
-       once light mode's background went genuinely white. */
-    color: #1a1a1a;
+    /* Fixed white text, not var(--color-bg) or a dark literal — this is
+       a saturated electric-violet fill in both themes (not a near-white
+       one), so white text is what actually passes contrast against it,
+       regardless of which theme --color-bg happens to be. */
+    color: #ffffff;
   }
 
   .luna-bubble-error {
@@ -343,8 +343,8 @@
   .luna-send {
     border-radius: 0.5rem;
     background: var(--color-neon);
-    /* Fixed dark text — see .luna-bubble-user above for why var(--color-bg) broke here in light mode. */
-    color: #1a1a1a;
+    /* Fixed white text — see .luna-bubble-user above for why. */
+    color: #ffffff;
     padding: 0.5rem 0.75rem;
     font-size: 0.875rem;
     font-weight: 500;

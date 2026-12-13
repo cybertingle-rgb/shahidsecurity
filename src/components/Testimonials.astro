@@ -208,9 +208,10 @@ const track = [...reviews, ...reviews];
   .testimonial-stars {
     display: flex;
     gap: 0.2rem;
-    /* --color-accent-text, not --color-neon directly — see StatTiles.astro
-       for why: the pastel value reads fine on dark mode's near-black
-       page but has poor contrast against light mode's silver page. */
+    /* --color-accent-text, not --color-neon directly — the light-mode
+       value is a deeper-saturated violet than the dark-mode one, since
+       the lighter dark-mode shade would have poor contrast against
+       light mode's pale pastel page. */
     color: var(--color-accent-text);
   }
 

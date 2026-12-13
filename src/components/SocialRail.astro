@@ -78,10 +78,10 @@ import { site } from '@/lib/site';
   /* Two comet-heads chasing each other clockwise 180° apart around every
      icon's circle, always on (not just on hover). Previously each
      platform got its own neon ring colored from its own brand hue
-     (Facebook blue, Instagram pink/orange, X white) — per the sitewide
-     move to a monochrome UI, every ring is now the same neutral
-     white/gray regardless of platform; icons are "UI chrome" like any
-     other nav element, not a place color survives. The padding +
+     (Facebook blue, Instagram pink/orange, X white) — now every ring
+     shares the site's own electric-violet/soft-magenta accent trio
+     regardless of platform; icons are "UI chrome" like any other nav
+     element, not a place brand color survives. The padding +
      content-box/exclude mask keeps the gradient confined to a thin ring
      at the edge rather than a solid wedge filling the circle.
 
@@ -123,17 +123,19 @@ import { site } from '@/lib/site';
     opacity: 0.55;
   }
 
-  /* One shared neutral ring for every platform — see the comment above
-     on why this is no longer per-brand-colored. */
+  /* One shared accent ring for every platform — see the comment above
+     on why this is no longer per-brand-colored. Literal hex/rgba here
+     rather than var(--color-neon)/var(--color-success), matching the
+     equivalent conic-gradient on NewsPopup's comet-ring. */
   .social-ring::before {
     background: conic-gradient(
       from 0deg,
-      #ffffff 0deg,
-      #ffffff 30deg,
+      #7956e8 0deg,
+      #7956e8 30deg,
       transparent 70deg,
       transparent 180deg,
-      #d4d4d8 210deg,
-      #d4d4d8 240deg,
+      #e879b9 210deg,
+      #e879b9 240deg,
       transparent 280deg,
       transparent 360deg
     );
@@ -142,12 +144,12 @@ import { site } from '@/lib/site';
     background: conic-gradient(
       from 0deg,
       transparent 0deg,
-      rgba(212, 212, 216, 0.55) 4deg,
-      #ffffff 30deg,
+      rgba(232, 121, 185, 0.55) 4deg,
+      #7956e8 30deg,
       transparent 70deg,
       transparent 180deg,
-      rgba(255, 255, 255, 0.55) 184deg,
-      #d4d4d8 240deg,
+      rgba(121, 86, 232, 0.55) 184deg,
+      #e879b9 240deg,
       transparent 280deg,
       transparent 360deg
     );
