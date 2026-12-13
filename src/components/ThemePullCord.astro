@@ -133,6 +133,20 @@ import '@/styles/theme-pull-cord.css';
     );
   }
 
+  /* A fully solid disc, not a translucent glass wash. Also fixes a real
+     bug, confirmed via pixel sampling and getComputedStyle (this sat
+     silently invalid, background-image: none): a plain <color> (or
+     color-mix(), which resolves to one) is only valid as the LAST layer
+     of the background shorthand — Chromium drops the ENTIRE declaration
+     when one appears earlier, which is exactly what this bead's
+     previous "color padding-box, gradient border-box" ordering did. The
+     fill now comes after the border-box rim gradient instead of before
+     it; painting order between the two doesn't actually matter since
+     padding-box and border-box occupy non-overlapping regions, only
+     validity does. Needs an unambiguous black-on-day/white-on-night
+     disc, so no backdrop-filter either — nothing here is translucent
+     enough to need one; the rim gradient and the ::before glare below
+     stay as thin accents on top of this solid fill. */
   .theme-cord-bead {
     position: relative;
     overflow: hidden;
@@ -143,12 +157,9 @@ import '@/styles/theme-pull-cord.css';
     align-items: center;
     justify-content: center;
     background:
-      linear-gradient(165deg, var(--glass-sheen) 0%, transparent 45%) padding-box,
-      color-mix(in oklab, var(--color-text) 62%, transparent) padding-box,
-      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 45%, var(--glass-rim-c) 100%) border-box;
+      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 45%, var(--glass-rim-c) 100%) border-box,
+      var(--color-text) padding-box;
     border: 1.5px solid transparent;
-    backdrop-filter: blur(16px) saturate(190%);
-    -webkit-backdrop-filter: blur(16px) saturate(190%);
     box-shadow:
       inset 0 1px 0 0 var(--glass-highlight),
       0 6px 18px -8px var(--glass-shadow);
