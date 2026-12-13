@@ -135,14 +135,17 @@ const trustItems = [
   <Section bordered>
     <div class="flex flex-col items-center gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
       <div class="flex flex-col items-center gap-8 text-center sm:flex-row sm:items-center sm:text-left">
-        <img
-          src="/brand/learn-with-shahid-logo.png"
-          alt="Learn with Shahid"
-          width="180"
-          height="180"
-          class="h-32 w-32 shrink-0 drop-shadow-[0_0_24px_rgba(0,191,99,0.4)] sm:h-40 sm:w-40"
-          loading="lazy"
-        />
+        <picture class="shrink-0">
+          <source srcset="/brand/learn-logo.webp" type="image/webp" />
+          <img
+            src="/brand/learn-logo.png"
+            alt="Learn with Shahid"
+            width="180"
+            height="180"
+            class="h-32 w-32 shrink-0 drop-shadow-[0_0_24px_rgba(0,191,99,0.4)] sm:h-40 sm:w-40"
+            loading="lazy"
+          />
+        </picture>
         <div>
           <SectionHeading
             eyebrow="LEARN WITH SHAHID"
