@@ -85,19 +85,22 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
     display: none;
   }
 
-  /* The YouTube-"ambient mode" bleed: a large, heavily blurred duo-tone
-     glow sitting behind the card and spilling well past its edges,
-     rather than a hard-edged shadow. Pulses gently rather than sitting
-     static, so it reads as ambient light, not a flat background shape. */
+  /* The YouTube-"ambient mode" bleed: a large, heavily blurred white glow
+     sitting behind the card and spilling well past its edges, rather
+     than a hard-edged shadow. Pulses gently rather than sitting static,
+     so it reads as ambient light, not a flat background shape. Kept
+     deliberately subtle (low opacity) — this is the one place color is
+     allowed to show at all, so it stays minimal rather than dominating
+     the card the way an opaque fill used to. */
   .news-popup-ambience {
     position: absolute;
     inset: -3.5rem;
     border-radius: 2rem;
     background:
-      radial-gradient(circle at 24% 20%, color-mix(in oklab, var(--color-neon-soft) 85%, transparent) 0%, transparent 55%),
-      radial-gradient(circle at 80% 85%, color-mix(in oklab, var(--color-success) 80%, transparent) 0%, transparent 55%);
-    filter: blur(34px) saturate(160%);
-    opacity: 0.85;
+      radial-gradient(circle at 24% 20%, rgba(255, 255, 255, 0.4) 0%, transparent 55%),
+      radial-gradient(circle at 80% 85%, rgba(255, 255, 255, 0.32) 0%, transparent 55%);
+    filter: blur(34px) saturate(140%);
+    opacity: 0.5;
     z-index: -1;
     animation: news-popup-ambience-pulse 6s ease-in-out infinite;
   }
@@ -105,25 +108,30 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).map((post
   @keyframes news-popup-ambience-pulse {
     0%,
     100% {
-      opacity: 0.65;
+      opacity: 0.35;
       transform: scale(1);
     }
     50% {
-      opacity: 1;
+      opacity: 0.55;
       transform: scale(1.08);
     }
   }
 
+  /* Same liquid-glass material as .glass-card in global.css — almost
+     entirely see-through black, not the near-opaque card this used to
+     be, so the ambient glow above actually reads through it. */
   .news-popup-card {
     position: relative;
     border-radius: 1.1rem;
     padding: 1.1rem 2.1rem 1.1rem 1.1rem;
-    background-color: color-mix(in oklab, var(--color-bg) 96%, transparent);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    background:
+      linear-gradient(165deg, rgba(255, 255, 255, 0.14) 0%, transparent 40%) padding-box,
+      color-mix(in oklab, var(--color-bg) 10%, transparent) padding-box;
+    backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+    -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
     box-shadow:
       0 20px 48px -16px rgba(0, 0, 0, 0.75),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
   }
 
   /* Two bright comet-heads — violet and amber, this site's own default
