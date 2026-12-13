@@ -484,41 +484,46 @@ if (faq) jsonLd.push(faq);
        none) — kept only so this still picks up the shared positioning. */
     position: relative;
     overflow: hidden;
+    /* Same liquid-glass material and rim-highlight trick as .glass-card
+       in global.css, so the pricing cards read as the same glass as
+       everything else rather than a one-off, more-opaque treatment. */
     background:
-      linear-gradient(165deg, color-mix(in oklab, white 6%, transparent), transparent 40%),
-      /* Ambient color wash, same technique and reasoning as .glass-card
-         in global.css — static, contained by this card's own
-         overflow: hidden rather than a separate animated glow layer. */
-      radial-gradient(circle at 16% 10%, color-mix(in oklab, var(--color-neon-soft) 24%, transparent) 0%, transparent 62%),
-      radial-gradient(circle at 90% 94%, color-mix(in oklab, var(--color-success) 18%, transparent) 0%, transparent 62%),
-      color-mix(in oklab, var(--color-surface) 60%, transparent);
-    border: 1px solid color-mix(in oklab, var(--color-neon-soft) 16%, var(--color-border-strong));
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
+      linear-gradient(165deg, rgba(255, 255, 255, 0.16) 0%, transparent 40%) padding-box,
+      radial-gradient(circle at 85% 92%, rgba(255, 255, 255, 0.08) 0%, transparent 62%) padding-box,
+      color-mix(in oklab, var(--color-surface) 18%, transparent) padding-box,
+      linear-gradient(155deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0.22) 100%)
+        border-box;
+    border: 1.5px solid transparent;
+    backdrop-filter: blur(24px) saturate(180%) brightness(1.08);
+    -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.08);
     box-shadow:
       0 20px 44px -20px rgba(0, 0, 0, 0.65),
-      inset 0 1px 0 0 color-mix(in oklab, white 10%, transparent),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
       inset 0 -1px 0 0 rgba(0, 0, 0, 0.3);
     transform: translateZ(0) rotateX(0deg);
     transform-style: preserve-3d;
     transition:
       transform 220ms ease,
-      border-color 220ms ease,
+      background 220ms ease,
       box-shadow 220ms ease;
   }
 
   .pricing-card:hover {
     transform: translateY(-6px) rotateX(2deg);
-    border-color: color-mix(in oklab, var(--color-neon-soft) 45%, var(--color-border-strong));
+    background:
+      linear-gradient(165deg, rgba(255, 255, 255, 0.2) 0%, transparent 40%) padding-box,
+      radial-gradient(circle at 85% 92%, rgba(255, 255, 255, 0.1) 0%, transparent 62%) padding-box,
+      color-mix(in oklab, var(--color-surface) 24%, transparent) padding-box,
+      linear-gradient(155deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.08) 40%, rgba(255, 255, 255, 0.3) 100%)
+        border-box;
     box-shadow:
       0 28px 56px -20px rgba(0, 0, 0, 0.7),
-      inset 0 1px 0 0 color-mix(in oklab, white 14%, transparent),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
       inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
-      0 0 36px -8px color-mix(in oklab, var(--color-neon-soft) 40%, transparent);
+      0 0 36px -8px rgba(255, 255, 255, 0.3);
   }
 
   .pricing-card--recommended {
-    border-color: color-mix(in oklab, var(--color-neon) 55%, var(--color-border-strong));
     transform: translateY(-4px);
     animation: pricing-card-glow 3.2s ease-in-out infinite;
   }

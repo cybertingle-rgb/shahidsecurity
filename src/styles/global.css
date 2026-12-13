@@ -171,17 +171,19 @@
     color: var(--color-neon-soft);
   }
 
-  /* Ambient color wash under every card/content box sitewide — the same
-     "glowing from behind" identity as NewsPopup.astro's ambience bleed
-     (.news-popup-ambience), ported here as extra background gradient
-     layers rather than a ::before/::after pseudo-element: .glass-card is
-     combined with .corner-brackets (which already owns both pseudos for
-     its ⌜⌟ marks) on ~25 pages, so a pseudo-element here would silently
-     clobber those. Layered into `background` instead, it needs no new
-     DOM node, costs nothing extra to paint (a radial-gradient with soft
-     transparent falloff, not a blurred/animated layer), and is contained
-     within the card's own border-radius instead of bleeding past it —
-     deliberately not animated, for the same reason AmbientOrbs.astro's
+  /* "Liquid Glass" card material (Apple's visionOS/iOS-26-era look,
+     applied in monochrome) — much more see-through than a typical
+     frosted card, with a bright specular rim rather than a flat
+     single-color border, so the edge reads as curved/refractive glass
+     catching light rather than a drawn outline. Still layered entirely
+     into `background`/`border` rather than a ::before/::after
+     pseudo-element: .glass-card is combined with .corner-brackets
+     (which already owns both pseudos for its now-empty ⌜⌟ marks) on
+     ~25 pages, so a pseudo-element here would silently clobber those.
+     The rim is the standard CSS two-layer trick — a transparent border
+     plus a border-box background layer beneath a padding-box fill, so
+     the gradient only paints the 1.5px ring, not the card interior.
+     Static, not animated, for the same reason AmbientOrbs.astro's
      page-wide orbs are static: dozens of these on one page, all
      continuously animating, is a real GPU/battery cost for no real
      benefit, the same class of issue behind the pricing cards' reported
@@ -189,16 +191,23 @@
      and apps/gateway's new /admin/api/public/health keep-warm route). */
   .glass-card {
     background:
-      radial-gradient(circle at 18% 12%, color-mix(in oklab, var(--color-neon-soft) 24%, transparent) 0%, transparent 62%),
-      radial-gradient(circle at 88% 92%, color-mix(in oklab, var(--color-success) 18%, transparent) 0%, transparent 62%),
-      color-mix(in oklab, var(--color-surface) 38%, transparent);
-    border: 1px solid color-mix(in oklab, var(--color-neon-soft) 14%, var(--color-border-strong));
-    border-radius: 1.25rem;
-    backdrop-filter: blur(24px) saturate(150%);
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
+      linear-gradient(165deg, rgba(255, 255, 255, 0.16) 0%, transparent 40%) padding-box,
+      radial-gradient(circle at 85% 92%, rgba(255, 255, 255, 0.08) 0%, transparent 62%) padding-box,
+      color-mix(in oklab, var(--color-surface) 16%, transparent) padding-box,
+      linear-gradient(
+          155deg,
+          rgba(255, 255, 255, 0.55) 0%,
+          rgba(255, 255, 255, 0.06) 40%,
+          rgba(255, 255, 255, 0.22) 100%
+        )
+        border-box;
+    border: 1.5px solid transparent;
+    border-radius: 1.5rem;
+    backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+    -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
     box-shadow:
-      0 16px 40px -16px rgba(0, 0, 0, 0.6),
-      inset 0 1px 0 0 color-mix(in oklab, white 10%, transparent),
+      0 20px 48px -20px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
       inset 0 -1px 0 0 rgba(0, 0, 0, 0.3);
     position: relative;
     /* Flat (no rotateX) at rest, a few degrees on hover below — no
@@ -208,19 +217,20 @@
        already uses. */
     transform: rotateX(0deg);
     transition:
-      border-color 200ms ease,
       box-shadow 200ms ease,
-      transform 200ms ease;
+      transform 200ms ease,
+      backdrop-filter 200ms ease;
   }
 
   .glass-card:hover {
-    border-color: color-mix(in oklab, var(--color-neon-soft) 40%, var(--color-border-strong));
     transform: translateY(-4px) rotateX(2deg);
+    backdrop-filter: blur(28px) saturate(190%) brightness(1.12);
+    -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.12);
     box-shadow:
-      0 20px 48px -16px rgba(0, 0, 0, 0.65),
-      inset 0 1px 0 0 color-mix(in oklab, white 14%, transparent),
+      0 24px 56px -20px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
       inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
-      0 0 40px -10px color-mix(in oklab, var(--color-neon-soft) 50%, transparent);
+      0 0 40px -12px rgba(255, 255, 255, 0.25);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -231,12 +241,16 @@
   }
 
   /* A lighter glass surface for nested panels inside a .glass-card, or standalone chrome
-     like a sticky header — same frosted treatment, less visually heavy. */
+     like a sticky header — same liquid-glass material, less visually heavy. */
   .glass-panel {
-    background: color-mix(in oklab, var(--color-bg-elevated) 32%, transparent);
-    border: 1px solid color-mix(in oklab, white 8%, var(--color-border));
-    backdrop-filter: blur(28px) saturate(160%);
-    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    background:
+      linear-gradient(165deg, rgba(255, 255, 255, 0.12) 0%, transparent 45%) padding-box,
+      color-mix(in oklab, var(--color-bg-elevated) 14%, transparent) padding-box,
+      linear-gradient(155deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.16) 100%)
+        border-box;
+    border: 1.5px solid transparent;
+    backdrop-filter: blur(32px) saturate(180%) brightness(1.06);
+    -webkit-backdrop-filter: blur(32px) saturate(180%) brightness(1.06);
     box-shadow:
       0 8px 32px -12px rgba(0, 0, 0, 0.55),
       inset 0 1px 0 0 color-mix(in oklab, white 8%, transparent);
@@ -326,21 +340,29 @@
     transform: translateY(-1px);
   }
 
-  /* Frosted-glass pill — translucent + blurred, not flat transparent, so it reads as the
-     same glass material as .glass-card/.glass-panel rather than a plain outlined button. */
+  /* Liquid-glass pill — same material and rim-highlight trick as
+     .glass-card, just lighter, so every glass surface on the site
+     (cards and this button alike) reads as one consistent material. */
   .btn-secondary {
-    background: color-mix(in oklab, var(--color-surface) 32%, transparent);
+    background:
+      linear-gradient(165deg, rgba(255, 255, 255, 0.18) 0%, transparent 45%) padding-box,
+      color-mix(in oklab, var(--color-surface) 20%, transparent) padding-box,
+      linear-gradient(155deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.2) 100%)
+        border-box;
     color: var(--color-text);
-    border: 1px solid color-mix(in oklab, white 12%, var(--color-border-strong));
-    backdrop-filter: blur(18px) saturate(150%);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    box-shadow: inset 0 1px 0 0 color-mix(in oklab, white 10%, transparent);
+    border: 1.5px solid transparent;
+    backdrop-filter: blur(20px) saturate(170%) brightness(1.08);
+    -webkit-backdrop-filter: blur(20px) saturate(170%) brightness(1.08);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
   }
 
   .btn-secondary:hover {
-    border-color: color-mix(in oklab, var(--color-neon-soft) 55%, transparent);
     color: var(--color-text);
-    background: color-mix(in oklab, var(--color-surface) 48%, transparent);
+    background:
+      linear-gradient(165deg, rgba(255, 255, 255, 0.22) 0%, transparent 45%) padding-box,
+      color-mix(in oklab, var(--color-surface) 30%, transparent) padding-box,
+      linear-gradient(155deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.28) 100%)
+        border-box;
   }
 
   .btn-ghost {
