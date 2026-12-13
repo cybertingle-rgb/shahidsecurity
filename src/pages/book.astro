@@ -5,12 +5,15 @@ import SectionHeading from '@/components/SectionHeading.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import BookingForm from '@/components/BookingForm.astro';
 import TerminalTips from '@/components/TerminalTips.astro';
+import { site } from '@/lib/site';
 
 const bookingTips = [
   { cmd: 'cat ./before-the-call.md', note: 'Have your domain, hosting provider, and main concern ready' },
   { cmd: 'whoami --role', note: "No wrong answer — we tailor the call to your technical level" },
   { cmd: 'echo $CONSULTATION_FEE', note: 'One fixed, fully disclosed fee — no surprise add-ons after' },
   { cmd: 'date --next-available', note: 'Pick any open slot; we confirm by email within 24h' },
+  { cmd: 'cat ./hours.conf', note: `Available ${site.hours.display}` },
+  { cmd: 'echo $FOLLOWUP', note: 'We confirm by email with payment instructions after you submit' },
 ];
 ---
 
