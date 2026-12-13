@@ -1,7 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
 import LanguageSwitcher from '@/components/LanguageSwitcher.astro';
-import ThemeToggle from '@/components/ThemeToggle.astro';
 
 const nav = [
   { label: 'Pricing', href: '/pricing/', i18n: 'nav.pricing' },
@@ -68,7 +67,6 @@ const currentPath = Astro.url.pathname;
     </nav>
 
     <div class="hidden lg:flex items-center gap-4">
-      <ThemeToggle />
       <LanguageSwitcher />
       <a href="/book/" data-i18n="nav.book" class="btn btn-primary text-sm px-6 py-3">
         Book a consultation
@@ -110,7 +108,6 @@ const currentPath = Astro.url.pathname;
           Language
         </span>
         <div class="flex items-center gap-3">
-          <ThemeToggle />
           <LanguageSwitcher />
         </div>
       </div>

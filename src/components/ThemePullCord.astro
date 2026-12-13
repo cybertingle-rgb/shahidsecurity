@@ -1,0 +1,499 @@
+---
+// Replaces ThemeToggle.astro, per explicit direction: a fixed top-right
+// "pull cord" light switch instead of a click button. Dragging the bead
+// down live-blends every theme color token between the current and
+// opposite theme — stopping halfway genuinely shows a half-light/
+// half-dark page, not a binary flip — and releasing past the halfway
+// mark commits the switch while releasing short of it reverts. Drag
+// only, per explicit direction; Enter/Space on the focused control is
+// the keyboard-accessible equivalent (a drag gesture has no keyboard
+// analogue, so this is required for the control to be operable at all
+// without a pointer).
+//
+// The per-step color-blend CSS (`[data-theme-pull="0..20"]`) lives in
+// the generated stylesheet src/styles/theme-pull-cord.css (see
+// scripts/generate-theme-pull-css.mjs), imported below as an ordinary
+// external file — NOT inlined via <style set:html>. That was tried
+// first and silently broke under this site's CSP: Astro's CSP
+// integration hashes inline <style>/<script> tags by statically reading
+// their literal source text, which can't see the runtime string this
+// content was built from, so the hash it emitted never matched the
+// rendered tag and the browser dropped the whole block. An external
+// stylesheet needs no hash — style-src already allows 'self'.
+//
+// This site's CSP also has no 'unsafe-inline' for style-src-attr (see
+// Header.astro's .nav-indicator), so nothing here ever writes `el.style`
+// either. The live color-blend sets a single `data-theme-pull="0..20"`
+// attribute (an ordinary attribute write, unaffected by style-src-attr)
+// that selects into the generated stylesheet's rules; the rope's own
+// motion is painted the same CSP-safe way .nav-indicator paints its
+// width/transform — via the Web Animations API, never el.style.
+import { Icon } from 'astro-icon/components';
+import '@/styles/theme-pull-cord.css';
+---
+
+<div class="theme-cord-root">
+  <button
+    type="button"
+    class="theme-cord-hit"
+    data-theme-cord
+    aria-label="Light switch. Drag down to switch between light and dark mode, or press Enter."
+  >
+    <span class="theme-cord-mount" aria-hidden="true"></span>
+    <span class="theme-cord-swing" data-cord-swing aria-hidden="true">
+      <span class="theme-cord-string" data-cord-string></span>
+      <span class="theme-cord-bead" data-cord-bead>
+        <Icon name="lucide:sun" class="theme-cord-icon theme-cord-icon-sun" aria-hidden="true" />
+        <Icon name="lucide:moon" class="theme-cord-icon theme-cord-icon-moon" aria-hidden="true" />
+      </span>
+    </span>
+  </button>
+</div>
+
+<style>
+  .theme-cord-root {
+    position: fixed;
+    top: 0;
+    right: 1.75rem;
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  .theme-cord-hit {
+    position: relative;
+    display: block;
+    width: 3rem;
+    height: 6rem;
+    padding: 0;
+    border: none;
+    background: none;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .theme-cord-hit.is-dragging {
+    cursor: grabbing;
+  }
+
+  .theme-cord-mount {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1.75rem;
+    height: 0.6rem;
+    border-radius: 0 0 0.5rem 0.5rem;
+    background: color-mix(in oklab, var(--color-surface) 70%, transparent);
+    border: 1px solid color-mix(in oklab, white 14%, var(--color-border-strong));
+    border-top: none;
+  }
+
+  /* Idle "swaying in the wind" animation — paused (via .is-interactive,
+     toggled in the script below) the moment a drag starts, and resumed
+     once the spring settle finishes. */
+  .theme-cord-swing {
+    position: absolute;
+    top: 0.6rem;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: top center;
+    animation: cord-sway 5.5s ease-in-out infinite;
+  }
+
+  .theme-cord-swing.is-interactive {
+    animation: none;
+  }
+
+  @keyframes cord-sway {
+    0%,
+    100% {
+      transform: translateX(-50%) rotate(-4deg);
+    }
+    50% {
+      transform: translateX(-50%) rotate(4deg);
+    }
+  }
+
+  .theme-cord-string {
+    width: 2px;
+    height: 2.5rem;
+    transform-origin: top center;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-text-muted) 70%, transparent),
+      color-mix(in oklab, var(--color-text-muted) 25%, transparent)
+    );
+  }
+
+  .theme-cord-bead {
+    position: relative;
+    width: 2.1rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      linear-gradient(165deg, var(--glass-sheen) 0%, transparent 45%) padding-box,
+      color-mix(in oklab, var(--color-surface) 45%, transparent) padding-box,
+      linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 45%, var(--glass-rim-c) 100%) border-box;
+    border: 1.5px solid transparent;
+    backdrop-filter: blur(16px) saturate(190%);
+    -webkit-backdrop-filter: blur(16px) saturate(190%);
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-highlight),
+      0 6px 18px -8px var(--glass-shadow);
+  }
+
+  /* "RGB effect on the holding side" — a colorful glow visible only
+     while the cord is actively gripped, cycling through the site's own
+     violet/ice-blue/magenta trio rather than a generic white glow.
+     Literal rgba() here, not var(--color-neon) etc. — this has to read
+     as a fixed trio regardless of how far the live theme-blend above
+     has shifted the accent tokens at that instant. */
+  .theme-cord-bead::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from 0deg,
+      rgba(121, 86, 232, 0.9),
+      rgba(232, 121, 185, 0.9),
+      rgba(131, 216, 245, 0.9),
+      rgba(121, 86, 232, 0.9)
+    );
+    filter: blur(10px);
+    opacity: 0;
+    z-index: -1;
+    transition: opacity 200ms ease;
+    animation: cord-glow-spin 2.4s linear infinite;
+    pointer-events: none;
+  }
+
+  .theme-cord-hit.is-dragging .theme-cord-bead::after {
+    opacity: 0.75;
+  }
+
+  @keyframes cord-glow-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .theme-cord-icon {
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-accent-icon);
+    transition:
+      transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 180ms ease;
+  }
+
+  /* Dark mode (default): show the sun (pulling switches to light). */
+  .theme-cord-icon-sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  .theme-cord-icon-moon {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+
+  /* Light mode: show the moon (pulling switches to dark). Deliberately a
+     scoped (unlayered) style, not a global.css @layer components rule —
+     see the logo theme-swap comments in Header.astro/Footer.astro for
+     why that matters under this project's cascade-layer setup. */
+  :global(:root[data-theme='light']) .theme-cord-icon-sun {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.5);
+  }
+
+  :global(:root[data-theme='light']) .theme-cord-icon-moon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  .theme-cord-hit:focus-visible {
+    outline: none;
+  }
+
+  .theme-cord-hit:focus-visible .theme-cord-bead {
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-highlight),
+      0 0 0 3px var(--color-neon),
+      0 6px 18px -8px var(--glass-shadow);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-cord-swing {
+      animation: none;
+    }
+    .theme-cord-bead::after {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = 'shahid-theme';
+  const root = document.documentElement;
+  const hit = document.querySelector<HTMLButtonElement>('[data-theme-cord]');
+  const swing = document.querySelector<HTMLElement>('[data-cord-swing]');
+  const string = document.querySelector<HTMLElement>('[data-cord-string]');
+  const bead = document.querySelector<HTMLElement>('[data-cord-bead]');
+
+  if (hit && swing && string && bead) {
+    const MAX_PULL = 92; // px of vertical drag that counts as a "full" pull
+    const BASE_LENGTH = 40; // matches .theme-cord-string's resting height
+    const COMMIT_THRESHOLD = 0.5; // "stop at the middle" is the deciding line
+    const STEPS = 20; // must match the frontmatter's STEPS above
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function currentTheme(): 'dark' | 'light' {
+      return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    }
+
+    function updateLabel(theme: 'dark' | 'light') {
+      hit!.setAttribute(
+        'aria-label',
+        theme === 'light'
+          ? 'Light switch, currently light mode. Drag down to switch to dark mode, or press Enter.'
+          : 'Light switch, currently dark mode. Drag down to switch to light mode, or press Enter.',
+      );
+    }
+    updateLabel(currentTheme());
+
+    function commit(theme: 'dark' | 'light') {
+      root.setAttribute('data-theme', theme);
+      root.removeAttribute('data-theme-pull');
+      const meta = document.getElementById('theme-color-meta');
+      meta?.setAttribute('content', theme === 'light' ? '#f5f3fc' : '#0b0a14');
+      try {
+        localStorage.setItem(STORAGE_KEY, theme);
+      } catch {
+        /* storage blocked — the choice just won't persist across reloads */
+      }
+      updateLabel(theme);
+    }
+
+    // Paint via the Web Animations API, not el.style — see the file-level
+    // comment for why. string/bead each get ONE persistent Animation,
+    // created once below, whose keyframe is updated in place every frame
+    // via KeyframeEffect.setKeyframes() — constructing a brand new
+    // Animation (via .animate()) on every single pointermove/rAF frame
+    // measured as real, visible overhead (the spring settle took several
+    // seconds instead of the expected ~300ms with that approach);
+    // updating one persistent effect's keyframes is far cheaper and
+    // gives the same effectively-instant 1:1 tracking.
+    //
+    // swing is different: it also carries the CSS `cord-sway` idle
+    // animation (see <style> above), and a script-created Animation
+    // outranks a CSS Animation targeting the same property whenever one
+    // exists — so a permanently-playing swing Animation would silently
+    // and permanently freeze the idle sway at rest. Its Animation is
+    // therefore created fresh per interaction (ensureSwingAnim) and
+    // cancelled once settled (releaseSwingAnim), so CSS sway fully owns
+    // `transform` again between interactions.
+    const stringEffect = new KeyframeEffect(string, [{ transform: 'scaleY(1)' }], { duration: 1, fill: 'forwards' });
+    const stringAnim = new Animation(stringEffect, document.timeline);
+    stringAnim.play();
+    const beadEffect = new KeyframeEffect(bead, [{ transform: 'translateY(0px)' }], { duration: 1, fill: 'forwards' });
+    const beadAnim = new Animation(beadEffect, document.timeline);
+    beadAnim.play();
+
+    let swingEffect: KeyframeEffect | null = null;
+    let swingAnim: Animation | null = null;
+
+    function ensureSwingAnim() {
+      if (swingAnim) return;
+      swingEffect = new KeyframeEffect(swing, [{ transform: 'translateX(-50%) rotate(0deg)' }], {
+        duration: 1,
+        fill: 'forwards',
+      });
+      swingAnim = new Animation(swingEffect, document.timeline);
+      swingAnim.play();
+    }
+
+    function releaseSwingAnim() {
+      swingAnim?.cancel();
+      swingAnim = null;
+      swingEffect = null;
+    }
+
+    function paintVisual(pullY: number, angle: number) {
+      const scale = 1 + pullY / BASE_LENGTH;
+      stringEffect.setKeyframes([{ transform: `scaleY(${scale})` }]);
+      beadEffect.setKeyframes([{ transform: `translateY(${pullY}px)` }]);
+      swingEffect?.setKeyframes([{ transform: `translateX(-50%) rotate(${angle}deg)` }]);
+    }
+
+    function paintColorProgress(pullY: number) {
+      const progress = Math.max(0, Math.min(1, pullY / MAX_PULL));
+      const step = String(Math.round(progress * STEPS));
+      if (root.getAttribute('data-theme-pull') !== step) root.setAttribute('data-theme-pull', step);
+    }
+
+    function stopVisualAnims() {
+      paintVisual(0, 0);
+      releaseSwingAnim();
+    }
+
+    // Bumped on every new drag/settle so a settle() loop still running
+    // when the next drag starts can tell it's stale and stop — without
+    // this, a slow-to-decay bounce from one pull was still calling
+    // paintColorProgress() (and fighting the live drag's own calls to
+    // it) well after a second pull had already started, confirmed via
+    // Playwright: the second drag's data-theme-pull kept getting stomped
+    // back toward 0 by the first drag's leftover settle loop.
+    let interactionToken = 0;
+
+    // Damped-spring settle, driven by rAF rather than a fixed-duration
+    // CSS transition — a real pull-chain overshoots and oscillates
+    // rather than easing straight to rest. trackColor stays true only
+    // when reverting (no theme change) — once a theme change has
+    // already been committed, only the rope's own motion keeps
+    // animating; the color blend is already done and must not un-blend
+    // partway through the bounce.
+    function settle(fromPullY: number, fromAngle: number, trackColor: boolean) {
+      const token = ++interactionToken;
+
+      if (prefersReducedMotion) {
+        stopVisualAnims();
+        if (trackColor) root.removeAttribute('data-theme-pull');
+        swing!.classList.remove('is-interactive');
+        hit!.classList.remove('is-dragging');
+        return;
+      }
+
+      let pullY = fromPullY;
+      let angle = fromAngle;
+      let pullV = 0;
+      let angleV = 0;
+      const STIFFNESS = 0.35;
+      const DAMPING = 0.45;
+      const REF_FRAME_MS = 1000 / 60;
+      // Compositing dozens of backdrop-filter glass surfaces can stall
+      // requestAnimationFrame's callback spacing well past a steady
+      // 16ms (confirmed via instrumentation: alternating ~0ms/~400ms
+      // gaps under load) — on a slow enough device this is a real risk,
+      // not just a measurement artifact. Sub-stepping the same tuned
+      // discrete-time formula to cover however much wall-clock time
+      // actually elapsed keeps the bounce's PERCEIVED speed consistent
+      // regardless of frame pacing, and the hard SETTLE_TIMEOUT_MS below
+      // guarantees it never visibly drags on for seconds if pacing is
+      // bad enough that even sub-stepping can't catch up in time.
+      const MAX_SUBSTEPS = 8;
+      const SETTLE_TIMEOUT_MS = 1200;
+      const settleStart = performance.now();
+      let lastTime = settleStart;
+
+      function step(now: number) {
+        if (token !== interactionToken) return;
+
+        const elapsed = Math.max(0, now - lastTime);
+        lastTime = now;
+        const substeps = Math.min(MAX_SUBSTEPS, Math.max(1, Math.round(elapsed / REF_FRAME_MS)));
+        for (let i = 0; i < substeps; i++) {
+          pullV = (pullV - STIFFNESS * pullY) * DAMPING;
+          pullY += pullV;
+          angleV = (angleV - STIFFNESS * angle) * DAMPING;
+          angle += angleV;
+        }
+
+        const visiblePull = Math.max(0, pullY);
+        paintVisual(visiblePull, angle);
+        if (trackColor) paintColorProgress(visiblePull);
+
+        const atRest =
+          Math.abs(pullY) < 0.3 && Math.abs(pullV) < 0.05 && Math.abs(angle) < 0.3 && Math.abs(angleV) < 0.05;
+        const timedOut = now - settleStart > SETTLE_TIMEOUT_MS;
+        if (!atRest && !timedOut) {
+          requestAnimationFrame(step);
+        } else {
+          stopVisualAnims();
+          if (trackColor) root.removeAttribute('data-theme-pull');
+          swing!.classList.remove('is-interactive');
+          hit!.classList.remove('is-dragging');
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let pullY = 0;
+    let angle = 0;
+
+    hit.addEventListener('pointerdown', (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      interactionToken++; // invalidate any still-running settle() from a previous interaction
+      dragging = true;
+      pullY = 0;
+      angle = 0;
+      startX = e.clientX;
+      startY = e.clientY;
+      try {
+        hit!.setPointerCapture(e.pointerId);
+      } catch {
+        /* pointer capture unsupported — drag still works via document-level listeners below */
+      }
+      ensureSwingAnim();
+      swing!.classList.add('is-interactive');
+      hit!.classList.add('is-dragging');
+      e.preventDefault();
+    });
+
+    hit.addEventListener('pointermove', (e: PointerEvent) => {
+      if (!dragging) return;
+      const dy = e.clientY - startY;
+      const dx = e.clientX - startX;
+      pullY = Math.max(0, Math.min(MAX_PULL, dy));
+      angle = Math.max(-28, Math.min(28, dx / 4));
+      paintVisual(pullY, angle);
+      paintColorProgress(pullY);
+    });
+
+    function endDrag(e: PointerEvent) {
+      if (!dragging) return;
+      dragging = false;
+      try {
+        hit!.releasePointerCapture(e.pointerId);
+      } catch {
+        /* already released */
+      }
+      const progress = Math.max(0, Math.min(1, pullY / MAX_PULL));
+      if (progress >= COMMIT_THRESHOLD) {
+        commit(currentTheme() === 'light' ? 'dark' : 'light');
+        settle(pullY, angle, false);
+      } else {
+        settle(pullY, angle, true);
+      }
+    }
+
+    hit.addEventListener('pointerup', endDrag);
+    hit.addEventListener('pointercancel', endDrag);
+
+    // Drag is the only pointer/touch interaction, per explicit direction
+    // — this is the keyboard-only equivalent, since a drag gesture has
+    // no keyboard analogue and the control would otherwise be entirely
+    // unusable without a pointer.
+    hit.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      commit(currentTheme() === 'light' ? 'dark' : 'light');
+      ensureSwingAnim();
+      swing!.classList.add('is-interactive');
+      hit!.classList.add('is-dragging');
+      settle(prefersReducedMotion ? 0 : 36, 0, false);
+    });
+  }
+</script>
