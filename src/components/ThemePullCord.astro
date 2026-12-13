@@ -188,11 +188,20 @@ import '@/styles/theme-pull-cord.css';
     pointer-events: none;
   }
 
+  /* Lucide ships these as outline-only (fill="none" on the root <svg>,
+     a thin stroke carrying all the shape) — against the bead's now-solid
+     fill that read as too faint to call "visible". Forcing fill:
+     currentColor overrides that presentation attribute (CSS always wins
+     over it) so the moon's crescent and the sun's circle become solid
+     shapes; the sun's rays have no area to fill so they stay as plain
+     stroke lines either way, which is the correct look for rays. */
   .theme-cord-icon {
     position: absolute;
-    width: 1rem;
-    height: 1rem;
+    width: 1.1rem;
+    height: 1.1rem;
     color: var(--color-accent-icon);
+    fill: currentColor;
+    stroke-width: 2.25;
     transition:
       transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
       opacity 180ms ease;
