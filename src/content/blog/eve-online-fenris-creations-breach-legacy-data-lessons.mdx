@@ -1,0 +1,56 @@
+---
+title: "One Stolen Login-Service Credential Exposed EVE Online Accounts Going Back to 2019 — and Earlier"
+description: "A single internal credential let an attacker scrape account data from EVE Online's login service. The real lesson isn't the game — it's the account data your business has quietly kept since before anyone wrote a retention policy."
+publishedAt: 2026-12-14
+tags: ['data-breach', 'secrets-management', 'identity-access-management', 'data-retention']
+author: Shahid Iqbal
+relatedService: compliance-risk-assessment
+relatedPosts: ['secrets-management-api-keys-credentials-guide', 'non-human-identity-security', 'identity-access-management-least-privilege-guide', 'woolworths-data-breach-loyalty-program-lessons', 'gta6-launch-cybersecurity-careers-and-scams']
+faqs:
+  - q: Were passwords or payment details exposed in the EVE Online breach?
+    a: "No. Fenris Creations (formerly CCP Games) says passwords and payment information were not involved. The exposed data was limited to email addresses, account usernames, and character names for most accounts, with full names and dates of birth exposed for a subset — mostly accounts created before June 2019."
+  - q: Why does it matter that older accounts were more exposed than newer ones?
+    a: "Because it shows data collection practices from years ago are still a live liability today, even if current practices have improved. If your business has never audited what personal data it collected under an old signup form or an old vendor integration, you may be carrying the same kind of exposure without knowing it."
+  - q: What's the actual attack technique here, since it wasn't a typical hack?
+    a: "A third party obtained a valid internal credential for the company's login service — not through a software vulnerability, but as a stolen or leaked credential — and used that legitimate access to collect account data at scale. It's a reminder that an internal service credential is just as sensitive as a customer-facing one, and needs the same protection."
+draft: false
+---
+
+Not every data breach starts with a clever exploit. Sometimes it starts with one valid credential that should never have left the building. That's what happened to Fenris Creations — the company formerly known as CCP Games, maker of the long-running MMO EVE Online — in an incident the company disclosed on December 11, 2026, and it's worth a close read even if you've never touched the game.
+
+## What happened
+
+According to the company's own security notice, a third party obtained an internal credential for EVE Online's login service from one of the company's websites on **December 5, 2026**, and used it to collect account information at scale. Fenris Creations says it identified the incident on **December 9**, and closed the vulnerability and replaced the compromised credential the same day — a four-day gap between the actual access and its discovery.
+
+What was exposed differs by account age. For most affected accounts, the data was limited to **email addresses, account usernames, and character names**. For a subset of accounts — **mostly ones created before June 2019** — full real names and dates of birth were also exposed. Passwords and payment information were not involved, and the company says in-game characters, assets, and currency were not directly affected.
+
+The practical risk isn't that someone can log into your account — it's **correlation and follow-on phishing**. An email address tied to real-world identity details, plus the characters associated with that account, gives an attacker enough to craft a convincing, personalized phishing message, or to connect a person's real identity to activity they assumed was pseudonymous. The company has found no evidence the data has been published publicly, and it has notified the Icelandic Data Protection Authority as required.
+
+## Why this is bigger than one gaming company
+
+The headline detail — a 20-plus-year-old company still holding full names and birth dates tied to accounts created before 2019 — is the part that generalizes well beyond gaming:
+
+- **Old data collection practices outlive the policies that replaced them.** It's common for a business to tighten what personal data it collects at signup over time, without ever going back to purge or re-assess what it collected under the old rules. Those older records don't become safer with age — they become a smaller, quieter target that nobody's actively defending.
+- **An internal credential is a crown-jewel asset, not an implementation detail.** The attacker here didn't find a bug in the login service itself — they used a legitimate credential that had leaked or been exposed elsewhere. Internal service accounts, API keys for backend-to-backend communication, and the credentials your own infrastructure uses to talk to itself deserve the same scrutiny as a customer's own password, because they often carry broader access than any single customer account does.
+- **Detection took four days, and that's actually not unusual.** Stolen-credential access that mimics legitimate traffic is genuinely hard to catch quickly — it doesn't trigger the alerts a malware infection or an exploit attempt would. That's an argument for monitoring unusual access *patterns* from known-good credentials, not just watching for known-bad ones.
+- **Breach notification obligations followed the company even without payment or password exposure.** Names and dates of birth tied to an identifiable account are personal data under most modern privacy regimes, which is why the Icelandic DPA was notified despite no financial data being involved — a useful reminder that "no passwords or cards were taken" doesn't mean "no notification duty."
+
+## What this means for your business
+
+- **Audit what personal data you're still holding from years-old signups, old forms, or discontinued features** — not just what your current privacy policy says you collect today. If nobody can tell you what's in a database created five-plus years ago, that's the gap to close first.
+- **Inventory your internal and service-to-service credentials with the same rigor as customer-facing ones.** A login-service credential, a database connection string, or an internal API key is often more valuable to an attacker than any single customer's password, because it unlocks bulk access rather than one account.
+- **Build detection for unusual volume or pattern from a legitimate credential**, not just failed-login alerts. The scenario here — a valid credential being used to scrape data at a scale no normal operation would need — is detectable if you're watching for it specifically.
+- **Know your breach notification obligations before you need them.** If you collect names, dates of birth, or other identifying details anywhere in your systems, confirm now which regulator and which timeline applies if that data is ever exposed, rather than researching it during an active incident.
+- **Treat a four-day detection window as a realistic target to beat, not a failure to be embarrassed by.** Fenris Creations' response — close the gap, rotate the credential, notify the regulator, and disclose plainly to users — is a reasonable template for handling an incident of this type once it's found.
+
+## Key takeaways
+
+No passwords, no payment data, no in-game assets touched — and still a real, notifiable breach, because the personal data a business quietly accumulates over years remains a liability long after the original signup form is forgotten. If you can't currently say with confidence what personal data your oldest customer records contain, or which internal credentials would let someone scrape them in bulk, this incident is a good prompt to find out before you have to.
+
+Knowing what data you're actually exposed to, and whether your retention and access practices match what regulators expect, is core to Shahid Security's [Compliance & Risk Assessment](/services/compliance-risk-assessment/) service.
+
+**Not sure what personal data your business is still sitting on from years ago?** [Book a free consultation](/book/) and we'll help you find out.
+
+---
+
+Sources: [Fenris Creations / EVE Online official security update](https://www.eveonline.com/news/view/important-eve-online-security-update-11-december-2026), [MassivelyOP](https://massivelyop.com/2026/12/11/eve-online-and-eve-vanguard-alerts-players-to-a-security-breach-that-exposed-character-and-account-details/).
