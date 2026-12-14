@@ -63,7 +63,7 @@ import '@/styles/theme-pull-cord.css';
     position: relative;
     display: block;
     width: 3rem;
-    height: 9.5rem;
+    height: 14rem;
     padding: 0;
     border: none;
     background: none;
@@ -124,7 +124,7 @@ import '@/styles/theme-pull-cord.css';
      light mode, not a tinted-gray or violet-tinted one. */
   .theme-cord-string {
     width: 2px;
-    height: 4.75rem;
+    height: 7rem;
     transform-origin: top center;
     background: linear-gradient(
       to bottom,
@@ -265,8 +265,8 @@ import '@/styles/theme-pull-cord.css';
   const bead = document.querySelector<HTMLElement>('[data-cord-bead]');
 
   if (hit && swing && string && bead) {
-    const MAX_PULL = 150; // px of vertical drag that counts as a "full" pull
-    const BASE_LENGTH = 76; // matches .theme-cord-string's resting height
+    const MAX_PULL = 220; // px of vertical drag that counts as a "full" pull
+    const BASE_LENGTH = 112; // matches .theme-cord-string's resting height
     const COMMIT_THRESHOLD = 0.5; // "stop at the middle" is the deciding line
     const STEPS = 20; // must match the frontmatter's STEPS above
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -508,7 +508,7 @@ import '@/styles/theme-pull-cord.css';
       ensureSwingAnim();
       swing!.classList.add('is-interactive');
       hit!.classList.add('is-dragging');
-      settle(prefersReducedMotion ? 0 : 60, 0, false);
+      settle(prefersReducedMotion ? 0 : 90, 0, false);
     });
   }
 </script>
