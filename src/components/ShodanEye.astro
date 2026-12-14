@@ -1,9 +1,10 @@
 ---
 // A big, fixed, centered eye — built entirely from halftone '0'/'1'
 // glyphs rather than a filled shape or an image — sitting behind every
-// page's content at very low opacity, in the site's own electric-violet
-// accent. Replaces CursorParticles (the digit trail) and CyberFaceCursor
-// (the HUD face that chased the pointer) per explicit direction: unlike
+// page's content, in a fixed neon green (not the site's own violet
+// accent; per explicit direction this is its own thematic color).
+// Replaces CursorParticles (the digit trail) and CyberFaceCursor (the
+// HUD face that chased the pointer) per explicit direction: unlike
 // those, the eye itself never moves — only its pupil continuously eases
 // toward the mouse direction, Shodan/"always watching" style, clamped so
 // it never leaves the eye socket.
@@ -37,13 +38,10 @@
   const isTouchPrimary = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   if (outlineCanvas && pupilCanvas && outlineCtx && pupilCtx && !isTouchPrimary) {
-    function hexToRgbTriplet(hex: string): string | null {
-      const match = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
-      if (!match) return null;
-      return [match[1], match[2], match[3]].map((h) => parseInt(h, 16)).join(', ');
-    }
-    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--color-neon').trim();
-    const PURPLE = hexToRgbTriplet(accentColor) ?? '121, 86, 232';
+    // A fixed neon green, not the site's own violet accent (--color-neon)
+    // — per explicit direction this is a standalone thematic color, not
+    // meant to track whatever the interactive brand accent happens to be.
+    const GREEN = '26, 255, 140';
 
     // ---- Eye geometry (local space, origin at the eye's own center) ----
     // The almond outline is the lens where two equal circles, centered
@@ -121,7 +119,7 @@
             x,
             y,
             intensity,
-            size: 9 + intensity * 7,
+            size: 10 + intensity * 8,
             char: Math.random() < 0.5 ? '0' : '1',
           });
         }
@@ -149,7 +147,7 @@
             x,
             y,
             intensity,
-            size: 8 + intensity * 6,
+            size: 9 + intensity * 7,
             char: Math.random() < 0.5 ? '0' : '1',
           });
         }
@@ -179,19 +177,19 @@
       ctx.textBaseline = 'middle';
       for (const dot of dots) {
         ctx.font = `600 ${dot.size.toFixed(1)}px 'JetBrains Mono', monospace`;
-        ctx.fillStyle = `rgba(${PURPLE}, ${(baseAlpha * dot.intensity).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${GREEN}, ${(baseAlpha * dot.intensity).toFixed(3)})`;
         ctx.fillText(dot.char, originX + dot.x, originY + dot.y);
       }
     }
 
     function drawOutline() {
       outlineCtx!.clearRect(0, 0, outlineCanvas!.width, outlineCanvas!.height);
-      drawDots(outlineCtx!, outlineDots, centerX, centerY, 0.1);
+      drawDots(outlineCtx!, outlineDots, centerX, centerY, 0.16);
     }
 
     function drawPupil(dx: number, dy: number) {
       pupilCtx!.clearRect(0, 0, pupilCanvas!.width, pupilCanvas!.height);
-      drawDots(pupilCtx!, pupilDots, centerX + dx, centerY + dy, 0.16);
+      drawDots(pupilCtx!, pupilDots, centerX + dx, centerY + dy, 0.24);
       // A small fixed highlight near the pupil's own upper-left — not
       // part of the halftone grid, a single bright dot, the same way a
       // real eye's glossy highlight reads as one small spot rather than
@@ -199,7 +197,7 @@
       const hx = centerX + dx - PUPIL_RADIUS * 0.35;
       const hy = centerY + dy - PUPIL_RADIUS * 0.35;
       pupilCtx!.font = `600 10px 'JetBrains Mono', monospace`;
-      pupilCtx!.fillStyle = `rgba(${PURPLE}, 0.32)`;
+      pupilCtx!.fillStyle = `rgba(${GREEN}, 0.4)`;
       pupilCtx!.fillText(Math.random() < 0.5 ? '0' : '1', hx, hy);
     }
 

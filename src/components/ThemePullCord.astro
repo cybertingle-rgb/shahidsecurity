@@ -195,11 +195,17 @@ import '@/styles/theme-pull-cord.css';
      over it) so the moon's crescent and the sun's circle become solid
      shapes; the sun's rays have no area to fill so they stay as plain
      stroke lines either way, which is the correct look for rays. */
+  /* --color-bg, not the violet accent — per explicit direction the icon
+     should contrast against the bead's own solid fill (--color-text)
+     rather than carry a brand hue: white in day mode (bead is black)
+     and black in night mode (bead is white). --color-bg is exactly the
+     inverse of the --color-text fill in both themes, and already live-
+     blends during a drag the same way the bead's own fill does. */
   .theme-cord-icon {
     position: absolute;
     width: 1.1rem;
     height: 1.1rem;
-    color: var(--color-accent-icon);
+    color: var(--color-bg);
     fill: currentColor;
     stroke-width: 2.25;
     transition:

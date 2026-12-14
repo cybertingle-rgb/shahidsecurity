@@ -41,6 +41,12 @@ const DEFAULT_TIPS: TipItem[] = [
   { cmd: 'openssl rand -base64 32', note: 'Generate a strong random secret instead of reusing an old one' },
   { cmd: 'curl -sI https://example.com | grep -i strict-transport', note: 'Check whether HSTS is even enabled before you trust a domain' },
   { cmd: 'whois example.com | grep -i expir', note: 'A lapsed domain renewal is a full takeover waiting to happen' },
+  { cmd: "awk -F: '$3 == 0 {print $1}' /etc/passwd", note: 'Exactly one account should have root-equivalent UID 0 — audit the rest' },
+  { cmd: 'find / -perm -4000 -type f 2>/dev/null', note: 'SUID binaries are the first stop on any privilege-escalation checklist' },
+  { cmd: "git log --all --oneline -- '*.pem' '*.key'", note: 'A private key deleted from the latest commit is still sitting in git history' },
+  { cmd: 'crontab -l -u root', note: 'A one-line cron job is a quiet way to keep access long after the front door closes' },
+  { cmd: 'ssh-keygen -lf ~/.ssh/id_rsa.pub -E sha256', note: 'Verify a server fingerprint out-of-band before you ever trust it' },
+  { cmd: 'find / -xdev -nouser -o -nogroup 2>/dev/null', note: 'Orphaned files with no owner are a classic trace of a deleted account' },
 ];
 
 const { label = 'tips --rotate', tips = DEFAULT_TIPS } = Astro.props;
