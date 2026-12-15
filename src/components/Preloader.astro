@@ -1,22 +1,21 @@
 ---
-// A Security Operations Center "boot sequence" shown only on a visitor's
-// first page of a browsing session — never on every page, since this is
-// a full-page (non-SPA) Astro site and every navigation is otherwise a
-// fresh load. The head-script in BaseLayout.astro reads a sessionStorage
-// flag, set below once this sequence actually starts, and adds
-// html.ss-returning before anything paints on every later page this
-// session — the CSS rule at the bottom hides #preloader completely in
-// that case, with zero flash (same synchronous is:inline technique the
-// dark/light theme script already uses to avoid a flash of the wrong
-// theme). PageTransition.astro is what plays on those later navigations
-// instead (a brief falling-digits transition), per explicit direction.
+// Shown only on a visitor's first page of a browsing session — never on
+// every page, since this is a full-page (non-SPA) Astro site and every
+// navigation is otherwise a fresh load. The head-script in
+// BaseLayout.astro reads a sessionStorage flag, set below once this
+// sequence actually starts, and adds html.ss-returning before anything
+// paints on every later page this session — the CSS rule at the bottom
+// hides #preloader completely in that case, with zero flash (same
+// synchronous is:inline technique the dark/light theme script already
+// uses to avoid a flash of the wrong theme). PageTransition.astro is
+// what plays on those later navigations instead (a brief falling-digits
+// transition).
 //
-// Real readiness gates the fade-out, not a fixed timer — the progress
-// bar's "growth" is a styling device (CSS keyframes holding at 92%)
-// layered under a second bar that only snaps to 100% once window 'load'
-// actually fires, so a fast/cached load is never held back artificially.
-// A hard safety timeout still forces completion regardless, so this can
-// never get stuck open on a slow or failed resource.
+// Per explicit direction, this is deliberately simple: a wavy field of
+// '0'/'1' glyphs behind the real shield logo and the SHAHID SECURITY
+// wordmark — not a multi-stage "boot sequence". Real readiness still
+// gates the fade-out, not a fixed timer, and a hard safety timeout
+// still forces completion regardless, so this can never get stuck open.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -28,60 +27,13 @@ const shieldPath = shieldSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
 ---
 
 <div id="preloader" role="presentation" aria-hidden="true">
-  <div class="pl-grid" aria-hidden="true"></div>
-
-  <div class="pl-particles" aria-hidden="true">
-    {Array.from({ length: 16 }).map(() => <span></span>)}
-  </div>
-
-  <div class="pl-stage">
-    <svg class="pl-circuits" viewBox="0 0 400 400" aria-hidden="true">
-      <g fill="none" stroke-linecap="round">
-        <path class="pl-circuit-line" d="M200 200 L200 60" />
-        <path class="pl-circuit-line" d="M200 200 L310 110" />
-        <path class="pl-circuit-line" d="M200 200 L340 200" />
-        <path class="pl-circuit-line" d="M200 200 L310 290" />
-        <path class="pl-circuit-line" d="M200 200 L200 340" />
-        <path class="pl-circuit-line" d="M200 200 L90 290" />
-        <path class="pl-circuit-line" d="M200 200 L60 200" />
-        <path class="pl-circuit-line" d="M200 200 L90 110" />
-      </g>
-      <g class="pl-circuit-nodes" fill="#00d4ff">
-        <circle cx="200" cy="60" r="3.5" />
-        <circle cx="310" cy="110" r="3.5" />
-        <circle cx="340" cy="200" r="3.5" />
-        <circle cx="310" cy="290" r="3.5" />
-        <circle cx="200" cy="340" r="3.5" />
-        <circle cx="90" cy="290" r="3.5" />
-        <circle cx="60" cy="200" r="3.5" />
-        <circle cx="90" cy="110" r="3.5" />
-      </g>
-    </svg>
-
-    <div class="pl-radar" aria-hidden="true">
-      <div class="pl-radar-ring pl-radar-ring-a"></div>
-      <div class="pl-radar-ring pl-radar-ring-b"></div>
-      <div class="pl-radar-sweep"></div>
-    </div>
-
-    <div class="pl-core">
-      <div class="pl-shield-ring pl-shield-ring-a" aria-hidden="true"></div>
-      <div class="pl-shield-ring pl-shield-ring-b" aria-hidden="true"></div>
-      <div class="pl-shield-wrap">
-        <svg viewBox="0 0 1024 1024" class="pl-shield" xmlns="http://www.w3.org/2000/svg">
-          <path fill="#00bf63" fill-rule="evenodd" d={shieldPath}></path>
-        </svg>
-      </div>
-    </div>
-  </div>
-
-  <div class="pl-info">
-    <div class="pl-status" data-pl-status>
-      <p class="pl-status-text">INITIALIZING SECURITY PROTOCOLS<span class="pl-cursor" aria-hidden="true">_</span></p>
-      <div class="pl-progress-track">
-        <div class="pl-progress-fill"></div>
-        <div class="pl-progress-complete" data-pl-progress></div>
-      </div>
+  <canvas class="pl-wave" aria-hidden="true"></canvas>
+  <div class="pl-halo" aria-hidden="true"></div>
+  <div class="pl-content">
+    <div class="pl-shield-wrap">
+      <svg viewBox="0 0 1024 1024" class="pl-shield" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#00bf63" fill-rule="evenodd" d={shieldPath}></path>
+      </svg>
     </div>
     <div class="pl-brand" data-pl-brand>
       <p class="pl-brand-name">SHAHID&nbsp;SECURITY</p>
@@ -96,10 +48,8 @@ const shieldPath = shieldSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
     inset: 0;
     z-index: 200;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: clamp(1.5rem, 4vh, 2.5rem);
     overflow: hidden;
     background: #050914;
     transition: opacity 380ms ease;
@@ -120,252 +70,38 @@ const shieldPath = shieldSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
     overflow: hidden;
   }
 
-  /* Faint circuit-board graph grid, static — cheap atmosphere, not an
-     animated element. */
-  .pl-grid {
+  .pl-wave {
     position: absolute;
-    inset: -2px;
-    background-image:
-      linear-gradient(rgba(0, 212, 255, 0.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 212, 255, 0.07) 1px, transparent 1px);
-    background-size: 42px 42px;
-    mask-image: radial-gradient(circle at 50% 42%, #000 0%, transparent 72%);
+    inset: 0;
+    z-index: 0;
+  }
+
+  /* Soft dark halo behind the shield + wordmark so they stay legible
+     over a fairly busy, bright wave field rather than competing with it. */
+  .pl-halo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: min(70vw, 70vh, 520px);
+    height: min(70vw, 70vh, 520px);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, #050914 0%, rgba(5, 9, 20, 0.85) 48%, transparent 72%);
     pointer-events: none;
   }
 
-  .pl-particles {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .pl-particles span {
-    position: absolute;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: #00d4ff;
-    opacity: 0;
-    animation: pl-particle-drift 5.5s ease-in-out infinite;
-    filter: drop-shadow(0 0 3px rgba(0, 212, 255, 0.9));
-  }
-
-  /* Each particle gets its own fixed position and timing offset — no
-     inline styles (this site's CSP allows no 'unsafe-inline' for style
-     attributes), so the variety comes from nth-child rules instead. */
-  .pl-particles span:nth-child(1) { top: 18%; left: 22%; animation-delay: 0s; }
-  .pl-particles span:nth-child(2) { top: 72%; left: 14%; animation-delay: 0.4s; }
-  .pl-particles span:nth-child(3) { top: 30%; left: 82%; animation-delay: 0.8s; }
-  .pl-particles span:nth-child(4) { top: 64%; left: 88%; animation-delay: 1.2s; }
-  .pl-particles span:nth-child(5) { top: 12%; left: 58%; animation-delay: 1.6s; }
-  .pl-particles span:nth-child(6) { top: 86%; left: 42%; animation-delay: 2s; }
-  .pl-particles span:nth-child(7) { top: 44%; left: 8%; animation-delay: 2.4s; }
-  .pl-particles span:nth-child(8) { top: 8%; left: 36%; animation-delay: 2.8s; }
-  .pl-particles span:nth-child(9) { top: 54%; left: 94%; animation-delay: 3.2s; }
-  .pl-particles span:nth-child(10) { top: 92%; left: 66%; animation-delay: 0.2s; }
-  .pl-particles span:nth-child(11) { top: 24%; left: 46%; animation-delay: 1s; }
-  .pl-particles span:nth-child(12) { top: 76%; left: 60%; animation-delay: 1.8s; }
-  .pl-particles span:nth-child(13) { top: 38%; left: 72%; animation-delay: 2.6s; }
-  .pl-particles span:nth-child(14) { top: 60%; left: 30%; animation-delay: 3.4s; }
-  .pl-particles span:nth-child(15) { top: 15%; left: 78%; animation-delay: 1.4s; }
-  .pl-particles span:nth-child(16) { top: 82%; left: 20%; animation-delay: 2.2s; }
-
-  @keyframes pl-particle-drift {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 10px, 0);
-    }
-    12% {
-      opacity: 0.9;
-    }
-    80% {
-      opacity: 0.5;
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(0, -26px, 0);
-    }
-  }
-
-  .pl-stage {
+  .pl-content {
     position: relative;
-    width: min(62vw, 62vh, 360px);
-    height: min(62vw, 62vh, 360px);
+    z-index: 2;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-  }
-
-  .pl-circuits {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    animation: pl-circuits-in 700ms ease 60ms forwards;
-  }
-
-  .pl-circuit-line {
-    stroke: #1677ff;
-    stroke-width: 1.4;
-    stroke-dasharray: 150;
-    stroke-dashoffset: 150;
-    opacity: 0.55;
-    animation: pl-circuit-draw 700ms ease forwards;
-    animation-delay: inherit;
-  }
-
-  .pl-circuit-nodes circle {
-    opacity: 0;
-    filter: drop-shadow(0 0 4px rgba(0, 212, 255, 0.9));
-    animation: pl-node-pop 400ms ease 520ms forwards;
-  }
-
-  @keyframes pl-circuits-in {
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes pl-circuit-draw {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes pl-node-pop {
-    0% {
-      opacity: 0;
-      transform: scale(0.3);
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    60% {
-      opacity: 1;
-      transform: scale(1.3);
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    100% {
-      opacity: 0.85;
-      transform: scale(1);
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-  }
-
-  /* Circular radar scope: two faint static rings + a rotating conic-
-     gradient sweep clipped to a circle. transform:rotate only — no
-     per-frame JS, no layout cost, cheap on mobile GPUs. */
-  .pl-radar {
-    position: absolute;
-    inset: 6%;
-    border-radius: 50%;
-  }
-
-  .pl-radar-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1px solid rgba(22, 119, 255, 0.28);
-  }
-
-  .pl-radar-ring-b {
-    inset: 16%;
-    border-color: rgba(0, 212, 255, 0.22);
-  }
-
-  .pl-radar-sweep {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    opacity: 0;
-    background: conic-gradient(
-      from 0deg,
-      rgba(0, 212, 255, 0.5) 0deg,
-      rgba(0, 212, 255, 0.12) 18deg,
-      transparent 60deg,
-      transparent 360deg
-    );
-    animation:
-      pl-sweep-spin 2.6s linear infinite,
-      pl-sweep-in 400ms ease 150ms forwards;
-  }
-
-  @keyframes pl-sweep-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes pl-sweep-in {
-    to {
-      opacity: 1;
-    }
-  }
-
-  .pl-core {
-    position: relative;
-    width: 46%;
-    height: 46%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* Two counter-rotating partial arcs around the shield — the
-     "holographic shield" ring, distinct from the larger radar sweep
-     behind it. Plain SVG stroke-dasharray + transform:rotate, no masks. */
-  .pl-shield-ring {
-    position: absolute;
-    inset: -18%;
-    border-radius: 50%;
-    opacity: 0;
-  }
-
-  .pl-shield-ring-a {
-    border: 2px solid transparent;
-    border-top-color: #00d4ff;
-    border-right-color: #00d4ff;
-    animation:
-      pl-ring-spin 2.2s linear infinite,
-      pl-ring-in 500ms ease 220ms forwards;
-    filter: drop-shadow(0 0 6px rgba(0, 212, 255, 0.6));
-  }
-
-  .pl-shield-ring-b {
-    inset: -30%;
-    border: 1.5px solid transparent;
-    border-bottom-color: #1677ff;
-    border-left-color: #1677ff;
-    animation:
-      pl-ring-spin-reverse 3.1s linear infinite,
-      pl-ring-in 500ms ease 320ms forwards;
-    filter: drop-shadow(0 0 6px rgba(22, 119, 255, 0.5));
-  }
-
-  @keyframes pl-ring-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes pl-ring-spin-reverse {
-    to {
-      transform: rotate(-360deg);
-    }
-  }
-
-  @keyframes pl-ring-in {
-    to {
-      opacity: 1;
-    }
+    gap: 1.4rem;
   }
 
   .pl-shield-wrap {
-    position: relative;
-    width: 72%;
-    height: 72%;
+    width: min(26vw, 26vh, 150px);
     opacity: 0;
     animation: pl-shield-flicker-in 700ms steps(12, end) 60ms forwards;
   }
@@ -373,13 +109,9 @@ const shieldPath = shieldSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
   .pl-shield {
     width: 100%;
     height: 100%;
-    filter: drop-shadow(0 0 22px rgba(0, 212, 255, 0.55)) drop-shadow(0 0 8px rgba(22, 119, 255, 0.5));
-    animation: pl-shield-flicker 2.4s linear infinite;
-    animation-delay: 760ms;
+    filter: drop-shadow(0 0 20px rgba(0, 191, 99, 0.6));
   }
 
-  /* Power-on flicker, like current catching through a hologram
-     projector — an uneven ramp rather than a smooth fade. */
   @keyframes pl-shield-flicker-in {
     0% { opacity: 0; }
     8% { opacity: 0.8; }
@@ -392,163 +124,36 @@ const shieldPath = shieldSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
     100% { opacity: 1; }
   }
 
-  @keyframes pl-shield-flicker {
-    0%, 91%, 100% {
-      opacity: 1;
-      filter: drop-shadow(0 0 22px rgba(0, 212, 255, 0.55)) drop-shadow(0 0 8px rgba(22, 119, 255, 0.5));
-    }
-    92% {
-      opacity: 0.4;
-      filter: drop-shadow(0 0 6px rgba(0, 212, 255, 0.25));
-    }
-    93% { opacity: 1; }
-    94% {
-      opacity: 0.55;
-      filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.3));
-    }
-    95%, 97% {
-      opacity: 1;
-      filter: drop-shadow(0 0 22px rgba(0, 212, 255, 0.55)) drop-shadow(0 0 8px rgba(22, 119, 255, 0.5));
-    }
-  }
-
-  .pl-info {
-    position: relative;
-    width: min(90vw, 360px);
-    height: 4.6rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .pl-status,
   .pl-brand {
-    position: absolute;
-    inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-  }
-
-  .pl-status {
-    opacity: 0;
-    animation: pl-status-in 350ms ease 150ms forwards;
-    transition: opacity 260ms ease;
-  }
-
-  .pl-status.is-leaving {
-    opacity: 0;
-  }
-
-  @keyframes pl-status-in {
-    to {
-      opacity: 1;
-    }
-  }
-
-  .pl-status-text {
-    margin: 0;
-    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
-    font-size: clamp(0.65rem, 1.9vw, 0.8rem);
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    color: #8fd8ff;
-    text-align: center;
-    white-space: nowrap;
-  }
-
-  .pl-cursor {
-    display: inline-block;
-    margin-left: 0.1em;
-    color: #00d4ff;
-    animation: pl-cursor-blink 1s steps(1, end) infinite;
-  }
-
-  @keyframes pl-cursor-blink {
-    0%, 49% { opacity: 1; }
-    50%, 100% { opacity: 0; }
-  }
-
-  .pl-progress-track {
-    position: relative;
-    width: min(220px, 56vw);
-    height: 3px;
-    border-radius: 999px;
-    background: rgba(0, 212, 255, 0.14);
-    overflow: hidden;
-  }
-
-  .pl-progress-fill,
-  .pl-progress-complete {
-    position: absolute;
-    inset: 0;
-    width: 0%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #1677ff, #00d4ff);
-  }
-
-  .pl-progress-fill {
-    animation: pl-progress-grow 2.6s cubic-bezier(0.2, 0.7, 0.25, 1) 180ms forwards;
-    box-shadow: 0 0 8px rgba(0, 212, 255, 0.6);
-  }
-
-  @keyframes pl-progress-grow {
-    0% { width: 0%; }
-    65% { width: 74%; }
-    100% { width: 92%; }
-  }
-
-  /* Sits on top of .pl-progress-fill, starts at 0 width with no
-     competing keyframe animation of its own — only this element ever
-     gets pushed to 100%, so there's never a jump back to 0 the way
-     cancelling a running width keyframe mid-flight would cause. */
-  .pl-progress-complete {
-    transition: width 260ms ease;
-  }
-
-  .pl-progress-complete.is-complete {
-    width: 100%;
-  }
-
-  .pl-brand {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .pl-brand.is-visible {
-    opacity: 1;
+    gap: 0.6rem;
   }
 
   .pl-brand-name {
     margin: 0;
     font-family: var(--font-display, 'Space Grotesk Variable', sans-serif);
-    font-size: clamp(1.1rem, 3.4vw, 1.5rem);
+    font-size: clamp(1.2rem, 3.6vw, 1.6rem);
     font-weight: 700;
     letter-spacing: 0.22em;
     color: #f2fbff;
     text-align: center;
+    text-shadow: 0 0 18px rgba(0, 212, 255, 0.35);
     clip-path: inset(0 100% 0 0);
+    animation: pl-brand-reveal 650ms cubic-bezier(0.2, 0.8, 0.2, 1) 520ms forwards;
   }
 
   .pl-brand-tag {
     margin: 0;
     font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
-    font-size: clamp(0.6rem, 1.7vw, 0.72rem);
+    font-size: clamp(0.62vw + 0.5rem, 1.7vw, 0.72rem);
     font-weight: 500;
     letter-spacing: 0.24em;
-    color: #5fb8e8;
+    color: #39e691;
     text-align: center;
     opacity: 0;
-  }
-
-  .pl-brand.is-visible .pl-brand-name {
-    animation: pl-brand-reveal 650ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  }
-
-  .pl-brand.is-visible .pl-brand-tag {
-    animation: pl-tag-in 400ms ease 350ms forwards;
+    animation: pl-tag-in 400ms ease 950ms forwards;
   }
 
   @keyframes pl-brand-reveal {
@@ -564,44 +169,20 @@ const shieldPath = shieldSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pl-particles,
-    .pl-circuits,
-    .pl-radar-sweep,
-    .pl-shield-ring-a,
-    .pl-shield-ring-b {
+    .pl-wave {
       display: none;
     }
     .pl-shield-wrap {
       opacity: 1;
       animation: none;
     }
-    .pl-shield {
-      animation: none;
-    }
-    .pl-status {
-      opacity: 1;
-      animation: none;
-    }
-    .pl-cursor {
-      animation: none;
-    }
-    .pl-progress-fill {
-      animation: none;
-      width: 60%;
-    }
-    .pl-progress-complete {
-      transition: none;
-    }
     .pl-brand-name {
       clip-path: none;
-    }
-    .pl-brand.is-visible .pl-brand-name,
-    .pl-brand.is-visible .pl-brand-tag {
       animation: none;
-      opacity: 1;
     }
     .pl-brand-tag {
       opacity: 1;
+      animation: none;
     }
     #preloader,
     #preloader.is-hidden {
@@ -629,13 +210,93 @@ const shieldPath = shieldSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
     document.body.classList.add('preloader-locked');
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const statusBlock = preloader.querySelector<HTMLElement>('[data-pl-status]');
-    const brandBlock = preloader.querySelector<HTMLElement>('[data-pl-brand]');
-    const progressComplete = preloader.querySelector<HTMLElement>('[data-pl-progress]');
+    const canvas = preloader.querySelector<HTMLCanvasElement>('.pl-wave');
+    const ctx = canvas?.getContext('2d') ?? null;
+
+    // ---- Wavy '0'/'1' field: a grid of glyphs whose whole COLUMN
+    // oscillates vertically together, with each column phase-shifted
+    // from its neighbor — the classic "wavy text" trick, just applied
+    // per-column instead of per-letter, which is what reads as a single
+    // flowing wave passing through the field rather than independent
+    // bobbing dots. ----
+    const CELL = 24;
+    const AMPLITUDE = 12;
+    const SPEED = 0.0016;
+
+    let cols = 0;
+    let rows = 0;
+    let glyphs: string[][] = [];
+    let rafId: number | null = null;
+
+    function buildGrid() {
+      if (!canvas || !ctx) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      cols = Math.ceil(window.innerWidth / CELL) + 2;
+      rows = Math.ceil(window.innerHeight / CELL) + 4;
+      glyphs = Array.from({ length: rows }, () =>
+        Array.from({ length: cols }, () => (Math.random() < 0.5 ? '0' : '1'))
+      );
+    }
+
+    function drawWave(time: number) {
+      if (!ctx || !canvas) return;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.font = `600 15px 'JetBrains Mono', monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let c = 0; c < cols; c++) {
+        const phase = c * 0.32;
+        const yOffset = Math.sin(time * SPEED + phase) * AMPLITUDE;
+        const x = c * CELL;
+        // A soft brightness ripple riding along with the position wave,
+        // so the motion reads as light passing through the field, not
+        // just glyphs sliding up and down.
+        const glow = 0.12 + 0.1 * (0.5 + 0.5 * Math.sin(time * SPEED * 1.3 + phase));
+        for (let r = 0; r < rows; r++) {
+          const y = r * CELL + yOffset - CELL;
+          // Occasionally reroll a glyph for a subtle "live code" flicker,
+          // without randomizing the whole grid every frame.
+          if (Math.random() < 0.0015) {
+            glyphs[r]![c] = Math.random() < 0.5 ? '0' : '1';
+          }
+          ctx.fillStyle = `rgba(57, 230, 145, ${glow.toFixed(3)})`;
+          ctx.fillText(glyphs[r]![c]!, x, y);
+        }
+      }
+      rafId = requestAnimationFrame(drawWave);
+    }
+
+    function startWave() {
+      buildGrid();
+      if (prefersReducedMotion || !ctx) return;
+      rafId = requestAnimationFrame(drawWave);
+    }
+
+    function stopWave() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(buildGrid, 150);
+    });
+
+    startWave();
 
     let finished = false;
 
     function hide() {
+      stopWave();
       preloader!.classList.add('is-hidden');
       document.body.classList.remove('preloader-locked');
       setTimeout(() => preloader!.remove(), 420);
@@ -644,16 +305,10 @@ const shieldPath = shieldSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
     function finish() {
       if (finished) return;
       finished = true;
-      progressComplete?.classList.add('is-complete');
-
-      if (prefersReducedMotion) {
-        hide();
-        return;
-      }
-
-      statusBlock?.classList.add('is-leaving');
-      brandBlock?.classList.add('is-visible');
-      setTimeout(hide, 500);
+      // Hold just long enough for the brand reveal to be perceptible
+      // even on a very fast/cached load, then fade out — never a fixed
+      // delay gating readiness itself, only this short exit beat.
+      setTimeout(hide, prefersReducedMotion ? 0 : 500);
     }
 
     if (document.readyState === 'complete') {
