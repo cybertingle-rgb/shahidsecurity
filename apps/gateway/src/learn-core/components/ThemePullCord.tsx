@@ -7,17 +7,28 @@
 // so a visitor's choice carries over between the marketing site and
 // this app (same origin since the platform-consolidation merge).
 //
-// Two things this port gets right from the start that the Astro
-// original initially shipped without and had to fix later:
-// 1. The draggable hit-area is clipped down to just the bead's own
-//    resting position, not the whole string's length starting from the
-//    very top of the viewport — a full-height invisible hit-box there
-//    would sit on top of whatever's in the header at y:0, which on a
-//    narrow screen is exactly where a mobile menu toggle usually lives.
-//    Pointer capture (acquired the instant a drag starts) keeps routing
-//    every subsequent move/up event to this control regardless of where
-//    the pointer travels after that, so clipping the *initial* grab
-//    target doesn't affect the drag itself.
+// Two things this port gets right that the Astro original initially
+// shipped without and had to fix later:
+// 1. Only the bead itself is an actual drag/click target, not the
+//    whole string's length starting from the very top of the viewport
+//    — a full-height invisible hit-box there would sit on top of
+//    whatever's in the header at y:0, which on a narrow screen is
+//    exactly where a mobile menu toggle usually lives. The first
+//    attempt at this (both here and in the Astro original) used
+//    clip-path on the whole hit element to shrink the *grabbable* area
+//    down to the bead — which also clipped its PAINTING, not just its
+//    hit-testing, cutting off the string/mount above that window
+//    entirely and making the bead itself vanish the moment a drag
+//    translated it past that same fixed region. The actual fix: the
+//    hit element is `pointer-events: none`, and only .theme-cord-bead
+//    re-enables `pointer-events: auto` — an ancestor's pointer-events:
+//    none does not stop a descendant that re-enables it from receiving
+//    events, and those events still bubble up to the listeners
+//    attached to the hit element below, so this restricts the
+//    grabbable area the same way with no rendering side effect at all.
+//    Pointer capture (acquired the instant a drag starts) then keeps
+//    routing every subsequent move/up event to this control regardless
+//    of where the pointer travels next.
 // 2. CSS rotate()'s positive angle swings a top-pivoted hanging
 //    element's bottom to the *left*, not the right (for a point hanging
 //    straight down, x' = -L·sin(θ)) — so the swing angle is driven by

@@ -32,18 +32,29 @@
   padding: 0;
   border: none;
   background: none;
-  pointer-events: auto;
+  /* Not auto: a clip-path here (tried first) restricted clicks to just
+     the bead correctly, but clip-path also clips PAINTING, not only
+     hit-testing — it cut off the string/mount rendering outside that
+     same small window, and once the bead itself translated past it
+     during a drag the bead vanished too. pointer-events: none on this
+     whole element instead, with auto re-enabled only on .theme-cord-
+     bead below, restricts hit-testing the same way with no rendering
+     side effect at all: an ancestor's pointer-events: none does not
+     stop a descendant that re-enables it from receiving events, and
+     those events still bubble up to the listeners attached here (see
+     the component file's top comment for why the hit-box can't just be
+     shrunk to the bead's own size outright). */
+  pointer-events: none;
   touch-action: none;
-  cursor: grab;
   -webkit-tap-highlight-color: transparent;
-  /* Only the bead's own resting area is grabbable — see the component
-     file's top comment for why the hit-box can't just be shrunk to that
-     size outright (the string/bead's absolute positions are expressed
-     relative to this element's own full-length box). */
-  clip-path: inset(6.6rem 0 3.4rem 0 round 999px);
 }
 
-.theme-cord-hit.is-dragging {
+.theme-cord-bead {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.theme-cord-hit.is-dragging .theme-cord-bead {
   cursor: grabbing;
 }
 

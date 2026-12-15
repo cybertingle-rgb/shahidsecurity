@@ -78,27 +78,35 @@ import '@/styles/theme-pull-cord.css';
     padding: 0;
     border: none;
     background: none;
-    pointer-events: auto;
-    touch-action: none;
-    cursor: grab;
-    -webkit-tap-highlight-color: transparent;
-    /* The element's own box still spans the full cord length (so the
+    /* Not auto: a clip-path here (tried first) restricted clicks to just
+       the bead correctly, but clip-path also clips PAINTING, not only
+       hit-testing — it cut off the string/mount rendering outside that
+       same small window, and once the bead itself translated past it
+       during a drag the bead vanished too. pointer-events: none on this
+       whole element instead, with auto re-enabled only on .theme-cord-
+       bead below, restricts hit-testing the same way with no rendering
+       side effect at all: an ancestor's pointer-events: none does not
+       stop a descendant that re-enables it from receiving events, and
+       those events still bubble up to the listeners attached here. The
+       element's own box still spans the full cord length so the
        string/bead inside it keep their existing absolute positions and
-       the drag's full travel range), but only the bead's own resting
-       area is actually grabbable — the string above it is just a cord,
-       not a handle. Clipping, not a separate small element, because
-       pointer capture (acquired in the script below the instant a drag
-       starts on this clipped sliver) keeps routing every subsequent
-       move/up event here regardless of where the pointer travels next,
-       so the full-size box is still needed for that, just not for the
-       initial grab. Everywhere outside this sliver passes clicks
-       straight through to whatever sits behind it — on narrow screens
-       that used to be the header's own menu button, unreachable the
-       entire time this cord's full height sat on top of it. */
-    clip-path: inset(6.6rem 0 3.4rem 0 round 999px);
+       the drag's full travel range — only the bead is an actual target,
+       the string above it is just a cord, not a handle. Everywhere else
+       passes clicks straight through to whatever sits behind it — on
+       narrow screens that used to be the header's own menu button,
+       unreachable the entire time this cord's full height sat on top of
+       it with pointer-events: auto. */
+    pointer-events: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .theme-cord-hit.is-dragging {
+  .theme-cord-bead {
+    pointer-events: auto;
+    cursor: grab;
+  }
+
+  .theme-cord-hit.is-dragging .theme-cord-bead {
     cursor: grabbing;
   }
 
