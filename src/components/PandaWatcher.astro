@@ -1,0 +1,147 @@
+---
+// Replaces ShodanFace per explicit direction: "that kind of panda in
+// middle looking to mouse" — the real Luna panda mascot (the same art
+// already used for the Luna chat widget's button), not an abstract
+// digit-sculpted face. Sits fixed, centered, behind all content, at low
+// opacity — an ambient presence rather than a focal element — and turns
+// gently toward the cursor with a real 3D CSS rotation (perspective +
+// rotateX/rotateY, driven through the Web Animations API so it stays
+// CSP-safe: this site's CSP has no 'unsafe-inline' for style attributes,
+// so nothing here ever writes to el.style directly).
+//
+// Uses luna-panda-cutout.{png,webp}, not the original luna-panda.png —
+// the source art has a fully opaque near-black square baked into its
+// canvas (confirmed: alpha is 255 at every corner), which works fine for
+// LunaWidget's button (sitting on its own dark circular backdrop) but
+// would show as a visible gray box once faded to partial opacity over
+// arbitrary page content here. The cutout is a flood-fill from the
+// image's four corners through contiguous near-black pixels only, so
+// the panda's own black line art (eyes, nose, sunglasses frame), which
+// isn't contiguous with the border, is untouched — a one-time
+// programmatic background removal, not a redrawn or fake asset.
+//
+// Desktop/mouse only, same as the effect it replaces — a "looks toward
+// the pointer" gaze has no equivalent on a touch screen, so this is
+// skipped entirely there rather than paying for a rAF loop that could
+// never do anything.
+---
+
+<div class="panda-watch-stage" aria-hidden="true">
+  <div class="panda-watch-rig">
+    <picture>
+      <source srcset="/brand/luna-panda-cutout.webp" type="image/webp" />
+      <img
+        src="/brand/luna-panda-cutout.png"
+        alt=""
+        width="251"
+        height="265"
+        class="panda-watch-img"
+        loading="eager"
+        decoding="async"
+      />
+    </picture>
+  </div>
+</div>
+
+<style>
+  .panda-watch-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1200px;
+  }
+
+  .panda-watch-rig {
+    width: min(50vw, 50vh, 360px);
+    transform-origin: 50% 65%;
+    opacity: 0.24;
+    filter: drop-shadow(0 12px 34px rgba(5, 4, 14, 0.4));
+  }
+
+  .panda-watch-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('.panda-watch-stage');
+  const rig = document.querySelector<HTMLElement>('.panda-watch-rig');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // No touch equivalent for "turns to look toward your pointer" — skip
+  // entirely there, same reasoning as the effect this replaces.
+  const isTouchPrimary = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (stage && rig && !isTouchPrimary) {
+    const TRACK_RANGE_X = 480;
+    const TRACK_RANGE_Y = 300;
+    const YAW_MAX = 14; // degrees
+    const PITCH_MAX = 9; // degrees
+    const EASE = 0.07;
+
+    let centerX = window.innerWidth / 2;
+    let centerY = window.innerHeight / 2;
+    let targetUX = 0;
+    let targetUY = 0;
+    let ux = 0;
+    let uy = 0;
+    let rafId: number | null = null;
+
+    // One persistent Animation, updated via setKeyframes each frame
+    // instead of constructing a new one per tick — avoids the real,
+    // measured per-frame overhead of calling .animate() repeatedly.
+    const rigEffect = new KeyframeEffect(
+      rig,
+      [{ transform: 'perspective(1200px) rotateX(0deg) rotateY(0deg)' }],
+      { duration: 1, fill: 'forwards' }
+    );
+    const rigAnim = new Animation(rigEffect, document.timeline);
+    rigAnim.play();
+
+    function applyTilt(x: number, y: number) {
+      const rotY = x * YAW_MAX;
+      const rotX = -y * PITCH_MAX;
+      rigEffect.setKeyframes([{ transform: `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)` }]);
+    }
+
+    function resize() {
+      centerX = window.innerWidth / 2;
+      centerY = window.innerHeight / 2;
+    }
+
+    function onPointerMove(e: PointerEvent) {
+      const dx = e.clientX - centerX;
+      const dy = e.clientY - centerY;
+      const nx = dx / TRACK_RANGE_X;
+      const ny = dy / TRACK_RANGE_Y;
+      const len = Math.hypot(nx, ny) || 1;
+      const clampedLen = Math.min(1, len);
+      targetUX = (nx / len) * clampedLen;
+      targetUY = (ny / len) * clampedLen;
+
+      if (prefersReducedMotion) {
+        ux = targetUX;
+        uy = targetUY;
+        applyTilt(ux, uy);
+        return;
+      }
+      if (rafId === null) rafId = requestAnimationFrame(tick);
+    }
+
+    function tick() {
+      ux += (targetUX - ux) * EASE;
+      uy += (targetUY - uy) * EASE;
+      applyTilt(ux, uy);
+      const settled = Math.hypot(targetUX - ux, targetUY - uy) < 0.003;
+      rafId = settled ? null : requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('pointermove', onPointerMove);
+  }
+</script>
