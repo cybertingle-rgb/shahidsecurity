@@ -98,7 +98,19 @@
       ctx!.fillStyle = NAVY;
       ctx!.fillRect(0, 0, window.innerWidth, window.innerHeight);
       columns = Math.ceil(window.innerWidth / FONT_SIZE);
-      drops = Array.from({ length: columns }, () => Math.random() * -40);
+      // Seeded across the FULL height, not clustered just above the top
+      // edge (Math.random() * -40, the original value here) — this cover
+      // only plays for TRANSITION_MS (420ms) before the real navigation
+      // fires, and whatever's drawn in that brief window is also what's
+      // left frozen on screen for however long the actual page load
+      // takes (nothing can keep animating once the browser starts
+      // tearing down this document). Starting every column within a few
+      // rows of the top meant that frozen moment was mostly still-empty
+      // navy with a thin band of digits only near the very top — seeding
+      // across the whole height means it already reads as a real,
+      // full-screen cascade from the first frame, before any freeze.
+      const rows = window.innerHeight / FONT_SIZE;
+      drops = Array.from({ length: columns }, () => Math.random() * rows);
     }
 
     function drawFrame() {

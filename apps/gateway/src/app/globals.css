@@ -1081,84 +1081,86 @@ textarea:focus {
 }
 
 /* ------------------------------------------------------------------ */
-/* Luna floating button — idle blink always on, wiggle + wave + "Meet  */
-/* Luna" tooltip on hover (LunaWidget.tsx)                             */
+/* Luna — a big peeking panda flush to the bottom-right corner, with    */
+/* cursor-tracking eyes and a "Meet Luna" tooltip on hover              */
+/* (LunaWidget.tsx). Ported from the root Astro site's own              */
+/* src/components/LunaWidget.astro — see that file's comments for the   */
+/* asset-processing/licensing history and the eye-tracking math.        */
+/* Replaces this app's earlier small corner icon entirely.              */
 /* ------------------------------------------------------------------ */
 
-.luna-panda-icon {
-  animation: luna-idle-blink 5s ease-in-out infinite;
+.luna-peek-trigger {
+  position: relative;
+  display: block;
+  width: clamp(110px, 16vw, 220px);
+  aspect-ratio: 994 / 694;
+  border: none;
+  background: none;
+  padding: 0;
+  margin-right: -0.5rem;
+  margin-bottom: -0.5rem;
+  filter: drop-shadow(0 10px 26px rgba(0, 191, 99, 0.4));
+  translate: 0 42%;
+  transform: scale(1);
+  transition:
+    translate 650ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 180ms ease;
 }
 
-.luna-toggle:hover .luna-panda-icon {
-  animation: luna-panda-wiggle 600ms ease-in-out;
+.luna-peek-trigger.is-settled {
+  translate: 0 0;
 }
 
-@keyframes luna-idle-blink {
+.luna-peek-trigger:hover {
+  transform: scale(1.02);
+}
+
+.luna-peek-bob {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  animation: luna-peek-bob 4.2s ease-in-out infinite;
+}
+
+@keyframes luna-peek-bob {
   0%,
-  93%,
   100% {
-    transform: scaleY(1);
+    transform: translateY(0);
   }
-  96.5% {
-    transform: scaleY(0.9);
+  50% {
+    transform: translateY(-4px);
   }
 }
 
-@keyframes luna-panda-wiggle {
-  0%,
-  100% {
-    transform: rotate(0deg) scale(1);
-  }
-  25% {
-    transform: rotate(-8deg) scale(1.08);
-  }
-  75% {
-    transform: rotate(8deg) scale(1.08);
-  }
-}
-
-/* A little waving hand badge on the panda's left, only visible on
-   hover, pivoting from its wrist (bottom-center of the glyph) through a
-   natural side-to-side wave — not a spin. */
-.luna-wave {
-  position: absolute;
-  top: 0.1rem;
-  left: -0.9rem;
-  font-size: 1.5rem;
-  line-height: 1;
-  opacity: 0;
-  transform: rotate(0deg);
-  transform-origin: bottom center;
-  transition: opacity 180ms ease;
+.luna-peek-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
 }
 
-.luna-toggle:hover .luna-wave {
-  opacity: 1;
-  animation: luna-wave-hand 1.1s ease-in-out 1;
+.luna-peek-eye {
+  position: absolute;
+  width: 2.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f5f5f0;
+  pointer-events: none;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
 }
 
-@keyframes luna-wave-hand {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  15% {
-    transform: rotate(-24deg);
-  }
-  35% {
-    transform: rotate(14deg);
-  }
-  55% {
-    transform: rotate(-20deg);
-  }
-  75% {
-    transform: rotate(10deg);
-  }
-  90% {
-    transform: rotate(-6deg);
-  }
+.luna-peek-eye-a {
+  left: 42.15%;
+  top: 62.25%;
+  translate: -50% -50%;
+}
+
+.luna-peek-eye-b {
+  left: 62.17%;
+  top: 51.3%;
+  translate: -50% -50%;
 }
 
 /* Glassmorphic to match the site's liquid-glass chrome elsewhere
@@ -1167,7 +1169,7 @@ textarea:focus {
 .luna-tooltip {
   position: absolute;
   bottom: calc(100% + 0.65rem);
-  right: 0;
+  right: 1rem;
   white-space: nowrap;
   padding: 0.55rem 1.1rem;
   border-radius: 999px;
@@ -1189,29 +1191,32 @@ textarea:focus {
   pointer-events: none;
 }
 
-.luna-toggle:hover ~ .luna-tooltip {
+.luna-peek-trigger:hover ~ .luna-tooltip {
   opacity: 1;
   transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .luna-panda-icon {
+  .luna-peek-trigger {
+    translate: 0 0;
+    transition: none;
+  }
+  .luna-peek-bob {
     animation: none;
   }
-  .luna-toggle:hover .luna-panda-icon {
-    animation: none;
-  }
-  .luna-toggle:hover .luna-wave {
-    animation: none;
+  .luna-peek-trigger:hover {
+    transform: none;
   }
 }
 
 /* ------------------------------------------------------------------ */
 /* Preloader (Preloader.tsx + PreloaderController.tsx) — ported from   */
-/* the root Astro site's src/components/Preloader.astro. See that      */
-/* file's comments for the full design reasoning (falling, self-typing */
-/* Linux commands behind the green shield, same 80%-opacity blue field  */
-/* this app's own cards already use for other glass accents).           */
+/* the root Astro site's src/components/Preloader.astro: a wavy field  */
+/* of '0'/'1' glyphs behind the real shield logo and the SHAHID        */
+/* SECURITY wordmark. Replaces an earlier design here (falling,        */
+/* self-typing Linux commands behind the shield) per explicit          */
+/* direction that it should no longer be present at all — see that     */
+/* Astro file's own comments for the full design reasoning.            */
 /* ------------------------------------------------------------------ */
 
 #preloader {
@@ -1219,12 +1224,11 @@ textarea:focus {
   inset: 0;
   z-index: 200;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2rem;
-  background: var(--color-bg);
-  transition: opacity 300ms ease;
+  overflow: hidden;
+  background: #050914;
+  transition: opacity 380ms ease;
 }
 
 #preloader.is-hidden {
@@ -1232,11 +1236,14 @@ textarea:focus {
   pointer-events: none;
 }
 
-/* Persistent version of the preloader's command rain (RainField.tsx) —
-   sits fixed behind auth forms instead of as a one-time full-screen
-   overlay. Reuses the exact same .preloader-rain-cmd/-text rules and
-   keyframes above (same visual, just a different, non-removing
-   container) rather than duplicating them under a new name. */
+body.preloader-locked {
+  overflow: hidden;
+}
+
+/* Persistent version of RainField.tsx's command rain, sat fixed behind
+   auth forms — unrelated to the preloader above (which no longer uses
+   this falling-command look itself) but keeps the exact same rules and
+   keyframes this backdrop depends on. */
 .rain-field {
   position: fixed;
   inset: 0;
@@ -1245,15 +1252,6 @@ textarea:focus {
   opacity: 0.55;
   pointer-events: none;
   background: var(--color-bg);
-}
-
-.preloader-rain {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  opacity: 0.8;
-  pointer-events: none;
 }
 
 .preloader-rain-cmd {
@@ -1304,60 +1302,49 @@ textarea:focus {
   35%, 100% { width: var(--chars); }
 }
 
-.preloader-shield-backdrop {
+.pl-wave {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Soft dark halo behind the shield + wordmark so they stay legible over
+   a fairly busy, bright wave field rather than competing with it. */
+.pl-halo {
   position: absolute;
   top: 50%;
   left: 50%;
-  z-index: 0;
-  width: min(46vw, 46vh);
-  height: min(46vw, 46vh);
+  z-index: 1;
+  width: min(70vw, 70vh, 520px);
+  height: min(70vw, 70vh, 520px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, var(--color-bg) 0%, var(--color-bg) 55%, transparent 78%);
+  background: radial-gradient(circle, #050914 0%, rgba(5, 9, 20, 0.85) 48%, transparent 72%);
   pointer-events: none;
 }
 
-.preloader-shield-wrap {
+.pl-content {
   position: relative;
-  z-index: 1;
-  width: min(35vw, 35vh);
-  height: min(35vw, 35vh);
-  opacity: 0;
-  animation: shield-flicker-in 900ms steps(12, end) 80ms forwards;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
 }
 
-.preloader-shield {
+.pl-shield-wrap {
+  width: min(26vw, 26vh, 150px);
+  opacity: 0;
+  animation: pl-shield-flicker-in 700ms steps(12, end) 60ms forwards;
+}
+
+.pl-shield {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 24px rgba(0, 191, 99, 0.7));
-  animation: shield-flicker 2.2s linear infinite;
-  animation-delay: 900ms;
+  filter: drop-shadow(0 0 20px rgba(0, 191, 99, 0.6));
 }
 
-.preloader-terminal {
-  position: relative;
-  z-index: 1;
-  font-size: clamp(0.75rem, 2vw, 1.1rem);
-  letter-spacing: 0.06em;
-  color: var(--color-text);
-  opacity: 0;
-  text-align: center;
-  animation: status-fade-in 400ms ease forwards 500ms;
-}
-
-.preloader-typed {
-  display: none;
-}
-
-.preloader-terminal.is-animated .preloader-static {
-  display: none;
-}
-
-.preloader-terminal.is-animated .preloader-typed {
-  display: inline;
-}
-
-@keyframes shield-flicker-in {
+@keyframes pl-shield-flicker-in {
   0% { opacity: 0; }
   8% { opacity: 0.8; }
   12% { opacity: 0.1; }
@@ -1369,73 +1356,68 @@ textarea:focus {
   100% { opacity: 1; }
 }
 
-@keyframes shield-flicker {
-  0%, 91%, 100% {
-    opacity: 1;
-    transform: translateX(0);
-    filter: drop-shadow(0 0 26px rgba(0, 191, 99, 0.85)) brightness(1.05);
-  }
-  92% {
-    opacity: 0.35;
-    transform: translateX(-2px);
-    filter: drop-shadow(0 0 6px rgba(0, 191, 99, 0.3)) brightness(0.6);
-  }
-  93% {
-    opacity: 1;
-    transform: translateX(1px);
-  }
-  94% {
-    opacity: 0.5;
-    transform: translateX(0);
-    filter: drop-shadow(0 0 10px rgba(0, 191, 99, 0.4)) brightness(0.7);
-  }
-  95%, 96.5% {
-    opacity: 1;
-    transform: translateX(0);
-    filter: drop-shadow(0 0 26px rgba(0, 191, 99, 0.85)) brightness(1.05);
-  }
-  97% {
-    opacity: 0.2;
-    filter: drop-shadow(0 0 4px rgba(0, 191, 99, 0.25)) brightness(0.5);
-  }
-  97.5% {
-    opacity: 1;
+.pl-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pl-brand-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3.6vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #f2fbff;
+  text-align: center;
+  text-shadow: 0 0 18px rgba(0, 212, 255, 0.35);
+  clip-path: inset(0 100% 0 0);
+  animation: pl-brand-reveal 650ms cubic-bezier(0.2, 0.8, 0.2, 1) 520ms forwards;
+}
+
+.pl-brand-tag {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.62vw + 0.5rem, 1.7vw, 0.72rem);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: #39e691;
+  text-align: center;
+  opacity: 0;
+  animation: pl-tag-in 400ms ease 950ms forwards;
+}
+
+@keyframes pl-brand-reveal {
+  to {
+    clip-path: inset(0 0% 0 0);
   }
 }
 
-@keyframes status-fade-in {
+@keyframes pl-tag-in {
   to {
     opacity: 1;
   }
 }
 
-@keyframes blink-cursor {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-
-.cursor-blink {
-  animation: blink-cursor 1s step-end infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .preloader-shield-wrap {
-    opacity: 1;
-    animation: none;
-  }
-  .preloader-shield {
-    animation: none;
-    filter: drop-shadow(0 0 24px rgba(0, 191, 99, 0.7));
-  }
-  .preloader-terminal {
-    animation: none;
-    opacity: 1;
-  }
-  .preloader-rain {
+  .pl-wave {
     display: none;
   }
-  .cursor-blink {
-    animation: none;
+  .pl-shield-wrap {
     opacity: 1;
+    animation: none;
+  }
+  .pl-brand-name {
+    clip-path: none;
+    animation: none;
+  }
+  .pl-brand-tag {
+    opacity: 1;
+    animation: none;
+  }
+  #preloader,
+  #preloader.is-hidden {
+    transition: none;
   }
 }
