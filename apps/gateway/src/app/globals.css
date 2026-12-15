@@ -18,10 +18,18 @@
  * style) bleeding behind glass-card surfaces. These tokens are the same
  * values used for the equivalent rewrite of the root Astro site's
  * src/styles/global.css, kept identical across both for consistency.
- * Both "day"/"night" variants stay blackish — there is no light/white
- * theme. The only colors anywhere are these neutral grays/white (for the
- * glow) and --color-danger, kept red as the one universal exception
+ * The only colors anywhere are these neutral grays/white (for the glow)
+ * and --color-danger, kept red as the one universal exception
  * (error/destructive state, not a brand color).
+ *
+ * Superseding the above (owner-directed, 2026-12): a real light theme
+ * was added below (`:root[data-theme='light']`), toggled by
+ * ThemePullCord (admin-core/learn-core components/ThemePullCord.tsx) —
+ * "day"/"night" no longer both stay blackish. Dark remains the default
+ * for anyone with no stored choice yet (unchanged existing behavior);
+ * light is the opt-in. The light palette stays the same monochrome
+ * family (inverted, not a new hue) for exactly the reason the dark one
+ * is monochrome: no brand color was ever introduced here.
  */
 @theme {
   --color-bg: #0a0a0b;
@@ -54,6 +62,39 @@
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  /* Light mode — the same monochrome family inverted (light page, dark
+     ink, dark "glow" accent instead of white), not a new hue: this app
+     never had a brand color before and doesn't gain one now. Toggled
+     via [data-theme] on <html>, set before first paint by the inline
+     script in layout.tsx (mirroring BaseLayout.astro's own FOUC-
+     prevention script on the Astro site) so there's no flash of the
+     wrong theme. Dark stays the default for anyone with no stored
+     choice yet — this only activates on an explicit opt-in. */
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --color-bg: #f4f4f5;
+    --color-bg-elevated: #ffffff;
+    --color-surface: #fcfcfd;
+    --color-border: #e4e4e7;
+    --color-border-strong: #d4d4d8;
+    --color-text: #18181b;
+    --color-text-muted: #52525b;
+    --color-neon: #18181b;
+    --color-neon-soft: #3f3f46;
+    --color-neon-dim: rgba(0, 0, 0, 0.06);
+    --color-orb-purple: #18181b;
+    --color-orb-blue: #71717a;
+    --color-success: #18181b;
+    --color-success-soft: #3f3f46;
+    --color-warn: #71717a;
+  }
 }
 
 body {
@@ -379,7 +420,13 @@ textarea:focus {
 }
 .portal-sidebar-toggle:hover {
   background: color-mix(in oklab, var(--color-neon) 25%, transparent);
-  color: white;
+  /* Was a literal `white` — fine while --color-neon could only ever be
+     white itself (dark mode only), but with light mode now making
+     --color-neon dark (#18181b), that hover background becomes a dark
+     wash and white text on it stops being legible. --color-bg is
+     exactly --color-neon's own contrast color in both themes already
+     (the same relationship ThemePullCord's bead icon relies on). */
+  color: var(--color-bg);
 }
 
 .portal-sidebar-user-link {

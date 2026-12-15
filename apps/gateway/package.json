@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/copy-astro-dist.mjs && next dev -p 3100",
-    "build": "node scripts/write-build-info.mjs && cd ../.. && node scripts/generate-logo-variants.mjs && node scripts/generate-og-images.mjs && pnpm exec astro build && cd apps/gateway && node scripts/copy-astro-dist.mjs && next build && node scripts/flatten-standalone.mjs",
+    "build": "node scripts/write-build-info.mjs && cd ../.. && node scripts/generate-logo-variants.mjs && node scripts/generate-og-images.mjs && pnpm exec astro build && cd apps/gateway && node scripts/copy-astro-dist.mjs && node scripts/generate-theme-pull-css.mjs && next build && node scripts/flatten-standalone.mjs",
+    "theme-pull-css": "node scripts/generate-theme-pull-css.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

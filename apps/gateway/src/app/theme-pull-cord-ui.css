@@ -1,0 +1,181 @@
+/* ThemePullCord.tsx's own visual styles — a plain shared stylesheet
+   (not a CSS module; this app doesn't use those anywhere else) living
+   alongside globals.css/theme-pull-cord.css in src/app/ rather than
+   duplicated inside admin-core/learn-core, since it's non-logic and both
+   copies of the component need the exact same rules. Ported from the
+   Astro site's src/components/ThemePullCord.astro <style> block, with
+   its glass-rim-gradient bead swapped for this app's simpler "solid
+   neon fill" glass treatment (this app has no --glass-rim-a/b/c tokens
+   — see .rounded-lg.border.border-border::before in globals.css for its
+   own equivalent, a plain var(--color-neon) rim rather than an
+   iridescent one, which the bead below matches). */
+
+.theme-cord-root {
+  position: fixed;
+  top: 0;
+  right: 1.75rem;
+  z-index: 60;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .theme-cord-root {
+    right: 4.75rem;
+  }
+}
+
+.theme-cord-hit {
+  position: relative;
+  display: block;
+  width: 3rem;
+  height: 14rem;
+  padding: 0;
+  border: none;
+  background: none;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+  /* Only the bead's own resting area is grabbable — see the component
+     file's top comment for why the hit-box can't just be shrunk to that
+     size outright (the string/bead's absolute positions are expressed
+     relative to this element's own full-length box). */
+  clip-path: inset(6.6rem 0 3.4rem 0 round 999px);
+}
+
+.theme-cord-hit.is-dragging {
+  cursor: grabbing;
+}
+
+.theme-cord-mount {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.75rem;
+  height: 0.6rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: color-mix(in oklab, var(--color-text) 35%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-text) 45%, var(--color-border-strong));
+  border-top: none;
+}
+
+.theme-cord-swing {
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: cord-sway 5.5s ease-in-out infinite;
+}
+
+.theme-cord-swing.is-interactive {
+  animation: none;
+}
+
+@keyframes cord-sway {
+  0%,
+  100% {
+    transform: translateX(-50%) rotate(-4deg);
+  }
+  50% {
+    transform: translateX(-50%) rotate(4deg);
+  }
+}
+
+.theme-cord-string {
+  width: 2px;
+  height: 7rem;
+  transform-origin: top center;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-text) 85%, transparent),
+    color-mix(in oklab, var(--color-text) 45%, transparent)
+  );
+}
+
+.theme-cord-bead {
+  position: relative;
+  overflow: hidden;
+  width: 2.1rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-text);
+  border: 1.5px solid color-mix(in oklab, var(--color-text) 60%, var(--color-border-strong));
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.25),
+    0 6px 18px -8px rgba(0, 0, 0, 0.6);
+}
+
+.theme-cord-bead::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 55% 0;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 16%,
+    rgba(255, 255, 255, 0.5) 28%,
+    rgba(255, 255, 255, 0.16) 38%,
+    transparent 54%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.theme-cord-icon {
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--color-bg);
+  transition:
+    transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 180ms ease;
+}
+
+.theme-cord-icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.theme-cord-icon-moon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+/* No :global() wrapper needed here — unlike the Astro original, this is
+   a plain global stylesheet (this app doesn't use CSS Modules anywhere),
+   so a bare descendant selector already reaches outside the component. */
+:root[data-theme='light'] .theme-cord-icon-sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+
+:root[data-theme='light'] .theme-cord-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.theme-cord-hit:focus-visible {
+  outline: none;
+}
+
+.theme-cord-hit:focus-visible .theme-cord-bead {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.25),
+    0 0 0 3px var(--color-neon),
+    0 6px 18px -8px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-cord-swing {
+    animation: none;
+  }
+}
