@@ -1,4 +1,22 @@
 ---
+// A Security Operations Center "boot sequence" shown only on a visitor's
+// first page of a browsing session — never on every page, since this is
+// a full-page (non-SPA) Astro site and every navigation is otherwise a
+// fresh load. The head-script in BaseLayout.astro reads a sessionStorage
+// flag, set below once this sequence actually starts, and adds
+// html.ss-returning before anything paints on every later page this
+// session — the CSS rule at the bottom hides #preloader completely in
+// that case, with zero flash (same synchronous is:inline technique the
+// dark/light theme script already uses to avoid a flash of the wrong
+// theme). PageTransition.astro is what plays on those later navigations
+// instead (a brief falling-digits transition), per explicit direction.
+//
+// Real readiness gates the fade-out, not a fixed timer — the progress
+// bar's "growth" is a styling device (CSS keyframes holding at 92%)
+// layered under a second bar that only snaps to 100% once window 'load'
+// actually fires, so a fast/cached load is never held back artificially.
+// A hard safety timeout still forces completion regardless, so this can
+// never get stuck open on a slow or failed resource.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -10,13 +28,66 @@ const shieldPath = shieldSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
 ---
 
 <div id="preloader" role="presentation" aria-hidden="true">
-  <div class="preloader-shield-backdrop" aria-hidden="true"></div>
-  <div class="preloader-shield-wrap">
-    <svg viewBox="0 0 1024 1024" class="preloader-shield" xmlns="http://www.w3.org/2000/svg">
-      <path fill="#00bf63" fill-rule="evenodd" d={shieldPath}></path>
-    </svg>
+  <div class="pl-grid" aria-hidden="true"></div>
+
+  <div class="pl-particles" aria-hidden="true">
+    {Array.from({ length: 16 }).map(() => <span></span>)}
   </div>
-  <p class="preloader-brand">SHAHID SECURITY</p>
+
+  <div class="pl-stage">
+    <svg class="pl-circuits" viewBox="0 0 400 400" aria-hidden="true">
+      <g fill="none" stroke-linecap="round">
+        <path class="pl-circuit-line" d="M200 200 L200 60" />
+        <path class="pl-circuit-line" d="M200 200 L310 110" />
+        <path class="pl-circuit-line" d="M200 200 L340 200" />
+        <path class="pl-circuit-line" d="M200 200 L310 290" />
+        <path class="pl-circuit-line" d="M200 200 L200 340" />
+        <path class="pl-circuit-line" d="M200 200 L90 290" />
+        <path class="pl-circuit-line" d="M200 200 L60 200" />
+        <path class="pl-circuit-line" d="M200 200 L90 110" />
+      </g>
+      <g class="pl-circuit-nodes" fill="#00d4ff">
+        <circle cx="200" cy="60" r="3.5" />
+        <circle cx="310" cy="110" r="3.5" />
+        <circle cx="340" cy="200" r="3.5" />
+        <circle cx="310" cy="290" r="3.5" />
+        <circle cx="200" cy="340" r="3.5" />
+        <circle cx="90" cy="290" r="3.5" />
+        <circle cx="60" cy="200" r="3.5" />
+        <circle cx="90" cy="110" r="3.5" />
+      </g>
+    </svg>
+
+    <div class="pl-radar" aria-hidden="true">
+      <div class="pl-radar-ring pl-radar-ring-a"></div>
+      <div class="pl-radar-ring pl-radar-ring-b"></div>
+      <div class="pl-radar-sweep"></div>
+    </div>
+
+    <div class="pl-core">
+      <div class="pl-shield-ring pl-shield-ring-a" aria-hidden="true"></div>
+      <div class="pl-shield-ring pl-shield-ring-b" aria-hidden="true"></div>
+      <div class="pl-shield-wrap">
+        <svg viewBox="0 0 1024 1024" class="pl-shield" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#00bf63" fill-rule="evenodd" d={shieldPath}></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="pl-info">
+    <div class="pl-status" data-pl-status>
+      <p class="pl-status-text">INITIALIZING SECURITY PROTOCOLS<span class="pl-cursor" aria-hidden="true">_</span></p>
+      <div class="pl-progress-track">
+        <div class="pl-progress-fill"></div>
+        <div class="pl-progress-complete" data-pl-progress></div>
+      </div>
+    </div>
+    <div class="pl-brand" data-pl-brand>
+      <p class="pl-brand-name">SHAHID&nbsp;SECURITY</p>
+      <p class="pl-brand-tag">SECURING YOUR DIGITAL WORLD</p>
+    </div>
+  </div>
 </div>
 
 <style>
@@ -28,9 +99,10 @@ const shieldPath = shieldSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1.5rem;
-    background: var(--color-bg);
-    transition: opacity 300ms ease;
+    gap: clamp(1.5rem, 4vh, 2.5rem);
+    overflow: hidden;
+    background: #050914;
+    transition: opacity 380ms ease;
   }
 
   #preloader.is-hidden {
@@ -38,171 +110,568 @@ const shieldPath = shieldSvg.match(/ d="([^"]+)"/)?.[1] ?? '';
     pointer-events: none;
   }
 
-  /* Opaque halo sitting behind the shield, bigger than the shield itself.
-     The shield's own circuit pattern is cut from its fill with
-     fill-rule="evenodd", so it has genuine transparent holes — this
-     gives it a clean, unbroken backdrop regardless of what else might
-     render behind it. */
-  .preloader-shield-backdrop {
+  /* A visitor returning to a later page this same session never sees any
+     of this — hidden before first paint, not faded out after one. */
+  :global(html.ss-returning) #preloader {
+    display: none;
+  }
+
+  :global(body.preloader-locked) {
+    overflow: hidden;
+  }
+
+  /* Faint circuit-board graph grid, static — cheap atmosphere, not an
+     animated element. */
+  .pl-grid {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: 0;
-    width: min(46vw, 46vh);
-    height: min(46vw, 46vh);
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--color-bg) 0%, var(--color-bg) 55%, transparent 78%);
+    inset: -2px;
+    background-image:
+      linear-gradient(rgba(0, 212, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 212, 255, 0.07) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(circle at 50% 42%, #000 0%, transparent 72%);
     pointer-events: none;
   }
 
-  .preloader-shield-wrap {
-    position: relative;
-    z-index: 1;
-    width: min(32vw, 32vh);
-    height: min(32vw, 32vh);
+  .pl-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .pl-particles span {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #00d4ff;
     opacity: 0;
-    animation: shield-flicker-in 900ms steps(12, end) 80ms forwards;
+    animation: pl-particle-drift 5.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 3px rgba(0, 212, 255, 0.9));
   }
 
-  .preloader-shield {
-    width: 100%;
-    height: 100%;
-    filter: drop-shadow(0 0 24px rgba(0, 191, 99, 0.7));
-    animation: shield-flicker 2.2s linear infinite;
-    animation-delay: 900ms;
-  }
+  /* Each particle gets its own fixed position and timing offset — no
+     inline styles (this site's CSP allows no 'unsafe-inline' for style
+     attributes), so the variety comes from nth-child rules instead. */
+  .pl-particles span:nth-child(1) { top: 18%; left: 22%; animation-delay: 0s; }
+  .pl-particles span:nth-child(2) { top: 72%; left: 14%; animation-delay: 0.4s; }
+  .pl-particles span:nth-child(3) { top: 30%; left: 82%; animation-delay: 0.8s; }
+  .pl-particles span:nth-child(4) { top: 64%; left: 88%; animation-delay: 1.2s; }
+  .pl-particles span:nth-child(5) { top: 12%; left: 58%; animation-delay: 1.6s; }
+  .pl-particles span:nth-child(6) { top: 86%; left: 42%; animation-delay: 2s; }
+  .pl-particles span:nth-child(7) { top: 44%; left: 8%; animation-delay: 2.4s; }
+  .pl-particles span:nth-child(8) { top: 8%; left: 36%; animation-delay: 2.8s; }
+  .pl-particles span:nth-child(9) { top: 54%; left: 94%; animation-delay: 3.2s; }
+  .pl-particles span:nth-child(10) { top: 92%; left: 66%; animation-delay: 0.2s; }
+  .pl-particles span:nth-child(11) { top: 24%; left: 46%; animation-delay: 1s; }
+  .pl-particles span:nth-child(12) { top: 76%; left: 60%; animation-delay: 1.8s; }
+  .pl-particles span:nth-child(13) { top: 38%; left: 72%; animation-delay: 2.6s; }
+  .pl-particles span:nth-child(14) { top: 60%; left: 30%; animation-delay: 3.4s; }
+  .pl-particles span:nth-child(15) { top: 15%; left: 78%; animation-delay: 1.4s; }
+  .pl-particles span:nth-child(16) { top: 82%; left: 20%; animation-delay: 2.2s; }
 
-  .preloader-brand {
-    position: relative;
-    z-index: 1;
-    font-size: clamp(0.85rem, 2vw, 1.1rem);
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    color: var(--color-text);
-    opacity: 0;
-    text-align: center;
-    animation: status-fade-in 400ms ease forwards 500ms;
-  }
-
-  /* Power-on flicker: a jittery, uneven ramp-up rather than a smooth fade,
-     like a CRT or a neon sign catching before it holds. */
-  @keyframes shield-flicker-in {
+  @keyframes pl-particle-drift {
     0% {
       opacity: 0;
-    }
-    8% {
-      opacity: 0.8;
+      transform: translate3d(0, 10px, 0);
     }
     12% {
-      opacity: 0.1;
-    }
-    20% {
       opacity: 0.9;
     }
-    26% {
-      opacity: 0.2;
-    }
-    34% {
-      opacity: 1;
-    }
-    40% {
-      opacity: 0.3;
-    }
-    48% {
-      opacity: 1;
+    80% {
+      opacity: 0.5;
     }
     100% {
+      opacity: 0;
+      transform: translate3d(0, -26px, 0);
+    }
+  }
+
+  .pl-stage {
+    position: relative;
+    width: min(62vw, 62vh, 360px);
+    height: min(62vw, 62vh, 360px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pl-circuits {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    animation: pl-circuits-in 700ms ease 60ms forwards;
+  }
+
+  .pl-circuit-line {
+    stroke: #1677ff;
+    stroke-width: 1.4;
+    stroke-dasharray: 150;
+    stroke-dashoffset: 150;
+    opacity: 0.55;
+    animation: pl-circuit-draw 700ms ease forwards;
+    animation-delay: inherit;
+  }
+
+  .pl-circuit-nodes circle {
+    opacity: 0;
+    filter: drop-shadow(0 0 4px rgba(0, 212, 255, 0.9));
+    animation: pl-node-pop 400ms ease 520ms forwards;
+  }
+
+  @keyframes pl-circuits-in {
+    to {
       opacity: 1;
     }
   }
 
-  /* Ongoing subtle flicker once the shield is "on": irregular brightness
-     drops and a hair of jitter, never fully cutting to black. */
-  @keyframes shield-flicker {
-    0%,
-    91%,
-    100% {
+  @keyframes pl-circuit-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes pl-node-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.3);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    60% {
       opacity: 1;
-      transform: translateX(0);
-      filter: drop-shadow(0 0 26px rgba(0, 191, 99, 0.85)) brightness(1.05);
+      transform: scale(1.3);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    100% {
+      opacity: 0.85;
+      transform: scale(1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+  }
+
+  /* Circular radar scope: two faint static rings + a rotating conic-
+     gradient sweep clipped to a circle. transform:rotate only — no
+     per-frame JS, no layout cost, cheap on mobile GPUs. */
+  .pl-radar {
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+  }
+
+  .pl-radar-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(22, 119, 255, 0.28);
+  }
+
+  .pl-radar-ring-b {
+    inset: 16%;
+    border-color: rgba(0, 212, 255, 0.22);
+  }
+
+  .pl-radar-sweep {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    opacity: 0;
+    background: conic-gradient(
+      from 0deg,
+      rgba(0, 212, 255, 0.5) 0deg,
+      rgba(0, 212, 255, 0.12) 18deg,
+      transparent 60deg,
+      transparent 360deg
+    );
+    animation:
+      pl-sweep-spin 2.6s linear infinite,
+      pl-sweep-in 400ms ease 150ms forwards;
+  }
+
+  @keyframes pl-sweep-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes pl-sweep-in {
+    to {
+      opacity: 1;
+    }
+  }
+
+  .pl-core {
+    position: relative;
+    width: 46%;
+    height: 46%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Two counter-rotating partial arcs around the shield — the
+     "holographic shield" ring, distinct from the larger radar sweep
+     behind it. Plain SVG stroke-dasharray + transform:rotate, no masks. */
+  .pl-shield-ring {
+    position: absolute;
+    inset: -18%;
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .pl-shield-ring-a {
+    border: 2px solid transparent;
+    border-top-color: #00d4ff;
+    border-right-color: #00d4ff;
+    animation:
+      pl-ring-spin 2.2s linear infinite,
+      pl-ring-in 500ms ease 220ms forwards;
+    filter: drop-shadow(0 0 6px rgba(0, 212, 255, 0.6));
+  }
+
+  .pl-shield-ring-b {
+    inset: -30%;
+    border: 1.5px solid transparent;
+    border-bottom-color: #1677ff;
+    border-left-color: #1677ff;
+    animation:
+      pl-ring-spin-reverse 3.1s linear infinite,
+      pl-ring-in 500ms ease 320ms forwards;
+    filter: drop-shadow(0 0 6px rgba(22, 119, 255, 0.5));
+  }
+
+  @keyframes pl-ring-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes pl-ring-spin-reverse {
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+
+  @keyframes pl-ring-in {
+    to {
+      opacity: 1;
+    }
+  }
+
+  .pl-shield-wrap {
+    position: relative;
+    width: 72%;
+    height: 72%;
+    opacity: 0;
+    animation: pl-shield-flicker-in 700ms steps(12, end) 60ms forwards;
+  }
+
+  .pl-shield {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 22px rgba(0, 212, 255, 0.55)) drop-shadow(0 0 8px rgba(22, 119, 255, 0.5));
+    animation: pl-shield-flicker 2.4s linear infinite;
+    animation-delay: 760ms;
+  }
+
+  /* Power-on flicker, like current catching through a hologram
+     projector — an uneven ramp rather than a smooth fade. */
+  @keyframes pl-shield-flicker-in {
+    0% { opacity: 0; }
+    8% { opacity: 0.8; }
+    12% { opacity: 0.1; }
+    20% { opacity: 0.9; }
+    26% { opacity: 0.2; }
+    34% { opacity: 1; }
+    40% { opacity: 0.3; }
+    48% { opacity: 1; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes pl-shield-flicker {
+    0%, 91%, 100% {
+      opacity: 1;
+      filter: drop-shadow(0 0 22px rgba(0, 212, 255, 0.55)) drop-shadow(0 0 8px rgba(22, 119, 255, 0.5));
     }
     92% {
-      opacity: 0.35;
-      transform: translateX(-2px);
-      filter: drop-shadow(0 0 6px rgba(0, 191, 99, 0.3)) brightness(0.6);
+      opacity: 0.4;
+      filter: drop-shadow(0 0 6px rgba(0, 212, 255, 0.25));
     }
-    93% {
-      opacity: 1;
-      transform: translateX(1px);
-    }
+    93% { opacity: 1; }
     94% {
-      opacity: 0.5;
-      transform: translateX(0);
-      filter: drop-shadow(0 0 10px rgba(0, 191, 99, 0.4)) brightness(0.7);
+      opacity: 0.55;
+      filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.3));
     }
-    95%,
-    96.5% {
+    95%, 97% {
       opacity: 1;
-      transform: translateX(0);
-      filter: drop-shadow(0 0 26px rgba(0, 191, 99, 0.85)) brightness(1.05);
+      filter: drop-shadow(0 0 22px rgba(0, 212, 255, 0.55)) drop-shadow(0 0 8px rgba(22, 119, 255, 0.5));
     }
-    97% {
-      opacity: 0.2;
-      filter: drop-shadow(0 0 4px rgba(0, 191, 99, 0.25)) brightness(0.5);
-    }
-    97.5% {
+  }
+
+  .pl-info {
+    position: relative;
+    width: min(90vw, 360px);
+    height: 4.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pl-status,
+  .pl-brand {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .pl-status {
+    opacity: 0;
+    animation: pl-status-in 350ms ease 150ms forwards;
+    transition: opacity 260ms ease;
+  }
+
+  .pl-status.is-leaving {
+    opacity: 0;
+  }
+
+  @keyframes pl-status-in {
+    to {
       opacity: 1;
     }
   }
 
-  @keyframes status-fade-in {
+  .pl-status-text {
+    margin: 0;
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: clamp(0.65rem, 1.9vw, 0.8rem);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: #8fd8ff;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .pl-cursor {
+    display: inline-block;
+    margin-left: 0.1em;
+    color: #00d4ff;
+    animation: pl-cursor-blink 1s steps(1, end) infinite;
+  }
+
+  @keyframes pl-cursor-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  .pl-progress-track {
+    position: relative;
+    width: min(220px, 56vw);
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(0, 212, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .pl-progress-fill,
+  .pl-progress-complete {
+    position: absolute;
+    inset: 0;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #1677ff, #00d4ff);
+  }
+
+  .pl-progress-fill {
+    animation: pl-progress-grow 2.6s cubic-bezier(0.2, 0.7, 0.25, 1) 180ms forwards;
+    box-shadow: 0 0 8px rgba(0, 212, 255, 0.6);
+  }
+
+  @keyframes pl-progress-grow {
+    0% { width: 0%; }
+    65% { width: 74%; }
+    100% { width: 92%; }
+  }
+
+  /* Sits on top of .pl-progress-fill, starts at 0 width with no
+     competing keyframe animation of its own — only this element ever
+     gets pushed to 100%, so there's never a jump back to 0 the way
+     cancelling a running width keyframe mid-flight would cause. */
+  .pl-progress-complete {
+    transition: width 260ms ease;
+  }
+
+  .pl-progress-complete.is-complete {
+    width: 100%;
+  }
+
+  .pl-brand {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pl-brand.is-visible {
+    opacity: 1;
+  }
+
+  .pl-brand-name {
+    margin: 0;
+    font-family: var(--font-display, 'Space Grotesk Variable', sans-serif);
+    font-size: clamp(1.1rem, 3.4vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: #f2fbff;
+    text-align: center;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .pl-brand-tag {
+    margin: 0;
+    font-family: var(--font-mono, 'JetBrains Mono Variable', monospace);
+    font-size: clamp(0.6rem, 1.7vw, 0.72rem);
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    color: #5fb8e8;
+    text-align: center;
+    opacity: 0;
+  }
+
+  .pl-brand.is-visible .pl-brand-name {
+    animation: pl-brand-reveal 650ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  .pl-brand.is-visible .pl-brand-tag {
+    animation: pl-tag-in 400ms ease 350ms forwards;
+  }
+
+  @keyframes pl-brand-reveal {
+    to {
+      clip-path: inset(0 0% 0 0);
+    }
+  }
+
+  @keyframes pl-tag-in {
     to {
       opacity: 1;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .preloader-shield-wrap {
+    .pl-particles,
+    .pl-circuits,
+    .pl-radar-sweep,
+    .pl-shield-ring-a,
+    .pl-shield-ring-b {
+      display: none;
+    }
+    .pl-shield-wrap {
       opacity: 1;
       animation: none;
     }
-    .preloader-shield {
+    .pl-shield {
       animation: none;
-      filter: drop-shadow(0 0 24px rgba(0, 191, 99, 0.7));
     }
-    .preloader-brand {
+    .pl-status {
+      opacity: 1;
+      animation: none;
+    }
+    .pl-cursor {
+      animation: none;
+    }
+    .pl-progress-fill {
+      animation: none;
+      width: 60%;
+    }
+    .pl-progress-complete {
+      transition: none;
+    }
+    .pl-brand-name {
+      clip-path: none;
+    }
+    .pl-brand.is-visible .pl-brand-name,
+    .pl-brand.is-visible .pl-brand-tag {
       animation: none;
       opacity: 1;
+    }
+    .pl-brand-tag {
+      opacity: 1;
+    }
+    #preloader,
+    #preloader.is-hidden {
+      transition: none;
     }
   }
 </style>
 
 <script>
   const preloader = document.getElementById('preloader');
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isReturning = document.documentElement.classList.contains('ss-returning');
 
-  function hidePreloader() {
-    if (!preloader) return;
-    preloader.classList.add('is-hidden');
-    setTimeout(() => preloader.remove(), 350);
-  }
-
-  const minDisplay = prefersReducedMotion ? 0 : 900;
-  const start = Date.now();
-
-  function finish() {
-    const elapsed = Date.now() - start;
-    const remaining = Math.max(0, minDisplay - elapsed);
-    setTimeout(hidePreloader, remaining);
-  }
-
-  if (document.readyState === 'complete') {
-    finish();
+  if (!preloader || isReturning) {
+    // Either nothing rendered, or the head script already hid it via CSS
+    // before first paint — nothing left to drive.
+    preloader?.remove();
   } else {
-    window.addEventListener('load', finish, { once: true });
+    try {
+      sessionStorage.setItem('ss-booted', '1');
+    } catch {
+      /* storage blocked — the preloader simply plays again next page,
+         which is a harmless fallback, not a broken one. */
+    }
+
+    document.body.classList.add('preloader-locked');
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const statusBlock = preloader.querySelector<HTMLElement>('[data-pl-status]');
+    const brandBlock = preloader.querySelector<HTMLElement>('[data-pl-brand]');
+    const progressComplete = preloader.querySelector<HTMLElement>('[data-pl-progress]');
+
+    let finished = false;
+
+    function hide() {
+      preloader!.classList.add('is-hidden');
+      document.body.classList.remove('preloader-locked');
+      setTimeout(() => preloader!.remove(), 420);
+    }
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      progressComplete?.classList.add('is-complete');
+
+      if (prefersReducedMotion) {
+        hide();
+        return;
+      }
+
+      statusBlock?.classList.add('is-leaving');
+      brandBlock?.classList.add('is-visible');
+      setTimeout(hide, 500);
+    }
+
+    if (document.readyState === 'complete') {
+      finish();
+    } else {
+      window.addEventListener('load', finish, { once: true });
+    }
+
+    // Safety net: whatever happens with real resource timing, this can
+    // never sit open indefinitely.
+    setTimeout(finish, 5000);
   }
 
-  // Safety net: never let this block the page indefinitely.
-  setTimeout(hidePreloader, 2500);
+  // A page restored from the browser's back/forward cache already ran
+  // (or skipped) this once — never let a stale instance reappear frozen.
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    document.getElementById('preloader')?.remove();
+    document.body.classList.remove('preloader-locked');
+  });
 </script>

@@ -1,0 +1,196 @@
+---
+// A brief "falling 0s and 1s" cover, played on ordinary in-site
+// navigation instead of replaying Preloader.astro's full boot sequence
+// on every single page (this is a static multi-page Astro site, so every
+// navigation is otherwise a full, blank-flash document load with nothing
+// bridging the gap). Intercepts a normal left-click on a same-origin,
+// same-tab link: covers the current page with falling-digit rain, then
+// lets the real navigation happen. A sessionStorage flag (read
+// synchronously by the is:inline script in BaseLayout.astro's <head>,
+// before anything paints) tells the destination page it arrived mid-
+// transition, so it starts already covered and only has to fade the
+// same rain out, rather than flashing its real content first.
+//
+// Fully skipped — no click interception at all — under
+// prefers-reduced-motion, so reduced-motion visitors always get plain,
+// immediate navigation.
+---
+
+<canvas id="page-rain-canvas" aria-hidden="true"></canvas>
+
+<style>
+  #page-rain-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    pointer-events: none;
+    opacity: 0;
+    background: #050914;
+    transition: opacity 260ms ease;
+  }
+
+  #page-rain-canvas.is-visible {
+    opacity: 1;
+  }
+
+  /* Set synchronously before first paint (see BaseLayout.astro's head
+     script) when this page was navigated to mid-transition — already
+     fully covered, no fade-in, so there's nothing to flash before the
+     script below takes over. Removing html.ss-rain-incoming later is
+     enough on its own to animate the reveal: the base rule's opacity:0
+     and transition both re-apply in that same style recalculation. */
+  :global(html.ss-rain-incoming) #page-rain-canvas {
+    opacity: 1;
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #page-rain-canvas {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const canvas = document.getElementById('page-rain-canvas') as HTMLCanvasElement | null;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (canvas && !prefersReducedMotion) {
+    const ctx = canvas.getContext('2d');
+    const FONT_SIZE = 16;
+    const NAVY = '#050914';
+    let columns = 0;
+    let drops: number[] = [];
+    let rafId: number | null = null;
+
+    function setupGrid() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas!.width = window.innerWidth * dpr;
+      canvas!.height = window.innerHeight * dpr;
+      canvas!.style.width = `${window.innerWidth}px`;
+      canvas!.style.height = `${window.innerHeight}px`;
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx!.fillStyle = NAVY;
+      ctx!.fillRect(0, 0, window.innerWidth, window.innerHeight);
+      columns = Math.ceil(window.innerWidth / FONT_SIZE);
+      drops = Array.from({ length: columns }, () => Math.random() * -40);
+    }
+
+    function drawFrame() {
+      if (!ctx) return;
+      // A translucent navy wash over the previous frame, rather than a
+      // full clear, is what gives the falling glyphs their fading tail.
+      ctx.fillStyle = 'rgba(5, 9, 20, 0.16)';
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.font = `${FONT_SIZE}px 'JetBrains Mono', monospace`;
+      ctx.textBaseline = 'top';
+      for (let i = 0; i < columns; i++) {
+        const char = Math.random() < 0.5 ? '0' : '1';
+        const x = i * FONT_SIZE;
+        const y = drops[i] * FONT_SIZE;
+        ctx.fillStyle = Math.random() < 0.18 ? '#00d4ff' : 'rgba(22, 119, 255, 0.85)';
+        ctx.fillText(char, x, y);
+        if (y > window.innerHeight && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i] += 1;
+      }
+      rafId = requestAnimationFrame(drawFrame);
+    }
+
+    function startRain() {
+      if (rafId !== null) return;
+      setupGrid();
+      rafId = requestAnimationFrame(drawFrame);
+    }
+
+    function stopRain() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+    window.addEventListener('resize', () => {
+      if (rafId === null) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(setupGrid, 120);
+    });
+
+    const arrivedMidTransition = document.documentElement.classList.contains('ss-rain-incoming');
+
+    if (arrivedMidTransition) {
+      startRain();
+      const revealDelay = 320;
+      // Removing the override class alone is enough to animate the
+      // reveal: the base rule's opacity:0 and its transition both
+      // re-apply in that same style recalculation, no inline style
+      // needed (and none permitted — this site's CSP has no
+      // 'unsafe-inline' for style attributes).
+      setTimeout(() => {
+        document.documentElement.classList.remove('ss-rain-incoming');
+        setTimeout(stopRain, 320);
+      }, revealDelay);
+      // Safety net: never leave a visitor staring at a stuck cover.
+      setTimeout(() => {
+        document.documentElement.classList.remove('ss-rain-incoming');
+        canvas!.classList.remove('is-visible');
+        stopRain();
+      }, 1500);
+    }
+
+    const TRANSITION_MS = 420;
+
+    document.addEventListener(
+      'click',
+      (event: MouseEvent) => {
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        const target = event.target as Element | null;
+        const anchor = target?.closest<HTMLAnchorElement>('a[href]');
+        if (!anchor) return;
+        if (anchor.target && anchor.target !== '_self') return;
+        if (anchor.hasAttribute('download')) return;
+        if ((anchor.getAttribute('rel') || '').includes('external')) return;
+
+        const href = anchor.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || /^(mailto|tel|javascript):/i.test(href)) return;
+
+        let url: URL;
+        try {
+          url = new URL(anchor.href, window.location.href);
+        } catch {
+          return;
+        }
+        if (url.origin !== window.location.origin) return;
+        // Same page, just a different hash (or none) — a normal in-page
+        // jump, not a navigation worth covering.
+        if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+
+        event.preventDefault();
+        try {
+          sessionStorage.setItem('ss-rain-in', '1');
+        } catch {
+          /* storage blocked — navigation still proceeds, just without
+             the destination page starting pre-covered */
+        }
+        canvas!.classList.add('is-visible');
+        startRain();
+        setTimeout(() => {
+          window.location.href = url.href;
+        }, TRANSITION_MS);
+      },
+      true
+    );
+  }
+
+  // Restoring from bfcache mid-cover (e.g. the user hit back while a
+  // transition was playing) should never leave the rain stuck visible.
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || !canvas) return;
+    document.documentElement.classList.remove('ss-rain-incoming');
+    canvas.classList.remove('is-visible');
+  });
+</script>
