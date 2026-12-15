@@ -14,6 +14,21 @@
 // Fully skipped — no click interception at all — under
 // prefers-reduced-motion, so reduced-motion visitors always get plain,
 // immediate navigation.
+//
+// Tried and reverted: running this as `is:inline` so it starts the
+// instant the parser reaches the canvas below, instead of waiting for
+// Astro's normal deferred module script. That broke outright — Astro's
+// CSP integration only hashes scripts it bundles itself (tracked via
+// its own `internals.inlinedScripts`); an `is:inline` script never
+// enters that pipeline, so its hash never makes it into the generated
+// `script-src`, and the browser silently blocks the whole script.
+// Confirmed directly against a real `securitypolicyviolation` event,
+// not just inferred — this is a real, reproducible failure in this
+// Astro version, not a style preference. The remaining gap on a slow
+// destination-page load is instead narrowed by prefetching (below):
+// warming the browser's own cache on hover/touchstart, well before the
+// eventual click, so the real navigation that follows is usually
+// already served from cache by the time it happens.
 ---
 
 <canvas id="page-rain-canvas" aria-hidden="true"></canvas>
@@ -38,10 +53,20 @@
      fully covered, no fade-in, so there's nothing to flash before the
      script below takes over. Removing html.ss-rain-incoming later is
      enough on its own to animate the reveal: the base rule's opacity:0
-     and transition both re-apply in that same style recalculation. */
+     and transition both re-apply in that same style recalculation.
+     The background is a tiled static pattern of 0s/1s (pure CSS, no
+     JS) rather than a flat navy fill, so even the brief moment before
+     the inline script below gets to run a real animated frame already
+     looks like "digits," not an inert block of color — the one part of
+     the cross-page gap that's otherwise unavoidable (nothing runs at
+     all while the browser is between documents) reads as a held frame
+     of the same effect instead of a stall. */
   :global(html.ss-rain-incoming) #page-rain-canvas {
     opacity: 1;
     transition: none;
+    background-color: #050914;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ctext x='4' y='18' fill='%231677ff' fill-opacity='.55' font-family='monospace' font-size='15'%3E1%3C/text%3E%3Ctext x='34' y='40' fill='%2300d4ff' fill-opacity='.35' font-family='monospace' font-size='15'%3E0%3C/text%3E%3Ctext x='8' y='66' fill='%231677ff' fill-opacity='.4' font-family='monospace' font-size='15'%3E0%3C/text%3E%3Ctext x='70' y='22' fill='%2300d4ff' fill-opacity='.45' font-family='monospace' font-size='15'%3E1%3C/text%3E%3Ctext x='88' y='54' fill='%231677ff' fill-opacity='.5' font-family='monospace' font-size='15'%3E1%3C/text%3E%3Ctext x='60' y='84' fill='%2300d4ff' fill-opacity='.35' font-family='monospace' font-size='15'%3E0%3C/text%3E%3Ctext x='20' y='100' fill='%231677ff' fill-opacity='.45' font-family='monospace' font-size='15'%3E1%3C/text%3E%3Ctext x='96' y='102' fill='%2300d4ff' fill-opacity='.4' font-family='monospace' font-size='15'%3E0%3C/text%3E%3C/svg%3E");
+    background-size: 120px 120px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -142,32 +167,81 @@
 
     const TRANSITION_MS = 420;
 
+    // Resolves a would-be destination URL for an anchor, applying every
+    // "don't touch this navigation" rule except the modifier/button
+    // checks a real click carries — hover and touchstart have no such
+    // concept, so qualifyingUrl() is shared by all three call sites and
+    // only the click handler separately guards defaultPrevented/button/
+    // modifier keys before ever calling it.
+    function qualifyingUrl(anchor: HTMLAnchorElement | null): URL | null {
+      if (!anchor) return null;
+      if (anchor.target && anchor.target !== '_self') return null;
+      if (anchor.hasAttribute('download')) return null;
+      if ((anchor.getAttribute('rel') || '').includes('external')) return null;
+
+      const href = anchor.getAttribute('href') || '';
+      if (!href || href.startsWith('#') || /^(mailto|tel|javascript):/i.test(href)) return null;
+
+      let url: URL;
+      try {
+        url = new URL(anchor.href, window.location.href);
+      } catch {
+        return null;
+      }
+      if (url.origin !== window.location.origin) return null;
+      // Same page, just a different hash (or none) — a normal in-page
+      // jump, not a navigation worth covering.
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return null;
+      return url;
+    }
+
+    function anchorFromEvent(event: Event): HTMLAnchorElement | null {
+      const target = event.target as Element | null;
+      return target?.closest<HTMLAnchorElement>('a[href]') ?? null;
+    }
+
+    // Warms the browser's own HTTP cache for a link the instant the
+    // pointer settles on it (desktop hover) or touches down on it
+    // (mobile, well before the eventual click/tap fires) — by the time
+    // TRANSITION_MS actually elapses and the real navigation starts, the
+    // destination page is often already in cache, which is most of what
+    // actually shortens the "nothing is running, between documents" gap
+    // a classic multi-page site can never fully animate through.
+    const prefetched = new Set<string>();
+    function prefetch(url: URL) {
+      if (prefetched.has(url.href)) return;
+      prefetched.add(url.href);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url.href;
+      document.head.appendChild(link);
+    }
+
+    document.addEventListener(
+      'pointerover',
+      (event: PointerEvent) => {
+        const url = qualifyingUrl(anchorFromEvent(event));
+        if (url) prefetch(url);
+      },
+      { passive: true },
+    );
+
+    document.addEventListener(
+      'touchstart',
+      (event: TouchEvent) => {
+        const url = qualifyingUrl(anchorFromEvent(event));
+        if (url) prefetch(url);
+      },
+      { passive: true },
+    );
+
     document.addEventListener(
       'click',
       (event: MouseEvent) => {
         if (event.defaultPrevented || event.button !== 0) return;
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-        const target = event.target as Element | null;
-        const anchor = target?.closest<HTMLAnchorElement>('a[href]');
-        if (!anchor) return;
-        if (anchor.target && anchor.target !== '_self') return;
-        if (anchor.hasAttribute('download')) return;
-        if ((anchor.getAttribute('rel') || '').includes('external')) return;
-
-        const href = anchor.getAttribute('href') || '';
-        if (!href || href.startsWith('#') || /^(mailto|tel|javascript):/i.test(href)) return;
-
-        let url: URL;
-        try {
-          url = new URL(anchor.href, window.location.href);
-        } catch {
-          return;
-        }
-        if (url.origin !== window.location.origin) return;
-        // Same page, just a different hash (or none) — a normal in-page
-        // jump, not a navigation worth covering.
-        if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+        const url = qualifyingUrl(anchorFromEvent(event));
+        if (!url) return;
 
         event.preventDefault();
         try {
@@ -182,7 +256,7 @@
           window.location.href = url.href;
         }, TRANSITION_MS);
       },
-      true
+      true,
     );
   }
 

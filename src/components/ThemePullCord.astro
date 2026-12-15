@@ -59,6 +59,17 @@ import '@/styles/theme-pull-cord.css';
     pointer-events: none;
   }
 
+  /* Clear of the header's own mobile menu button (shown below this same
+     1024px breakpoint, `lg:hidden` in Header.astro) — shifted further
+     left than the clip-path above alone requires, so the whole cord
+     visually sits away from that corner rather than merely not blocking
+     clicks there. */
+  @media (max-width: 1023px) {
+    .theme-cord-root {
+      right: 4.75rem;
+    }
+  }
+
   .theme-cord-hit {
     position: relative;
     display: block;
@@ -71,6 +82,20 @@ import '@/styles/theme-pull-cord.css';
     touch-action: none;
     cursor: grab;
     -webkit-tap-highlight-color: transparent;
+    /* The element's own box still spans the full cord length (so the
+       string/bead inside it keep their existing absolute positions and
+       the drag's full travel range), but only the bead's own resting
+       area is actually grabbable — the string above it is just a cord,
+       not a handle. Clipping, not a separate small element, because
+       pointer capture (acquired in the script below the instant a drag
+       starts on this clipped sliver) keeps routing every subsequent
+       move/up event here regardless of where the pointer travels next,
+       so the full-size box is still needed for that, just not for the
+       initial grab. Everywhere outside this sliver passes clicks
+       straight through to whatever sits behind it — on narrow screens
+       that used to be the header's own menu button, unreachable the
+       entire time this cord's full height sat on top of it. */
+    clip-path: inset(6.6rem 0 3.4rem 0 round 999px);
   }
 
   .theme-cord-hit.is-dragging {
@@ -472,7 +497,13 @@ import '@/styles/theme-pull-cord.css';
       const dy = e.clientY - startY;
       const dx = e.clientX - startX;
       pullY = Math.max(0, Math.min(MAX_PULL, dy));
-      angle = Math.max(-28, Math.min(28, dx / 4));
+      // CSS rotate()'s positive angle swings the BOTTOM of a top-pivoted
+      // element to the left, not the right (confirmed by the rotation
+      // matrix: for a point hanging straight down, x' = -L·sin(θ)) — so
+      // a positive angle here, driven directly by a positive dx, was
+      // swinging the bead opposite the finger's own drag direction.
+      // Negating dx makes the bead track the finger 1:1.
+      angle = Math.max(-28, Math.min(28, -dx / 4));
       paintVisual(pullY, angle);
       paintColorProgress(pullY);
     });
