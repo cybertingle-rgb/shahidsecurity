@@ -52,19 +52,21 @@ import { site } from '@/lib/site';
 </nav>
 
 <style>
-  /* Sits immediately left of Luna's 4.5rem button (fixed bottom: 1.5rem;
-     right: 1.5rem — see LunaWidget.astro), vertically centered against
-     it: bottom offset = Luna's 1.5rem + half the size difference between
-     Luna's button and these smaller icons. Positioned with `right` only
-     (no `left`) so the row hugs its own content width and grows
-     leftward from that anchor as icons are added/removed. */
+  /* A vertical rail pinned to the right edge, centered in the viewport
+     height — deliberately NOT positioned relative to Luna's button
+     (which this used to hug directly): Luna is now a large illustration
+     anchored flush to the bottom-right corner, big enough that anything
+     pinned near her bottom edge would collide with her on every screen
+     size. Mid-right keeps this clear of her on both desktop and phones
+     without needing a Luna-size-aware breakpoint. */
   .social-rail {
     position: fixed;
-    right: calc(1.5rem + 4.5rem + 0.6rem);
-    bottom: calc(1.5rem + (4.5rem - 2.25rem) / 2);
+    right: 1.25rem;
+    top: 50%;
+    translate: 0 -50%;
     z-index: 40;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
     gap: 0.5rem;
   }
@@ -235,13 +237,15 @@ import { site } from '@/lib/site';
     height: 1.05rem;
   }
 
-  /* Label pops up above the icon on hover — same glassmorphic pattern as
-     Luna's own "Meet Luna" tooltip — instead of the pill widening. */
+  /* Label pops out to the left of the icon on hover (the rail is a
+     vertical column now, so a label above/below a neighbor would
+     overlap it) — same glassmorphic pattern as Luna's own "Meet Luna"
+     tooltip, instead of the pill widening. */
   .social-tooltip {
     position: absolute;
-    bottom: calc(100% + 0.5rem);
-    left: 50%;
-    transform: translate(-50%, 6px);
+    right: calc(100% + 0.5rem);
+    top: 50%;
+    transform: translate(6px, -50%);
     white-space: nowrap;
     padding: 0.35rem 0.7rem;
     border-radius: 999px;
@@ -262,33 +266,13 @@ import { site } from '@/lib/site';
   .social-pill:hover .social-tooltip,
   .social-pill:focus-visible .social-tooltip {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translate(0, -50%);
   }
 
   @media (max-width: 640px) {
-    /* A horizontal row to Luna's left reaches into page content at phone
-       widths (confirmed — it sat on top of in-flow buttons/text near
-       the bottom of several pages). Stack the icons above Luna instead:
-       same horizontal footprint as Luna's button alone, using vertical
-       space instead of eating further into the page horizontally. */
     .social-rail {
-      right: 1.5rem;
-      bottom: calc(1.5rem + 4.5rem + 0.6rem);
-      flex-direction: column;
+      right: 0.75rem;
       gap: 0.4rem;
-    }
-
-    .social-tooltip {
-      bottom: auto;
-      left: auto;
-      right: calc(100% + 0.5rem);
-      top: 50%;
-      transform: translate(6px, -50%);
-    }
-
-    .social-pill:hover .social-tooltip,
-    .social-pill:focus-visible .social-tooltip {
-      transform: translate(0, -50%);
     }
   }
 

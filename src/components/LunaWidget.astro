@@ -44,9 +44,29 @@
     </form>
   </div>
 
-  <button type="button" class="luna-button" data-luna-toggle aria-label="Chat with Luna, our AI assistant">
-    <img src="/brand/luna-panda.png" alt="" width="72" height="72" class="luna-panda-icon" draggable="false" loading="lazy" />
-    <span class="luna-wave" aria-hidden="true">👋</span>
+  <!-- Luna, peeking up from the bottom edge of the screen — a real
+       photo-free illustration (background removed, upscaled), not a
+       redraw. The two eye "glints" are blanked out of the source art
+       and replaced with small dots positioned over each eye socket, so
+       the script below can move just the glint toward the cursor
+       without touching the artwork itself. -->
+  <button type="button" class="luna-peek-trigger" data-luna-toggle aria-label="Chat with Luna, our AI assistant">
+    <span class="luna-peek-bob">
+      <picture>
+        <source srcset="/brand/luna-peek.webp" type="image/webp" />
+        <img
+          src="/brand/luna-peek.png"
+          alt=""
+          class="luna-peek-img"
+          draggable="false"
+          loading="lazy"
+          width="994"
+          height="694"
+        />
+      </picture>
+      <span class="luna-peek-eye luna-peek-eye-a" data-luna-eye aria-hidden="true"></span>
+      <span class="luna-peek-eye luna-peek-eye-b" data-luna-eye aria-hidden="true"></span>
+    </span>
   </button>
 
   <div class="luna-tooltip" aria-hidden="true">Meet Luna</div>
@@ -55,8 +75,8 @@
 <style>
   .luna-widget {
     position: fixed;
-    bottom: 1.5rem;
-    right: 1.5rem;
+    bottom: 0;
+    right: 0;
     z-index: 50;
     display: flex;
     flex-direction: column;
@@ -64,109 +84,89 @@
     gap: 0.75rem;
   }
 
-  .luna-button {
+  .luna-peek-trigger {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 4.5rem;
-    height: 4.5rem;
-    border-radius: 50%;
-    overflow: visible;
-    border: 2px solid var(--color-neon);
-    background: var(--color-bg);
-    box-shadow: 0 0 28px -4px rgba(0, 191, 99, 0.7);
-    transition: transform 150ms ease;
+    display: block;
+    width: clamp(220px, 32vw, 440px);
+    /* Matches the art's own 994×694 aspect ratio, so the box never
+       flashes a taller empty area before the image paints. */
+    aspect-ratio: 994 / 694;
+    border: none;
+    background: none;
+    padding: 0;
+    margin-right: -0.5rem;
+    margin-bottom: -0.5rem;
+    filter: drop-shadow(0 10px 26px rgba(0, 191, 99, 0.4));
+    /* Two independent CSS properties on purpose: `translate` plays the
+       one-time "peeking up from off-screen" entrance (slow, with a
+       little overshoot), `transform` handles the quick hover scale —
+       composing them this way means the hover response never has to
+       wait on the entrance's much longer transition. */
+    translate: 0 42%;
+    transform: scale(1);
+    transition:
+      translate 650ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      transform 180ms ease;
   }
 
-  .luna-button:hover {
-    transform: scale(1.05);
+  .luna-peek-trigger.is-settled {
+    translate: 0 0;
   }
 
-  .luna-panda-icon {
+  .luna-peek-trigger:hover {
+    transform: scale(1.02);
+  }
+
+  .luna-peek-bob {
+    display: block;
     width: 100%;
     height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    /* Always-on idle "wink" — a very light vertical compression near the
-       end of each slow cycle, subtle enough to read as a blink rather
-       than a visible squash/flip of the artwork. Paused automatically on
-       hover, where the wiggle+wave below takes over instead (a :hover
-       rule's animation replaces the base one for as long as it's
-       active). */
-    animation: luna-idle-blink 5s ease-in-out infinite;
+    position: relative;
+    animation: luna-peek-bob 4.2s ease-in-out infinite;
   }
 
-  .luna-button:hover .luna-panda-icon {
-    animation: luna-panda-wiggle 600ms ease-in-out;
-  }
-
-  @keyframes luna-idle-blink {
-    0%,
-    93%,
-    100% {
-      transform: scaleY(1);
-    }
-    96.5% {
-      transform: scaleY(0.9);
-    }
-  }
-
-  @keyframes luna-panda-wiggle {
+  @keyframes luna-peek-bob {
     0%,
     100% {
-      transform: rotate(0deg) scale(1);
+      transform: translateY(0);
     }
-    25% {
-      transform: rotate(-8deg) scale(1.08);
-    }
-    75% {
-      transform: rotate(8deg) scale(1.08);
+    50% {
+      transform: translateY(-4px);
     }
   }
 
-  /* A little waving hand badge on the panda's left, only visible on
-     hover, pivoting from its wrist (bottom-center of the glyph) through
-     a natural side-to-side wave — not a spin. */
-  .luna-wave {
-    position: absolute;
-    top: 0.1rem;
-    left: -0.9rem;
-    font-size: 1.5rem;
-    line-height: 1;
-    opacity: 0;
-    transform: rotate(0deg);
-    transform-origin: bottom center;
-    transition: opacity 180ms ease;
+  .luna-peek-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     pointer-events: none;
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
   }
 
-  .luna-button:hover .luna-wave {
-    opacity: 1;
-    animation: luna-wave-hand 1.1s ease-in-out 1;
+  /* The two tracked "glints" — positioned over each eye socket as a
+     percentage of the image box (so they stay put at any size), then
+     nudged toward the cursor by the script below within a small
+     clamped radius, same units. */
+  .luna-peek-eye {
+    position: absolute;
+    width: 2.6%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #f5f5f0;
+    pointer-events: none;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
   }
 
-  @keyframes luna-wave-hand {
-    0%,
-    100% {
-      transform: rotate(0deg);
-    }
-    15% {
-      transform: rotate(-24deg);
-    }
-    35% {
-      transform: rotate(14deg);
-    }
-    55% {
-      transform: rotate(-20deg);
-    }
-    75% {
-      transform: rotate(10deg);
-    }
-    90% {
-      transform: rotate(-6deg);
-    }
+  .luna-peek-eye-a {
+    left: 42.15%;
+    top: 62.25%;
+    translate: -50% -50%;
+  }
+
+  .luna-peek-eye-b {
+    left: 62.17%;
+    top: 51.3%;
+    translate: -50% -50%;
   }
 
   /* "Meet Luna" popup, shown above the button on hover — glassmorphic to
@@ -178,7 +178,7 @@
   .luna-tooltip {
     position: absolute;
     bottom: calc(100% + 0.65rem);
-    right: 0;
+    right: 1rem;
     white-space: nowrap;
     padding: 0.55rem 1.1rem;
     border-radius: 999px;
@@ -200,20 +200,21 @@
     pointer-events: none;
   }
 
-  .luna-button:hover ~ .luna-tooltip {
+  .luna-peek-trigger:hover ~ .luna-tooltip {
     opacity: 1;
     transform: translateY(0);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .luna-panda-icon {
+    .luna-peek-trigger {
+      translate: 0 0;
+      transition: none;
+    }
+    .luna-peek-bob {
       animation: none;
     }
-    .luna-button:hover .luna-panda-icon {
-      animation: none;
-    }
-    .luna-button:hover .luna-wave {
-      animation: none;
+    .luna-peek-trigger:hover {
+      transform: none;
     }
   }
 
@@ -365,6 +366,123 @@
   const suggestionsEl = widget?.querySelector('[data-luna-suggestions]');
   const form = widget?.querySelector('[data-luna-form]');
   const input = widget?.querySelector('[data-luna-input]');
+
+  // ---- Luna's entrance: peek up from below the viewport once, then
+  // settle. A plain class toggle against the CSS `translate` transition
+  // above (no WAAPI needed — this is a one-shot state change, not a
+  // per-frame computed value), so it's trivially CSP-safe. A short delay
+  // keeps it from fighting the preloader's own fade-out. ----
+  const peekTrigger = widget?.querySelector('[data-luna-toggle]');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (peekTrigger) {
+    window.setTimeout(
+      () => peekTrigger.classList.add('is-settled'),
+      prefersReducedMotion ? 0 : 500,
+    );
+  }
+
+  // ---- Luna's eyes track the cursor — two small "glint" dots placed
+  // over the eye sockets (the artwork's own glints were painted out),
+  // each nudged within a small clamped radius toward the pointer and
+  // eased, via the Web Animations API (a persistent Animation per eye,
+  // updated through setKeyframes each frame) rather than any inline
+  // style mutation — this site's CSP has no 'unsafe-inline' for style
+  // attributes, so WAAPI is the only CSP-safe way to animate a value
+  // computed at runtime. Pointer Events unify mouse and touch (touch
+  // drags fire pointermove too), and every listener here is passive and
+  // never calls preventDefault(), so scrolling past or over Luna is
+  // never blocked. ----
+  const eyeDots = widget?.querySelectorAll<HTMLElement>('[data-luna-eye]');
+  if (peekTrigger && eyeDots && eyeDots.length) {
+    const EYE_RANGE_FRACTION = 0.016; // of the image's own rendered width
+    const EASE = 0.22;
+
+    let imgCenterX = 0;
+    let imgCenterY = 0;
+    let eyeRangePx = 0;
+    let hasPointer = false;
+
+    function updateGeometry() {
+      const rect = peekTrigger!.getBoundingClientRect();
+      imgCenterX = rect.left + rect.width / 2;
+      imgCenterY = rect.top + rect.height / 2;
+      eyeRangePx = rect.width * EYE_RANGE_FRACTION;
+    }
+
+    function persistentTranslate(el: Element) {
+      const effect = new KeyframeEffect(el, [{ transform: 'translate(0px, 0px)' }], {
+        duration: 1,
+        fill: 'forwards',
+      });
+      const anim = new Animation(effect, document.timeline);
+      anim.play();
+      return (x: number, y: number) =>
+        effect.setKeyframes([{ transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)` }]);
+    }
+
+    const setEyeOffsets = Array.from(eyeDots, (el) => persistentTranslate(el));
+    let curX = 0;
+    let curY = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    let rafId: number | null = null;
+    function tick() {
+      curX += (targetX - curX) * EASE;
+      curY += (targetY - curY) * EASE;
+      for (const setOffset of setEyeOffsets) setOffset(curX, curY);
+      const settled = Math.abs(targetX - curX) < 0.05 && Math.abs(targetY - curY) < 0.05;
+      rafId = settled ? null : requestAnimationFrame(tick);
+    }
+
+    function setTarget(clientX: number, clientY: number) {
+      const dx = clientX - imgCenterX;
+      const dy = clientY - imgCenterY;
+      const dist = Math.hypot(dx, dy) || 1;
+      targetX = (dx / dist) * eyeRangePx;
+      targetY = (dy / dist) * eyeRangePx;
+      hasPointer = true;
+      if (prefersReducedMotion) {
+        curX = targetX;
+        curY = targetY;
+        for (const setOffset of setEyeOffsets) setOffset(curX, curY);
+        return;
+      }
+      if (rafId === null) rafId = requestAnimationFrame(tick);
+    }
+
+    function returnToNeutral() {
+      hasPointer = false;
+      targetX = 0;
+      targetY = 0;
+      if (!prefersReducedMotion && rafId === null) rafId = requestAnimationFrame(tick);
+    }
+
+    function onPointerMove(e: PointerEvent) {
+      setTarget(e.clientX, e.clientY);
+    }
+    function onPointerLeaveDoc(e: PointerEvent) {
+      if (e.relatedTarget === null || e.type === 'pointerup' || e.type === 'pointercancel') {
+        returnToNeutral();
+      }
+    }
+
+    updateGeometry();
+    window.addEventListener('resize', updateGeometry);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerout', onPointerLeaveDoc, { passive: true });
+    document.addEventListener('pointerup', onPointerLeaveDoc, { passive: true });
+    document.addEventListener('pointercancel', onPointerLeaveDoc, { passive: true });
+    window.addEventListener('blur', returnToNeutral);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!document.hidden && hasPointer && rafId === null && !prefersReducedMotion) {
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+  }
 
   type ChatMessage = { role: 'user' | 'assistant'; content: string };
   const history: ChatMessage[] = [];
