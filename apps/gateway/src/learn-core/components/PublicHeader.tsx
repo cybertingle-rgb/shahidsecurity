@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { getSessionUser } from '@/learn-core/lib/auth/session';
 import { getUserRoleNames } from '@/learn-core/lib/rbac';
 import { BASE_PATH } from '@/learn-core/lib/basePath';
+import PublicHeaderNav from '@/learn-core/components/PublicHeaderNav';
 
 const ADMIN_ROLE_NAMES = new Set(['admin', 'super_admin']);
 
@@ -13,6 +14,12 @@ const ADMIN_ROLE_NAMES = new Set(['admin', 'super_admin']);
  * none at all. Reuses .portal-header (the same sticky glass treatment
  * the dashboard shell already uses) instead of a bespoke style, so the
  * public site and the logged-in portal read as one system.
+ *
+ * Stays a Server Component for the session/role lookup (no client-side
+ * fetch needed); the actual nav markup needs interactivity (the mobile
+ * hamburger panel), so it's delegated to PublicHeaderNav, a client
+ * component that just takes the two booleans this already has to compute
+ * anyway.
  */
 export default async function PublicHeader() {
   const user = await getSessionUser();
@@ -24,50 +31,7 @@ export default async function PublicHeader() {
         <Image src={`${BASE_PATH}/logo.png`} alt="Shahid Security" width={36} height={36} />
         <span className="hidden font-semibold sm:inline">Learn with Shahid</span>
       </Link>
-      <nav className="flex items-center gap-4 text-sm">
-        <Link href="/" className="hidden text-text-muted hover:text-text sm:inline">
-          Home
-        </Link>
-        <Link href="/courses" className="text-text-muted hover:text-text">
-          Browse Courses
-        </Link>
-        <Link href="/personal-training" className="text-text-muted hover:text-text">
-          Personal Training
-        </Link>
-        <a href="https://shahidsecurity.com/learn/roadmap" className="hidden text-text-muted hover:text-text sm:inline">
-          Learning Roadmap
-        </a>
-        <Link href="/dashboard/membership" className="hidden text-text-muted hover:text-text sm:inline">
-          Membership
-        </Link>
-        <a href="https://shahidsecurity.com/about" className="hidden text-text-muted hover:text-text sm:inline">
-          About
-        </a>
-        <a href="https://shahidsecurity.com/contact" className="hidden text-text-muted hover:text-text sm:inline">
-          Contact
-        </a>
-        {user ? (
-          <>
-            <Link href="/dashboard" className="rounded-full bg-neon px-4 py-1.5 font-medium text-bg">
-              Dashboard
-            </Link>
-            {isAdmin && (
-              <Link href="/admin" className="text-neon hover:underline">
-                Admin panel
-              </Link>
-            )}
-          </>
-        ) : (
-          <>
-            <Link href="/login" className="text-text-muted hover:text-text">
-              Log in
-            </Link>
-            <Link href="/register" className="rounded-full bg-neon px-4 py-1.5 font-medium text-bg">
-              Register
-            </Link>
-          </>
-        )}
-      </nav>
+      <PublicHeaderNav isLoggedIn={Boolean(user)} isAdmin={isAdmin} />
     </header>
   );
 }

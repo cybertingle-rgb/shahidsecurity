@@ -236,23 +236,65 @@ tbody tr:hover {
   letter-spacing: 0.02em;
   position: relative;
   overflow: hidden;
-  background-image: linear-gradient(180deg, var(--color-success-soft) 0%, var(--color-success) 100%);
+  /* Genuine glass, not a solid colored fill — matches the public site's
+     actual rendered .btn-primary exactly (confirmed by screenshotting it
+     in both themes), not just its token names. A flat pink/magenta
+     gradient here was a real mismatch: the real button reads as near-
+     white glass in light mode and near-black glass in dark mode, with
+     brand color surviving only as a soft glow ring around it, never as
+     the fill itself. */
+  background:
+    linear-gradient(165deg, var(--glass-sheen) 0%, transparent 45%) padding-box,
+    radial-gradient(circle at 25% 20%, color-mix(in oklab, var(--color-neon-soft) 45%, transparent) 0%, transparent 65%) padding-box,
+    radial-gradient(circle at 80% 90%, color-mix(in oklab, var(--color-success) 40%, transparent) 0%, transparent 65%) padding-box,
+    color-mix(in oklab, var(--color-surface) 55%, transparent) padding-box,
+    linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 40%, var(--glass-rim-c) 100%) border-box;
+  border: 1.5px solid transparent;
+  /* Overrides the text-bg utility every call site still carries from the
+     old solid-fill design (dark text on a bright fill) — a translucent
+     glass base needs the theme's own light text color instead, and with
+     99 call sites across the admin/learn portals, fixing it here once is
+     far safer than touching every one of them individually. */
+  color: var(--color-text) !important;
+  backdrop-filter: blur(28px) saturate(200%) brightness(1.1);
+  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.1);
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--color-success) 40%, transparent),
-    0 8px 20px -8px color-mix(in oklab, var(--color-success) 70%, transparent),
-    inset 0 1px 0 0 color-mix(in oklab, white 35%, transparent);
+    0 0 0 1px color-mix(in oklab, var(--color-neon) 35%, transparent),
+    0 10px 28px -8px color-mix(in oklab, var(--color-success) 45%, transparent),
+    inset 0 1px 0 0 var(--glass-highlight);
   transition:
     transform 150ms ease-out,
     box-shadow 150ms ease-out,
     filter 150ms ease-out;
 }
 
+/* Static diagonal glass glare, always visible (not just on hover) — same
+   .btn::before treatment as the public site, confined to a pseudo-element
+   so it layers under the existing ::after scan-sweep below without
+   fighting it for the same box. */
+.bg-neon::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 55% 0;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 16%,
+    color-mix(in oklab, white 70%, transparent) 28%,
+    color-mix(in oklab, white 22%, transparent) 38%,
+    transparent 54%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 .bg-neon:hover {
-  filter: brightness(1.08);
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--color-success) 55%, transparent),
-    0 10px 28px -8px color-mix(in oklab, var(--color-success) 85%, transparent),
-    inset 0 1px 0 0 color-mix(in oklab, white 45%, transparent);
+    0 0 0 1px color-mix(in oklab, var(--color-neon) 55%, transparent),
+    0 12px 36px -6px color-mix(in oklab, var(--color-success) 65%, transparent),
+    inset 0 1px 0 0 var(--glass-highlight-hover);
   transform: translateY(-1px);
 }
 
@@ -273,10 +315,17 @@ button.rounded-md.border.border-border-strong {
   letter-spacing: 0.02em;
   position: relative;
   overflow: hidden;
-  background: color-mix(in oklab, var(--color-surface) 50%, transparent);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  box-shadow: inset 0 1px 0 0 color-mix(in oklab, white 10%, transparent);
+  /* Same liquid-glass pill material as .bg-neon, just lighter — matches
+     the public site's own .btn-secondary exactly, so both halves of the
+     button vocabulary read as one consistent material. */
+  background:
+    linear-gradient(165deg, var(--glass-sheen) 0%, transparent 45%) padding-box,
+    color-mix(in oklab, var(--color-surface) 18%, transparent) padding-box,
+    linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 45%, var(--glass-rim-c) 100%) border-box;
+  border: 1.5px solid transparent !important;
+  backdrop-filter: blur(26px) saturate(190%) brightness(1.08);
+  -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.08);
+  box-shadow: inset 0 1px 0 0 var(--glass-highlight);
   transition:
     border-color 150ms ease-out,
     color 150ms ease-out,
@@ -285,9 +334,10 @@ button.rounded-md.border.border-border-strong {
 
 a.rounded-md.border.border-border-strong:hover,
 button.rounded-md.border.border-border-strong:hover {
-  border-color: color-mix(in oklab, var(--color-neon-soft) 55%, transparent);
-  color: var(--color-neon-soft);
-  background: color-mix(in oklab, var(--color-surface) 65%, transparent);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight-hover),
+    0 0 0 1px color-mix(in oklab, var(--color-neon) 30%, transparent);
+  color: var(--color-accent-text);
 }
 
 /* Diagonal shine sweep on hover — same .btn::after treatment as the public
@@ -367,6 +417,45 @@ textarea:focus {
     0 1px 0 0 color-mix(in oklab, white 8%, transparent) inset,
     0 0 0 1px color-mix(in oklab, var(--color-border-strong) 40%, transparent),
     0 18px 36px -20px rgba(0, 0, 0, 0.75);
+}
+
+/* Mobile nav links inside PublicHeaderNav.tsx's full-screen panel — same
+   liquid-glass pill material and droplet glare as the public site's own
+   .mobile-nav-link (Header.astro), so the logged-out /learn pages' mobile
+   menu reads as the same system instead of a plain list of text links. */
+.public-mobile-nav-link {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  border-radius: 1rem;
+  padding: 0.85rem 1.1rem;
+  color: var(--color-text);
+  background:
+    linear-gradient(165deg, var(--glass-sheen) 0%, transparent 45%) padding-box,
+    color-mix(in oklab, var(--color-surface) 24%, transparent) padding-box,
+    linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 45%, var(--glass-rim-c) 100%) border-box;
+  border: 1.5px solid transparent;
+  backdrop-filter: blur(20px) saturate(190%) brightness(1.06);
+  -webkit-backdrop-filter: blur(20px) saturate(190%) brightness(1.06);
+  box-shadow: inset 0 1px 0 0 var(--glass-highlight);
+}
+
+.public-mobile-nav-link::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 55% 0;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 16%,
+    color-mix(in oklab, white 55%, transparent) 28%,
+    color-mix(in oklab, white 18%, transparent) 38%,
+    transparent 54%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 /* ------------------------------------------------------------------ */

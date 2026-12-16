@@ -204,6 +204,20 @@
       // Same page, just a different hash (or none) — a normal in-page
       // jump, not a navigation worth covering.
       if (url.pathname === window.location.pathname && url.search === window.location.search) return null;
+      // /learn and /admin are a separate app (apps/gateway, a Next.js
+      // app proxied in at the same origin), not another page of this
+      // Astro build — it has its own complete preloader (shield + wavy
+      // digit canvas) that plays the instant it loads. Covering the
+      // outgoing click with this transition's own rain first meant two
+      // different falling-digit covers played back to back in two
+      // different colors, which read as one broken double preloader
+      // rather than two separate, working ones. Skipping interception
+      // here means the browser just navigates immediately, with nothing
+      // bridging the gap — exactly like following any other cross-origin
+      // or external link, which this transition never covered either.
+      if (url.pathname === '/learn' || url.pathname.startsWith('/learn/') || url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
+        return null;
+      }
       return url;
     }
 

@@ -19,19 +19,23 @@ import './globals.css';
 // static HTML directly — Route Handlers don't render through layouts at
 // all, so this file never wraps that content.
 //
-// Theme FOUC prevention — same technique and the same storage key
-// (`shahid-theme`) as the Astro site's own BaseLayout.astro head script:
-// this app is served from the same origin (platform-consolidation merge,
-// see the comment above), so localStorage is already shared with the
-// marketing site, and reusing its key means a visitor's theme choice
-// carries over between the two halves of the domain for free. Plain
+// Theme FOUC prevention — same technique, same storage key
+// (`shahid-theme`) AND same default-light polarity as the Astro site's
+// own BaseLayout.astro head script (`wantsLight = localStorage.getItem(
+// 'shahid-theme') !== 'dark'`): this app is served from the same origin
+// (platform-consolidation merge, see the comment above), so localStorage
+// is already shared with the marketing site. Previously this script
+// treated light as the opt-in and dark as the default — the opposite of
+// the Astro site, which treats light as the default and dark as the
+// opt-in — so a visitor with no stored preference saw light on the
+// marketing site and then an unexplained switch to dark the moment they
+// crossed into /admin or /learn, with no toggle ever touched. Matching
+// the real default here means that jump no longer happens. Plain
 // `dangerouslySetInnerHTML` rather than Astro's hashed-inline-script
 // dance — this app has no CSP, so there's no hash to compute. Runs
 // synchronously, before the body paints, so there's never a flash of
-// the wrong theme while React hydrates. Dark is the default (no
-// attribute set) when there's no stored choice yet, matching this app's
-// existing always-dark behavior for anyone who hasn't opted into light.
-const themeInitScript = `(function(){try{var t=localStorage.getItem('shahid-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();`;
+// the wrong theme while React hydrates.
+const themeInitScript = `(function(){try{var t=localStorage.getItem('shahid-theme');if(t!=='dark'){document.documentElement.setAttribute('data-theme','light');}}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
