@@ -1092,7 +1092,7 @@ textarea:focus {
 .luna-peek-trigger {
   position: relative;
   display: block;
-  width: clamp(110px, 13vw, 170px);
+  width: clamp(100px, 10vw, 140px);
   aspect-ratio: 994 / 694;
   border: none;
   background: none;
