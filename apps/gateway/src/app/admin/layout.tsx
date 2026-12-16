@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Preloader } from '@/admin-core/components/Preloader';
-import MatrixCursor from '@/admin-core/components/MatrixCursor';
 import ThemePullCord from '@/admin-core/components/ThemePullCord';
 import { BASE_PATH } from '@/admin-core/lib/basePath';
 
@@ -24,7 +23,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen antialiased">
       <Preloader />
-      <MatrixCursor />
       <ThemePullCord />
       {children}
     </div>

@@ -4,60 +4,72 @@
 @import '@fontsource-variable/jetbrains-mono';
 
 /*
- * Brand tokens copied from the existing site's src/styles/global.css
- * (values only, not components — see docs/lms-architecture.md §5:
- * "Learn with Shahid must look like it belongs to Shahid Security").
- * Fonts were never ported alongside the color tokens, though — this app
- * was falling back to system fonts the whole time instead of the brand's
- * Inter/Space Grotesk/JetBrains Mono, unlike the Astro site. Added here
- * to close that gap.
+ * Brand tokens kept in lockstep with the root Astro site's
+ * src/styles/global.css (values only, not components — see
+ * docs/lms-architecture.md §5: "Learn with Shahid must look like it
+ * belongs to Shahid Security").
  *
- * Rebrand (owner-directed, 2026): the whole UI moved from a colored
- * (blue/purple/yellow) look to a monochrome "blackish glassmorphism"
- * look with a neutral white/silver ambient glow (YouTube-ambient-mode
- * style) bleeding behind glass-card surfaces. These tokens are the same
- * values used for the equivalent rewrite of the root Astro site's
- * src/styles/global.css, kept identical across both for consistency.
- * The only colors anywhere are these neutral grays/white (for the glow)
- * and --color-danger, kept red as the one universal exception
- * (error/destructive state, not a brand color).
- *
- * Superseding the above (owner-directed, 2026-12): a real light theme
- * was added below (`:root[data-theme='light']`), toggled by
- * ThemePullCord (admin-core/learn-core components/ThemePullCord.tsx) —
- * "day"/"night" no longer both stay blackish. Dark remains the default
- * for anyone with no stored choice yet (unchanged existing behavior);
- * light is the opt-in. The light palette stays the same monochrome
- * family (inverted, not a new hue) for exactly the reason the dark one
- * is monochrome: no brand color was ever introduced here.
+ * Iridescent "Liquid Glass" palette (2026-12, final) — ported from the
+ * Astro site's own token rewrite: electric violet, soft magenta and ice
+ * blue as the accent trio, with soft pastel lavender/mist backgrounds in
+ * light mode and a violet-tinted near-black in dark mode. This app had
+ * fallen a generation behind the Astro site (it was still on an earlier
+ * monochrome white/silver pass from before that rewrite), which is why
+ * every page here read as visually stale — these are the same variable
+ * names already used throughout this app, so every existing component
+ * picks up the new identity through its existing var()/color-mix()
+ * references; only the hex values (and a few new tokens the Astro side
+ * has since grown) changed here.
  */
 @theme {
-  --color-bg: #0a0a0b;
-  --color-bg-elevated: #121214;
-  --color-surface: #18181b;
-  --color-border: #27272a;
-  --color-border-strong: #3f3f46;
-  --color-text: #f4f4f5;
-  --color-text-muted: #a1a1aa;
-  /* "Neon" accent — now a neutral white/silver, not a hue. Still used for
-     links, focus rings, active nav and the glass-card hover glow, which
-     is exactly how it reads as the ambient-glow technique: a soft white
-     glow bleeding out from behind content, never a color. */
-  --color-neon: #ffffff;
-  --color-neon-soft: #e4e4e7;
-  --color-neon-dim: rgba(255, 255, 255, 0.1);
-  /* Ambient background orbs only (EduBackground.tsx) — same neutral
-     white/silver duo as the UI accent above, not a separate hue. Never
-     used on buttons/links/focus states, only the big decorative blurred
-     circles. */
-  --color-orb-purple: #ffffff;
-  --color-orb-blue: #d4d4d8;
-  /* Success / "active" / "published" — neutral white, same family as the
-     UI accent above (no separate brand-green hue). */
-  --color-success: #ffffff;
-  --color-success-soft: #e4e4e7;
+  --color-bg: #0b0a14;
+  --color-bg-elevated: #15131f;
+  --color-surface: #1c1929;
+  --color-border: #2c273c;
+  --color-border-strong: #423a59;
+  --color-text: #f5f3fa;
+  --color-text-muted: #ada6c2;
+  /* Electric violet — primary accent/icon/focus-ring color. */
+  --color-neon: #7956e8;
+  --color-neon-soft: #c9bbfa;
+  --color-neon-dim: rgba(121, 86, 232, 0.16);
+  /* Ambient background orbs (EduBackground.tsx) — violet + ice blue +
+     soft magenta trio, not a single hue. */
+  --color-orb-purple: #7956e8;
+  --color-orb-blue: #83d8f5;
+  --color-orb-pink: #e879b9;
+  --color-accent-text: var(--color-neon-soft);
+  --color-accent-text-hover: #e4d9ff;
+  --color-accent-icon: var(--color-neon);
+  --color-accent-text-warm: var(--color-success-soft);
+  --color-accent-text-warm-hover: var(--color-success);
+  /* Soft magenta — secondary accent / primary-CTA fill. */
+  --color-success: #e879b9;
+  --color-success-soft: #f6c6e0;
   --color-danger: #ff3b5c;
-  --color-warn: #d4d4d8;
+  --color-warn: #e6b800;
+  --color-accent-yellow: #a4f1ee;
+  --color-accent-purple: #7956e8;
+  --color-accent-green: #9fe6c4;
+  --color-accent-blue: #83d8f5;
+  --color-accent-orange: #e879b9;
+
+  /* Theme-aware glass-highlight tokens, matching the Astro site's — kept
+     here even though no component in this app consumes them yet, so a
+     future glass-card/button upgrade here can reference the exact same
+     values as the marketing site instead of reinventing them. */
+  --glass-sheen: rgba(255, 255, 255, 0.12);
+  --glass-rim-a: rgba(201, 187, 250, 0.65);
+  --glass-rim-b: rgba(232, 121, 185, 0.12);
+  --glass-rim-c: rgba(131, 216, 245, 0.35);
+  --glass-rim-a-hover: rgba(201, 187, 250, 0.85);
+  --glass-rim-b-hover: rgba(232, 121, 185, 0.2);
+  --glass-rim-c-hover: rgba(131, 216, 245, 0.5);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-highlight-hover: rgba(255, 255, 255, 0.3);
+  --glass-glow-hover: rgba(121, 86, 232, 0.32);
+  --glass-shadow: rgba(5, 4, 14, 0.65);
+  --glass-shadow-hover: rgba(5, 4, 14, 0.72);
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, sans-serif;
@@ -69,31 +81,47 @@
     color-scheme: dark;
   }
 
-  /* Light mode — the same monochrome family inverted (light page, dark
-     ink, dark "glow" accent instead of white), not a new hue: this app
-     never had a brand color before and doesn't gain one now. Toggled
-     via [data-theme] on <html>, set before first paint by the inline
-     script in layout.tsx (mirroring BaseLayout.astro's own FOUC-
-     prevention script on the Astro site) so there's no flash of the
-     wrong theme. Dark stays the default for anyone with no stored
+  /* Light mode — same accent hues as dark mode (a light lavender-violet
+     and soft magenta both read fine on near-black AND on this pale
+     pastel page), only the background/surface/border/text and glass
+     tokens shift. Toggled via [data-theme] on <html>, set before first
+     paint by the inline script in layout.tsx (mirroring BaseLayout.astro's
+     own FOUC-prevention script on the Astro site) so there's no flash of
+     the wrong theme. Dark stays the default for anyone with no stored
      choice yet — this only activates on an explicit opt-in. */
   :root[data-theme='light'] {
     color-scheme: light;
-    --color-bg: #f4f4f5;
-    --color-bg-elevated: #ffffff;
-    --color-surface: #fcfcfd;
-    --color-border: #e4e4e7;
-    --color-border-strong: #d4d4d8;
-    --color-text: #18181b;
-    --color-text-muted: #52525b;
-    --color-neon: #18181b;
-    --color-neon-soft: #3f3f46;
-    --color-neon-dim: rgba(0, 0, 0, 0.06);
-    --color-orb-purple: #18181b;
-    --color-orb-blue: #71717a;
-    --color-success: #18181b;
-    --color-success-soft: #3f3f46;
-    --color-warn: #71717a;
+    --color-bg: #f5f3fc;
+    --color-bg-elevated: #fbfaff;
+    --color-surface: #efeafb;
+    --color-border: #dcd4f2;
+    --color-border-strong: #c3b6e8;
+    --color-text: #221c35;
+    --color-text-muted: #5c5570;
+    --color-neon-dim: rgba(121, 86, 232, 0.08);
+
+    --glass-sheen: rgba(255, 255, 255, 0.6);
+    --glass-rim-a: rgba(255, 255, 255, 0.9);
+    --glass-rim-b: rgba(121, 86, 232, 0.14);
+    --glass-rim-c: rgba(232, 121, 185, 0.32);
+    --glass-rim-a-hover: rgba(255, 255, 255, 1);
+    --glass-rim-b-hover: rgba(121, 86, 232, 0.2);
+    --glass-rim-c-hover: rgba(232, 121, 185, 0.42);
+    --glass-highlight: rgba(255, 255, 255, 0.75);
+    --glass-highlight-hover: rgba(255, 255, 255, 0.88);
+    --glass-glow-hover: rgba(121, 86, 232, 0.2);
+    --glass-shadow: rgba(80, 60, 120, 0.18);
+    --glass-shadow-hover: rgba(80, 60, 120, 0.26);
+
+    --color-accent-text: #5b3fd6;
+    --color-accent-text-hover: #3f2a9e;
+    --color-accent-icon: #7956e8;
+    --color-accent-text-warm: #c23e8a;
+    --color-accent-text-warm-hover: #9c2a6d;
+
+    --color-orb-purple: #7956e8;
+    --color-orb-blue: #83d8f5;
+    --color-orb-pink: #e879b9;
   }
 }
 
@@ -193,20 +221,15 @@ tbody tr:hover {
 
 /* Primary CTA buttons (bg-neon) — every "Save"/"Add"/"Approve" action
    across both portals shares this class already. Fully rounded (Apple-style
-   pill), mono-font label and a diagonal shine sweep on hover — the exact
-   same .btn/.btn-primary treatment the public site (shahidsecurity.com) uses,
-   so a button looks identical whether it's on the marketing site or inside
-   a portal. Dark text comes from the text-bg utility every call site
-   already carries (no color override here) — it hits 8:1+ contrast on this
-   green per the public site's own .btn-primary comment, no white-with-
-   outline hack needed. Safe on the one non-button use (a progress-bar
-   fill, src/app/dashboard/page.tsx) since that element's parent clips
-   overflow and has no text, so the radius/glow/shine there is simply
-   invisible rather than broken. */
-/* Same neutral white/silver accent as links and navigation — the whole UI
-   is monochrome now, so this "go"/positive cue (save, add, approve,
-   enroll) reads as the brightest, most solid surface rather than a
-   separate hue. */
+   pill), mono-font label and a diagonal shine sweep on hover. Dark text
+   comes from the text-bg utility every call site already carries (no
+   color override here) — it stays legible against this soft-magenta
+   gradient fill (--color-success/--color-success-soft), the same
+   secondary accent the Astro site's own .btn-primary CTA uses as part of
+   its gradient. Safe on the one non-button use (a progress-bar fill,
+   src/app/dashboard/page.tsx) since that element's parent clips overflow
+   and has no text, so the radius/glow/shine there is simply invisible
+   rather than broken. */
 .bg-neon {
   border-radius: 999px;
   font-family: var(--font-mono);
@@ -668,7 +691,7 @@ textarea:focus {
   height: 45vw;
   max-width: 520px;
   max-height: 520px;
-  background: radial-gradient(circle, var(--color-orb-purple), transparent 70%);
+  background: radial-gradient(circle, var(--color-orb-pink), transparent 70%);
   opacity: 0.3;
   animation-duration: 20s;
   animation-delay: -12s;
@@ -1072,14 +1095,6 @@ textarea:focus {
   }
 }
 
-/* MatrixCursor.tsx — canvas the Matrix-digit cursor trail draws into. */
-.cursor-particles {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-}
-
 /* ------------------------------------------------------------------ */
 /* Luna — a big peeking panda flush to the bottom-right corner, with    */
 /* cursor-tracking eyes and a "Meet Luna" tooltip on hover              */
@@ -1238,68 +1253,6 @@ textarea:focus {
 
 body.preloader-locked {
   overflow: hidden;
-}
-
-/* Persistent version of RainField.tsx's command rain, sat fixed behind
-   auth forms — unrelated to the preloader above (which no longer uses
-   this falling-command look itself) but keeps the exact same rules and
-   keyframes this backdrop depends on. */
-.rain-field {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  opacity: 0.55;
-  pointer-events: none;
-  background: var(--color-bg);
-}
-
-.preloader-rain-cmd {
-  position: absolute;
-  top: -8%;
-  max-width: 90vw;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  animation-duration: var(--dur);
-  animation-delay: var(--delay);
-}
-
-.preloader-rain-cmd-a {
-  animation-name: preloader-rain-fall-a;
-}
-
-.preloader-rain-cmd-b {
-  animation-name: preloader-rain-fall-b;
-}
-
-.preloader-rain-cmd-text {
-  display: inline-block;
-  overflow: hidden;
-  white-space: nowrap;
-  width: 0;
-  font-size: clamp(0.6rem, 1.35vw, 0.85rem);
-  color: var(--color-neon-soft);
-  text-shadow: 0 0 8px color-mix(in oklab, var(--color-neon-soft) 75%, transparent);
-  animation: preloader-rain-type var(--dur) linear var(--delay) infinite;
-}
-
-@keyframes preloader-rain-fall-a {
-  0% { transform: translate(0vw, -10vh); opacity: 0; }
-  10% { opacity: 1; }
-  50% { transform: translate(1.5vw, 55vh); }
-  90% { opacity: 1; }
-  100% { transform: translate(-1vw, 120vh); opacity: 0; }
-}
-@keyframes preloader-rain-fall-b {
-  0% { transform: translate(0vw, -10vh); opacity: 0; }
-  10% { opacity: 1; }
-  50% { transform: translate(-1.5vw, 55vh); }
-  90% { opacity: 1; }
-  100% { transform: translate(1vw, 120vh); opacity: 0; }
-}
-@keyframes preloader-rain-type {
-  0% { width: 0; }
-  35%, 100% { width: var(--chars); }
 }
 
 .pl-wave {

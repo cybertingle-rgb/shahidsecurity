@@ -3,7 +3,7 @@
 import { Suspense, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from '@/learn-core/_compat/link';
-import RainField from '@/learn-core/components/RainField';
+import EduBackground from '@/learn-core/components/EduBackground';
 import SocialRail from '@/learn-core/components/SocialRail';
 import AuthCard from '@/learn-core/components/AuthCard';
 import { BASE_PATH } from '@/learn-core/lib/basePath';
@@ -93,7 +93,7 @@ function ResetPasswordInner() {
 export default function ResetPasswordPage() {
   return (
     <div className="relative flex min-h-screen items-center justify-center px-6 text-text lg:pl-28">
-      <RainField />
+      <EduBackground />
       <SocialRail />
       <Suspense
         fallback={

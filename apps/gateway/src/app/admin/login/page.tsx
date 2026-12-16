@@ -4,7 +4,6 @@ import { useState, type FormEvent } from 'react';
 import { useRouter } from '@/admin-core/_compat/navigation-client';
 import Image from 'next/image';
 import Link from '@/admin-core/_compat/link';
-import RainField from '@/admin-core/components/RainField';
 import SocialRail from '@/admin-core/components/SocialRail';
 import AuthCard from '@/admin-core/components/AuthCard';
 import { BASE_PATH } from '@/admin-core/lib/basePath';
@@ -42,7 +41,6 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center gap-6 px-6 text-text lg:pr-28">
-      <RainField />
       <SocialRail />
       <Image
         src={`${BASE_PATH}/brand/logo-stacked-dark-bg.png`}

@@ -5,7 +5,7 @@ import { useRouter } from '@/learn-core/_compat/navigation-client';
 import { useSearchParams } from 'next/navigation';
 import Link from '@/learn-core/_compat/link';
 import Image from 'next/image';
-import RainField from '@/learn-core/components/RainField';
+import EduBackground from '@/learn-core/components/EduBackground';
 import SocialRail from '@/learn-core/components/SocialRail';
 import AuthCard from '@/learn-core/components/AuthCard';
 import GoogleButton, { googleOAuthErrorMessage } from '@/learn-core/components/GoogleButton';
@@ -108,7 +108,7 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center gap-6 px-6 text-text lg:pl-28">
-      <RainField />
+      <EduBackground />
       <SocialRail />
       <Link href="/" className="relative z-10">
         <Image

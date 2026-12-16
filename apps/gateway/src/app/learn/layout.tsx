@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import LunaWidget from '@/learn-core/components/LunaWidget';
-import MatrixCursor from '@/learn-core/components/MatrixCursor';
 import ThemePullCord from '@/learn-core/components/ThemePullCord';
 import { Preloader } from '@/learn-core/components/Preloader';
 import { env } from '@/learn-core/lib/env';
@@ -41,7 +40,6 @@ export default function LearnLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <Preloader />
-      <MatrixCursor />
       <ThemePullCord />
       {children}
       <LunaWidget />

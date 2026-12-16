@@ -43,12 +43,11 @@ function mulberry32(seed: number) {
 const TILE_SIZE = 260;
 const TILE_COLS = 4;
 const TILE_ROWS = 4;
-// A muted, slightly-visible neutral gray — baked directly into the tile's
+// A muted, slightly-visible lavender — baked directly into the tile's
 // SVG markup since a background-image data: URI can't reference a CSS
 // custom property; opacity is controlled separately on the container div.
-// Matches the --color-neon-soft token (monochrome rebrand: no hue here,
-// just a shade of gray).
-const DOODLE_STROKE = '#e4e4e7';
+// Matches the --color-neon-soft token's hue family (iridescent palette).
+const DOODLE_STROKE = '#c9bbfa';
 
 function buildTileDataUri(): string {
   const rand = mulberry32(20260930);
