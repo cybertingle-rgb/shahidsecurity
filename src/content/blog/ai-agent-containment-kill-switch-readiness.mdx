@@ -1,0 +1,68 @@
+---
+title: "78% of Businesses Can't Shut Down a Compromised AI Agent Within an Hour — Can Yours?"
+description: "RSA's December 2026 survey of 2,551 leaders found most organizations take over an hour, or can't at all, to revoke a compromised AI agent's access. A readiness checklist."
+publishedAt: 2026-12-16
+tags: ['ai-security', 'ai-agents', 'incident-response', 'identity-access-management']
+author: Shahid Iqbal
+relatedService: incident-response
+relatedPosts: ['ai-agent-security', 'how-to-run-incident-response-tabletop-exercise', 'identity-access-management-least-privilege-guide', 'non-human-identity-security']
+faqs:
+  - q: Our AI agents only have read access — does containment speed still matter?
+    a: "Yes. A read-only agent that stays active during a compromise can exfiltrate data for the entire window it remains live, and 'read-only' is often broader than assumed once you actually map every system, database, and document store an agent is permitted to query. Containment speed matters regardless of whether the agent can write, delete, or only read — the exposure clock starts the moment it's compromised, not the moment it does something destructive."
+  - q: Is this the same problem as prompt injection?
+    a: "Related, but distinct. Prompt injection, covered in our [dedicated article](/blog/prompt-injection-attacks-explained/), is about how an agent gets manipulated into misbehaving in the first place. Containment readiness is about what happens after something goes wrong — through injection, a bug, over-broad permissions, or a stolen credential — regardless of the entry point. You can have excellent prevention and still fail here if you can't actually act fast once prevention didn't hold."
+  - q: What does 'revoke access in under an hour' actually require, technically?
+    a: "A centralized, enumerable record of every credential, API key, and tool permission each agent holds — not scattered across a dozen separate integration configs nobody owns collectively — plus a tested, single-action way to kill each one. It's the same prerequisite mature security programs already apply to offboarding a departing employee's access; most organizations simply haven't built that discipline for AI agent identities yet, because most agent deployments are still only a year or two old."
+draft: false
+---
+
+RSA's **2027 ID IQ Report: AI Agent Security Risks**, released December 7, 2026 and based on a survey of 2,551 IT, security, AI, identity, and compliance leaders across nine countries fielded between September and October 2026, puts a hard number on a problem most businesses haven't tested: **78.6% of organizations need more than an hour to revoke a compromised AI agent's access — or can't revoke it at all.** More than a third, 33.2%, need over 24 hours or can't do it at all. Only **21.4%** could actually contain a compromised agent in under an hour.
+
+More than 40% of respondents said an AI agent had already led to a security incident at their organization. That's not a hypothetical future risk — it's the present-tense experience of a large minority of businesses that have deployed agents with meaningful access, and most of them can't move fast once it happens.
+
+## Why this is a different problem from "secure the agent"
+
+Our earlier [guide to AI agent security](/blog/ai-agent-security/) covers the prevention side — least privilege, human-in-the-loop approval, prompt-injection defenses, scoping what an agent can do before it's ever compromised. This is the other half of the same problem, and it gets far less attention: **what happens the moment prevention fails anyway.** No defense is perfect. A genuinely mature security posture assumes a compromise will eventually happen and asks a narrower, more practical question — once it does, how fast can we actually stop it?
+
+For a human employee, the answer is usually well-rehearsed: disable the account, revoke SSO tokens, rotate credentials, done, in minutes. For an AI agent, RSA's data says most organizations don't have that same muscle built yet.
+
+## Why AI agents are harder to contain than people or service accounts
+
+- **Credentials are scattered.** An agent's access typically spans multiple tool integrations, API keys, and connector permissions set up at different times by different teams, often without a single owner who can see — let alone revoke — all of it at once.
+- **There's no equivalent of "disable the user."** Human identity systems have one well-understood action for emergency lockout. Most agent platforms and the patchwork of tools they connect to were not built with a single, fast kill switch in mind.
+- **Standing access accumulates quietly.** Agents are frequently provisioned with broad access once, at setup, because scoping permissions precisely for every future task is more work than granting enough access "to be safe" — and that access tends to persist long after the original task it was granted for is finished.
+- **Nobody owns the inventory.** Unlike a company's list of employees, most organizations don't have a single, current, enumerable list of every AI agent currently running, what each one can touch, and who is responsible for shutting it down if something goes wrong.
+
+## The correlation RSA found — and the honest caveat about it
+
+RSA's data shows slower revocation times tracking with higher reported incident rates: organizations that took longer to contain a compromised agent were more likely to report an agent-related security incident. Worth being direct about the limits here — this is a self-reported, vendor-run survey (RSA sells identity and access management products, which is relevant context for how to weigh the findings), and "security incident" and "compromised agent" were left to each respondent's own definition. Correlation isn't proof that slow revocation *causes* incidents; organizations with more agents and weaker controls plausibly differ in other ways too. Even with that caveat, the headline number — most businesses can't act within an hour — is corroborated across multiple independent outlets covering the same report, and it matches a gap we'd expect given how recently most agent deployments went into production.
+
+## What actually closes this gap
+
+- **Build a real inventory first.** List every AI agent currently in production, every credential and tool permission it holds, and who owns the authority to kill it. Most organizations that do this exercise honestly find the list is longer, and the access broader, than anyone expected.
+- **Give every agent a single, tested kill action.** Not a checklist of seven things to do across five systems under pressure — one action, exercised in advance, that actually revokes everything that agent can do.
+- **Treat agent offboarding like employee offboarding.** When an agent is retired, replaced, or its task changes, its old access should be revoked on the same day — the same discipline already applied to a departing employee's accounts, just extended to a newer category of identity.
+- **Test containment in a tabletop exercise, not just in theory.** Our [incident response tabletop exercise guide](/blog/how-to-run-incident-response-tabletop-exercise/) covers how to run this kind of drill — walking through "this agent is compromised right now, go" with the actual people and systems involved is the only way to find out whether your hour-or-less plan survives contact with reality.
+- **Apply least-privilege as a containment control, not just a prevention one.** Our [identity and access management guide](/blog/identity-access-management-least-privilege-guide/) covers scoping access tightly from the start — a narrowly-scoped agent is both less damaging if compromised and faster to fully contain, since there's simply less access to revoke.
+
+## AI agent containment readiness checklist
+
+- [ ] Build and maintain a current inventory of every AI agent in production and everything it can access
+- [ ] Assign a named owner responsible for being able to kill each agent's access
+- [ ] Build or confirm a single, tested action that fully revokes one agent's access across all its integrations
+- [ ] Add "compromised AI agent" as a scenario in your next incident response tabletop exercise
+- [ ] Set a target containment time (an hour or less) and actually test against it, don't just assume it
+- [ ] Treat agent retirement or task changes as a same-day offboarding event, not a background cleanup task
+- [ ] Review standing agent permissions on a real schedule, not only at initial deployment
+
+## Key takeaways
+
+Most businesses that have deployed AI agents with real access haven't tested whether they can actually stop one fast if it goes wrong — and RSA's data suggests the honest answer, for the majority, is no. This isn't an argument against using AI agents; it's an argument for building the same offboarding and kill-switch discipline for agent identities that mature programs already apply to human and service-account identities, before an incident forces the question.
+
+Shahid Security's [Incident Response](/services/incident-response/) service includes testing whether your team can actually contain a compromised AI agent within a defined target window, not just whether a containment plan exists on paper.
+
+**Not sure how fast your business could actually stop a compromised AI agent?** [Book a free consultation](/book/) and find out before an incident does.
+
+---
+
+Sources: [Help Net Security: $10 million+ losses more common at firms hit by both AI agent and identity incidents](https://helpnetsecurity.com/2026/12/11/rsa-ai-agent-security-risk-report), [Futurum Group: RSA Report: 80% of Firms Can't Stop a Compromised Agent Fast Enough](https://futurumgroup.com/insights/rsa-report-80-of-firms-cant-stop-a-compromised-agent-fast-enough/), [Security Boulevard: RSA Research: Nearly 80% of Organizations Need More than an Hour to Stop a Compromised Agent](https://securityboulevard.com/2026/12/rsa-research-nearly-80-of-organizations-need-more-than-an-hour-to-stop-a-compromised-agent/).

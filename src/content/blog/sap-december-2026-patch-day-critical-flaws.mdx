@@ -1,0 +1,68 @@
+---
+title: "SAP's December 2026 Patch Day Fixed Two Perfect-10 Flaws — Here's What They Actually Let an Attacker Do"
+description: 'CVE-2026-120171 and CVE-2026-120164, both CVSS 10.0, hit SAP Commerce Cloud and BTP Kyma Runtime. Neither needs a login, and both fixes need a rebuild.'
+publishedAt: 2026-12-16
+tags: ['vulnerability-management', 'erp-security', 'patch-management', 'ecommerce-security']
+author: Shahid Iqbal
+relatedService: vulnerability-assessment
+relatedPosts: ['patch-management-cisa-kev-guide', 'api-security-best-practices', 'vulnerability-prioritization-real-world-risk', 'secure-code-review-sast-dast-manual-testing']
+faqs:
+  - q: We don't run SAP ourselves — does this still matter to us?
+    a: 'It can, indirectly. If a retailer, marketplace, or partner you depend on runs SAP Commerce Cloud for its storefront, or a backend service you integrate with sits on SAP BTP, exposure can exist on their side with a downstream effect on your data or transactions flowing through it. This is exactly the vendor-risk question worth raising with any partner running SAP infrastructure you rely on.'
+  - q: Has either flaw actually been exploited yet?
+    a: "Not as of current reporting — neither CVE-2026-120171 nor CVE-2026-120164 appears in CISA's Known Exploited Vulnerabilities catalog, and no public proof-of-concept has been reported. But 'not yet exploited' is a status that changes without warning once a maximum-severity, unauthenticated flaw in widely deployed software is public — it is not a reason to delay patching."
+  - q: What's actually broken here, in plain terms?
+    a: "Neither is a classic code-injection bug. CVE-2026-120171 is a missing authorization check that left a component (yForms) in SAP Commerce Cloud reachable from outside when it should never have been exposed at all. CVE-2026-120164 is a rule-precedence bug in SAP BTP Kyma Runtime's API Gateway — when two routing rules overlapped, the conflict left a route that was supposed to require authentication open without it. Both are configuration-class failures that happened to ship in the product, not input-validation bugs an attacker has to craft a payload for."
+draft: false
+---
+
+On December 8, 2026, SAP's monthly Patch Day fixed two flaws rated the maximum possible score, **CVSS 10.0** — the kind of rating reserved for vulnerabilities that need no authentication, no user interaction, and no special conditions to exploit over the network. Both sit in products a meaningful share of mid-size and enterprise businesses run every day: **SAP Commerce Cloud** and **SAP BTP Kyma Runtime**. Counts of the total number of notes released that day vary by source — figures range from 24 to 38 security notes across the full Patch Day — but the two maximum-severity items are the ones worth your attention first.
+
+## CVE-2026-120171 — SAP Commerce Cloud, yForms
+
+This flaw is a **missing authorization check** affecting SAP Commerce Cloud on **COM_CLOUD 2211-JDK21**, tied to a configuration problem in the **yForms** component that left it reachable from outside the application when it should never have been exposed to unauthenticated network traffic at all. Reporting indicates an unauthenticated attacker who could reach the component could make unauthorized changes, including to site content — on an e-commerce platform, that's the storefront customers see and the data it handles. SAP's fix is published in **Note 3847861**.
+
+## CVE-2026-120164 — SAP BTP Kyma Runtime, API Gateway
+
+The second CVSS 10.0 flaw is an **authorization bypass in the API Gateway** for SAP BTP's Kyma Runtime, affecting versions up to **3.12.1**. The root cause is a rule-precedence conflict: when two API Gateway rules overlapped, the overlap could leave a route that was meant to require authentication open without it. Reporting indicates an attacker reaching that route could read or modify backend data directly. SAP's fix is published in **Note 3850693**.
+
+## Why "patch released" doesn't mean "fixed in ten minutes"
+
+One detail changes how urgently this should move up your maintenance calendar: reporting indicates **both fixes require a rebuild or upgrade**, not a quick hotfix applied in place. That turns remediation from something a sysadmin does between other tasks into a planned project with a maintenance window, testing, and sign-off — which is exactly the kind of fix that quietly slips for weeks on a "we'll schedule it" basis while the flaw stays live and public. Starting that scheduling conversation now, rather than after the next status meeting, is the practical difference between closing this out in days versus months.
+
+## This isn't just a two-CVE story
+
+These two flaws are the headline, but they shipped alongside a much longer list of fixes on the same Patch Day — sources disagree on the exact total, but every count puts it well into double digits of additional critical, high, and medium-severity notes. If your organization's patch process treats "the two CVSS 10.0 ones" as the whole assignment and files the rest under "get to it eventually," you're leaving a real backlog of exploitable issues sitting in production software that, by nature of what SAP is used for, usually touches finance, inventory, HR, or customer data directly.
+
+## The vendor-risk angle most businesses miss
+
+Not every business running into this risk runs SAP themselves. SAP Commerce Cloud powers storefronts for a wide range of retailers and marketplaces, and SAP BTP hosts backend services for businesses that never touch an SAP login screen directly. If a partner, supplier, or retail channel you depend on runs either product, their unpatched exposure becomes your downstream risk the moment data or transactions flow between your systems and theirs — the same logic covered in our broader guide to [third-party vendor risk management](/blog/third-party-vendor-risk-management-smb/). Asking a key partner "have you addressed SAP's December Patch Day yet" is a reasonable, specific question — not a vague compliance checkbox.
+
+## What to do right now
+
+- **Inventory your actual SAP Commerce Cloud and BTP Kyma Runtime footprint** — including instances your team didn't directly deploy but that a department or regional office stood up independently, which is common with Commerce Cloud specifically.
+- **Apply SAP Note 3847861** (Commerce Cloud / yForms) and **Note 3850693** (BTP Kyma Runtime API Gateway), treating the rebuild requirement as a scheduled project starting this week, not a backlog item.
+- **Confirm which components are genuinely customer-facing versus internal-only**, and whether network segmentation limits exposure while the rebuild is scheduled — a temporary mitigating control, not a substitute for patching.
+- **Review API Gateway rule sets for other overlapping or conflicting rules** beyond the specific one SAP's note addresses — the root cause here is a rule-precedence class of bug, which means your own custom routing rules could reproduce the same failure pattern independently.
+- **Ask key partners and vendors running SAP infrastructure** whether they've addressed this Patch Day, if your business integrates with or depends on their SAP-hosted systems.
+
+## SAP December 2026 Patch Day checklist
+
+- [ ] Confirm whether your organization runs SAP Commerce Cloud (COM_CLOUD 2211-JDK21 or similar) or SAP BTP Kyma Runtime
+- [ ] Apply SAP Note 3847861 for CVE-2026-120171 if running Commerce Cloud
+- [ ] Apply SAP Note 3850693 for CVE-2026-120164 if running BTP Kyma Runtime (versions up to 3.12.1)
+- [ ] Schedule the required rebuild/upgrade as a planned maintenance window, not an open-ended backlog item
+- [ ] Review remaining December Patch Day notes beyond the two CVSS 10.0 flaws
+- [ ] Check with key partners/vendors running SAP infrastructure your business integrates with
+
+## Key takeaways
+
+Two unauthenticated, maximum-severity flaws in widely deployed SAP products is the kind of disclosure that deserves to move to the top of this week's patch queue, not next month's. Neither has been confirmed exploited yet, but both are the type of vulnerability — no login required, network-reachable, perfect severity score — that tends not to stay unexploited for long once public. The rebuild requirement means the clock on "patch applied" started the moment SAP published the notes, not the moment it becomes convenient.
+
+Shahid Security's [Vulnerability Assessment](/services/vulnerability-assessment/) service covers enterprise platforms like SAP alongside your broader infrastructure, prioritizing exactly this class of unauthenticated, network-reachable, maximum-severity flaw.
+
+**Running SAP Commerce Cloud, BTP, or another enterprise platform and want your exposure checked?** [Book a free consultation](/book/).
+
+---
+
+Sources: [SecurityWeek: SAP Patches Critical Flaws on December 2026 Patch Day](https://www.securityweek.com/sap-patches-critical-flaws-on-december-2026-patch-day/), [BleepingComputer: SAP patches max severity flaws in Commerce Cloud, API Gateway](https://bleepingcomputer.com/news/security/sap-patches-max-severity-flaws-in-commerce-cloud-api-gateway), [Pathlock: SAP Patch Tuesday December 2026 Critical Vulnerabilities](https://pathlock.com/blog/security-alerts/sap-patch-tuesday-december-2026-critical-vulnerabilities/), [dailysecurityreview.com: SAP December Patch Day Fixes CVSS 10.0 Bug CVE-2026-120171](https://dailysecurityreview.com/resources/sap-december-patch-day-fixes-cvss-10-0-bug-cve-2026-120171/).
