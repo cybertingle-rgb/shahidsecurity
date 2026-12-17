@@ -28,7 +28,7 @@ export default async function PublicHeader() {
   return (
     <header className="portal-header sticky top-0 z-20 flex items-center justify-between px-6 py-4">
       <Link href="/" className="flex items-center gap-2">
-        <Image src={`${BASE_PATH}/logo.png`} alt="Shahid Security" width={36} height={36} />
+        <Image src={`${BASE_PATH}/logo.png`} alt="Shahid Security" width={36} height={36} className="brand-shield-mono" />
         <span className="hidden font-semibold sm:inline">Learn with Shahid</span>
       </Link>
       <PublicHeaderNav isLoggedIn={Boolean(user)} isAdmin={isAdmin} />

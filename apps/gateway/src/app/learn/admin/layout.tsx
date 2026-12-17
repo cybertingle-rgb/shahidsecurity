@@ -100,7 +100,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <AppSwitcher />
         </div>
         <Link href="/">
-          <Image src={`${BASE_PATH}/logo.png`} alt="Shahid Security" width={100} height={100} className="drop-shadow-[0_0_20px_rgba(0,191,99,0.45)]" priority />
+          <Image src={`${BASE_PATH}/logo.png`} alt="Shahid Security" width={100} height={100} className="brand-shield-mono" priority />
         </Link>
         <div className="text-center">
           <p className="text-sm font-medium tracking-wide text-neon">Learn with Shahid — Admin</p>

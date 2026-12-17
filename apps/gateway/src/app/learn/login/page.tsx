@@ -116,7 +116,7 @@ export default function LoginPage() {
           alt="Shahid Security"
           width={150}
           height={150}
-          className="drop-shadow-[0_0_24px_rgba(0,191,99,0.45)]"
+          className="brand-shield-mono"
           priority
         />
       </Link>

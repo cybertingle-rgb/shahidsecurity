@@ -20,22 +20,20 @@ import './globals.css';
 // all, so this file never wraps that content.
 //
 // Theme FOUC prevention — same technique, same storage key
-// (`shahid-theme`) AND same default-light polarity as the Astro site's
+// (`shahid-theme`) AND same default-dark polarity as the Astro site's
 // own BaseLayout.astro head script (`wantsLight = localStorage.getItem(
-// 'shahid-theme') !== 'dark'`): this app is served from the same origin
+// 'shahid-theme') === 'light'`): this app is served from the same origin
 // (platform-consolidation merge, see the comment above), so localStorage
-// is already shared with the marketing site. Previously this script
-// treated light as the opt-in and dark as the default — the opposite of
-// the Astro site, which treats light as the default and dark as the
-// opt-in — so a visitor with no stored preference saw light on the
-// marketing site and then an unexplained switch to dark the moment they
-// crossed into /admin or /learn, with no toggle ever touched. Matching
-// the real default here means that jump no longer happens. Plain
+// is already shared with the marketing site. Dark is the owner-directed
+// default (2026-12) on both halves of the site — light only applies when
+// the visitor has explicitly chosen it via the pull-cord (persisted as
+// 'light'), on either app, so a visitor never sees an unexplained theme
+// jump crossing between the marketing site and /admin or /learn. Plain
 // `dangerouslySetInnerHTML` rather than Astro's hashed-inline-script
 // dance — this app has no CSP, so there's no hash to compute. Runs
 // synchronously, before the body paints, so there's never a flash of
 // the wrong theme while React hydrates.
-const themeInitScript = `(function(){try{var t=localStorage.getItem('shahid-theme');if(t!=='dark'){document.documentElement.setAttribute('data-theme','light');}}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
+const themeInitScript = `(function(){try{var t=localStorage.getItem('shahid-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

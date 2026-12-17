@@ -810,6 +810,13 @@ textarea:focus {
   animation: edu-doodles-pan 90s linear infinite;
 }
 
+/* Tile is baked black (see EduBackground.tsx) — invert it to white for
+   dark mode, the site's default theme, the same black/white-by-theme
+   treatment as .brand-shield-mono just above it. */
+:root:not([data-theme='light']) .edu-bg-doodles {
+  filter: invert(1);
+}
+
 @keyframes edu-doodles-pan {
   from {
     background-position: 0 0;
@@ -919,27 +926,63 @@ textarea:focus {
   }
 }
 
-/* A dark, half-opaque "terminal window" rather than a plain glass
-   panel — a faint scanline texture plus the title-bar dots in
-   AuthCard.tsx carry the hacker-terminal read. */
+/* Same liquid-glass RGB material as .glass-card on the main site (violet
+   + magenta radial washes, an iridescent rim-highlight border, a real
+   backdrop blur) instead of a flat, fixed-dark terminal-window fill —
+   that fixed rgba(10,10,11,...) background never changed with the
+   theme, so this card stayed a dark box even in light mode while
+   everything around it correctly went pale. A faint scanline texture
+   layers on top for the hacker-terminal read the title-bar dots already
+   carry, now tinted by the theme instead of fixed. Lifts and glows on
+   hover — the same "3D card" treatment already used for every
+   dashboard/admin panel in this app (.rounded-lg.border.border-border),
+   so hovering the card itself feels like the rest of the product. */
 .auth-card {
   position: relative;
   border-radius: 1.5rem;
   padding: 2rem;
-  background-color: rgba(10, 10, 11, 0.42);
-  background-image: repeating-linear-gradient(
-    0deg,
-    color-mix(in oklab, var(--color-neon) 5%, transparent) 0px,
-    color-mix(in oklab, var(--color-neon) 5%, transparent) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  border: 1px solid color-mix(in oklab, var(--color-neon) 30%, var(--color-border-strong));
+  background:
+    repeating-linear-gradient(
+        0deg,
+        color-mix(in oklab, var(--color-neon) 5%, transparent) 0px,
+        color-mix(in oklab, var(--color-neon) 5%, transparent) 1px,
+        transparent 1px,
+        transparent 3px
+      )
+      padding-box,
+    linear-gradient(165deg, var(--glass-sheen) 0%, transparent 40%) padding-box,
+    radial-gradient(circle at 18% 12%, color-mix(in oklab, var(--color-neon-soft) 30%, transparent) 0%, transparent 62%) padding-box,
+    radial-gradient(circle at 88% 92%, color-mix(in oklab, var(--color-success) 24%, transparent) 0%, transparent 62%) padding-box,
+    color-mix(in oklab, var(--color-surface) 45%, transparent) padding-box,
+    linear-gradient(155deg, var(--glass-rim-a) 0%, var(--glass-rim-b) 40%, var(--glass-rim-c) 100%) border-box;
+  border: 1.5px solid transparent;
+  backdrop-filter: blur(28px) saturate(200%) brightness(1.08);
+  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.08);
   box-shadow:
-    0 20px 60px -20px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 0 color-mix(in oklab, white 10%, transparent);
+    0 20px 48px -20px var(--glass-shadow),
+    inset 0 1px 0 0 var(--glass-highlight),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.3);
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.auth-card-wrap:hover .auth-card {
+  transform: translateY(-4px) scale(1.006);
+  box-shadow:
+    0 28px 64px -20px var(--glass-shadow-hover),
+    0 0 32px -8px color-mix(in oklab, var(--color-neon) 35%, transparent),
+    inset 0 1px 0 0 var(--glass-highlight-hover),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card {
+    transition: none;
+  }
+  .auth-card-wrap:hover .auth-card {
+    transform: none;
+  }
 }
 
 .auth-card-termbar {
@@ -1182,6 +1225,25 @@ textarea:focus {
   .social-label {
     transition: none;
   }
+}
+
+/* Shield logo (logo.png), everywhere it appears inside the Learn app
+   specifically (auth pages, public nav, dashboard/admin headers) —
+   owner-directed: monochrome instead of its natural green/white colors,
+   flipping black-on-light / white-on-dark with the active theme. A plain
+   CSS filter rather than a second image asset: brightness(0) crushes
+   every pixel in the PNG to solid black while keeping its real alpha
+   (so the shield's own silhouette, not a box, is what's visible), and
+   dark mode adds invert(1) on top of that to flip solid black to solid
+   white. The main Astro marketing site's own header logo is deliberately
+   NOT touched by this — it keeps the brand green in both themes there;
+   this is scoped to the Learn app's own usage only. */
+.brand-shield-mono {
+  filter: brightness(0);
+}
+
+:root:not([data-theme='light']) .brand-shield-mono {
+  filter: brightness(0) invert(1);
 }
 
 /* ------------------------------------------------------------------ */

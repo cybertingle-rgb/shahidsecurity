@@ -43,11 +43,14 @@ function mulberry32(seed: number) {
 const TILE_SIZE = 260;
 const TILE_COLS = 4;
 const TILE_ROWS = 4;
-// A muted, slightly-visible lavender — baked directly into the tile's
-// SVG markup since a background-image data: URI can't reference a CSS
-// custom property; opacity is controlled separately on the container div.
-// Matches the --color-neon-soft token's hue family (iridescent palette).
-const DOODLE_STROKE = '#c9bbfa';
+// Baked as solid black directly into the tile's SVG markup, since a
+// background-image data: URI can't reference a CSS custom property —
+// theme-adaptive black-on-light/white-on-dark is instead done with a
+// CSS filter: invert(1) on .edu-bg-doodles in dark mode (see
+// globals.css), the same approach .brand-shield-mono uses for the
+// shield logo right above it, so both respond to the same toggle the
+// same way.
+const DOODLE_STROKE = '#000000';
 
 function buildTileDataUri(): string {
   const rand = mulberry32(20260930);
