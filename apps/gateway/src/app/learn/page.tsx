@@ -60,7 +60,7 @@ export default async function HomePage() {
   const accessByCourseId = await getCourseAccessStates(user?.id ?? null, courses);
   const coursesWithAccess = courses.map((c) => ({ course: c, access: accessByCourseId.get(c.id)! }));
   const featuredWithAccess = coursesWithAccess.filter((c) => c.course.featured);
-  const membership = membershipProducts.find((p) => p.type === 'membership');
+  const memberships = membershipProducts.filter((p) => p.type === 'membership').sort((a, b) => a.price.amount - b.price.amount);
 
   return (
     <div className="relative min-h-screen text-text">
@@ -163,16 +163,28 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Membership */}
-      {membership && (
+      {/* Memberships — every active plan, cheapest first, each with its thumbnail */}
+      {memberships.length > 0 && (
         <section className="relative z-10 px-6 py-12">
-          <div className="mx-auto max-w-lg rounded-lg border border-border bg-bg-elevated p-6 text-center">
-            <h2 className="text-xl font-semibold">{membership.name}</h2>
-            {membership.description && <p className="mt-2 text-sm text-text-muted">{membership.description}</p>}
-            <p className="mt-4 text-lg font-medium text-neon">{formatAmount(membership.price.amount, membership.price.currencyCode)}</p>
-            <Link href={user ? '/dashboard/membership' : '/register'} className="mt-4 inline-block rounded-md bg-neon px-5 py-2.5 font-medium text-bg">
-              {user ? 'View membership' : 'Get started'}
-            </Link>
+          <h2 className="text-center text-2xl font-semibold">Memberships</h2>
+          <div className={`mx-auto mt-6 grid max-w-4xl gap-6 ${memberships.length > 1 ? 'sm:grid-cols-2' : 'max-w-lg'}`}>
+            {memberships.map((m) => (
+              <div key={m.id} className="flex flex-col overflow-hidden rounded-xl border border-border bg-bg-elevated/70">
+                {m.thumbnailUrl && (
+                  <img src={resolveMediaUrl(m.thumbnailUrl)} alt={m.name} className="aspect-[16/10] w-full object-cover" />
+                )}
+                <div className="flex flex-1 flex-col p-6 text-center">
+                  <h3 className="text-xl font-semibold">{m.name}</h3>
+                  {m.description && <p className="mt-2 line-clamp-4 whitespace-pre-line text-sm text-text-muted">{m.description}</p>}
+                  <p className="mt-4 text-lg font-medium text-neon">{formatAmount(m.price.amount, m.price.currencyCode)}</p>
+                  <div className="mt-auto pt-4">
+                    <Link href={user ? `/dashboard/checkout/${m.id}` : '/register'} className="inline-block rounded-md bg-neon px-5 py-2.5 font-medium text-bg">
+                      {user ? 'Get this plan' : 'Get started'}
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       )}

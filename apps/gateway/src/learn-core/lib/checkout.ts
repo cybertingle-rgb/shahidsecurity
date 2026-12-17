@@ -20,7 +20,7 @@ const CHECKOUT_CURRENCY = BASE_CURRENCY;
  * per-product checkout path (getPurchasableProduct, below) keeps using the
  * general resolvePrice() since a single lookup has nothing to batch.
  */
-export async function listPurchasableProducts(): Promise<Array<{ id: string; name: string; description: string | null; type: string; price: ResolvedPrice }>> {
+export async function listPurchasableProducts(): Promise<Array<{ id: string; name: string; description: string | null; type: string; thumbnailUrl: string | null; price: ResolvedPrice }>> {
   const productRows = await db.select().from(products).where(eq(products.status, 'active'));
   const productIds = productRows.map((p) => p.id);
   if (productIds.length === 0) return [];
@@ -31,7 +31,7 @@ export async function listPurchasableProducts(): Promise<Array<{ id: string; nam
     .where(and(inArray(prices.productId, productIds), eq(prices.currencyCode, CHECKOUT_CURRENCY), isNull(prices.countryCode), eq(prices.isActive, true)));
   const priceByProductId = new Map(priceRows.map((p) => [p.productId, p]));
 
-  const results: Array<{ id: string; name: string; description: string | null; type: string; price: ResolvedPrice }> = [];
+  const results: Array<{ id: string; name: string; description: string | null; type: string; thumbnailUrl: string | null; price: ResolvedPrice }> = [];
   for (const p of productRows) {
     const priceRow = priceByProductId.get(p.id);
     if (!priceRow) continue;
@@ -40,6 +40,7 @@ export async function listPurchasableProducts(): Promise<Array<{ id: string; nam
       name: p.name,
       description: p.description,
       type: p.type,
+      thumbnailUrl: p.thumbnailUrl,
       price: { amount: priceRow.saleAmount ?? priceRow.amount, currencyCode: priceRow.currencyCode, priceId: priceRow.id },
     });
   }

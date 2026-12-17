@@ -6,6 +6,7 @@ import { listActivePaymentMethods } from '@/learn-core/lib/admin/paymentMethods'
 import { localizeAmountForRequest } from '@/learn-core/lib/currency';
 import { submitPayment } from './actions';
 import { enrollFree } from './free-enroll-action';
+import { resolveMediaUrl } from '@/learn-core/lib/mediaUrl';
 
 function formatAmount(amountMinorUnits: number, currencyCode: string): string {
   return `${currencyCode} ${(amountMinorUnits / 100).toLocaleString()}`;
@@ -49,6 +50,9 @@ export default async function CheckoutProductPage({ params }: { params: Promise<
 
   return (
     <div className="max-w-lg space-y-6">
+      {product.thumbnailUrl && (
+        <img src={resolveMediaUrl(product.thumbnailUrl)} alt={product.name} className="aspect-[16/10] w-full rounded-lg border border-border object-cover" />
+      )}
       <div>
         <h1 className="text-2xl font-semibold">{product.name}</h1>
         <p className="mt-1 text-lg text-neon">

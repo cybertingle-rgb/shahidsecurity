@@ -2,6 +2,7 @@ import Link from '@/learn-core/_compat/link';
 import { headers } from 'next/headers';
 import { listPurchasableProducts } from '@/learn-core/lib/checkout';
 import { localizeAmountForRequest } from '@/learn-core/lib/currency';
+import { resolveMediaUrl } from '@/learn-core/lib/mediaUrl';
 
 function formatAmount(amountMinorUnits: number, currencyCode: string): string {
   return `${currencyCode} ${(amountMinorUnits / 100).toLocaleString()}`;
@@ -22,7 +23,11 @@ export default async function CheckoutCatalogPage() {
           const local = localized[i];
           const showLocalized = local && local.currencyCode !== p.price.currencyCode;
           return (
-            <div key={p.id} className="rounded-lg border border-border p-4">
+            <div key={p.id} className="overflow-hidden rounded-lg border border-border">
+              {p.thumbnailUrl && (
+                <img src={resolveMediaUrl(p.thumbnailUrl)} alt={p.name} className="aspect-[16/10] w-full object-cover" />
+              )}
+              <div className="p-4">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium">{p.name}</p>
@@ -36,6 +41,7 @@ export default async function CheckoutCatalogPage() {
               <Link href={`/dashboard/checkout/${p.id}`} className="mt-3 inline-block rounded-md bg-neon px-4 py-2 text-sm font-medium text-bg">
                 Buy now
               </Link>
+              </div>
             </div>
           );
         })}
