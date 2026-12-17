@@ -44,7 +44,7 @@ export function PreloaderController() {
 
     function buildGrid() {
       if (!canvas || !ctx) return;
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = window.innerWidth * dpr;
       canvas.height = window.innerHeight * dpr;
       canvas.style.width = `${window.innerWidth}px`;
@@ -112,7 +112,7 @@ export function PreloaderController() {
       stopWave();
       preloader!.classList.add('is-hidden');
       document.body.classList.remove('preloader-locked');
-      removeTimer = setTimeout(() => preloader!.remove(), 420);
+      removeTimer = setTimeout(() => { preloader!.style.display = 'none'; }, 420); // hide, don't remove: React owns this node
     }
 
     function finish() {
@@ -136,7 +136,7 @@ export function PreloaderController() {
 
     function onPageShow(event: PageTransitionEvent) {
       if (!event.persisted) return;
-      document.getElementById('preloader')?.remove();
+      { const el = document.getElementById('preloader'); if (el) el.style.display = 'none'; }
       document.body.classList.remove('preloader-locked');
     }
     window.addEventListener('pageshow', onPageShow);

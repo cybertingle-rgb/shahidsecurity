@@ -76,7 +76,7 @@ export async function uploadProductThumbnail(formData: FormData): Promise<{ url:
 
   await logLearnAudit({ actorUserId: null, action: 'product.thumbnail_uploaded', targetType: 'media', targetId: created.id, metadata: { fileName: created.fileName, adminActorEmail: admin.email } });
 
-  const url = new URL(`/api/media/${created.id}`, env.NEXT_PUBLIC_APP_URL).toString();
+  const url = new URL(`/admin/api/media/${created.id}`, 'https://shahidsecurity.com').toString();
   return { url };
 }
 

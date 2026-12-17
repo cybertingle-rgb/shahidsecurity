@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { resolveMediaUrl } from '@/learn-core/lib/mediaUrl';
 
 /**
  * V1's thumbnail "upload" is a URL field — there's no file storage yet
@@ -37,7 +38,7 @@ export default function ThumbnailUrlField({ defaultValue }: { defaultValue?: str
             <span className="text-xs text-text-muted">Image couldn&apos;t load — check the URL</span>
           ) : (
             // eslint-disable-next-line @next/next/no-img-element -- live preview of an arbitrary admin-entered URL, not a known static/remote asset Next can optimize
-            <img src={url} alt="Thumbnail preview" className="h-full w-full object-cover" onError={() => setBroken(true)} />
+            <img src={resolveMediaUrl(url)} alt="Thumbnail preview" className="h-full w-full object-cover" onError={() => setBroken(true)} />
           )}
         </div>
       )}

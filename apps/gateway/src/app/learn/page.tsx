@@ -8,6 +8,7 @@ import { getSessionUser } from '@/learn-core/lib/auth/session';
 import { listCatalogCourses, listCourseCategories, getCourseAccessStates } from '@/learn-core/lib/public/courses';
 import { listPurchasableProducts } from '@/learn-core/lib/checkout';
 import { ensurePersonalTrainingProduct } from '@/learn-core/lib/personalTraining';
+import { resolveMediaUrl } from '@/learn-core/lib/mediaUrl';
 
 export const metadata: Metadata = {
   description: 'Learn cybersecurity through structured, instructor-built courses from Shahid Security — practical exercises and expert-guided learning, with free and paid courses.',
@@ -101,7 +102,7 @@ export default async function HomePage() {
           <div className="overflow-hidden rounded-xl border border-border bg-bg-elevated/40">
             {personalTrainingProduct.thumbnailUrl && (
               // eslint-disable-next-line @next/next/no-img-element -- admin-entered external URL, not a static/optimizable asset
-              <img src={personalTrainingProduct.thumbnailUrl} alt="Personal Training" className="aspect-video w-full object-cover" />
+              <img src={resolveMediaUrl(personalTrainingProduct.thumbnailUrl)} alt="Personal Training" className="aspect-video w-full object-cover" />
             )}
             <div className="p-6">
             <p className="text-xs font-medium text-neon">Tailored to you</p>

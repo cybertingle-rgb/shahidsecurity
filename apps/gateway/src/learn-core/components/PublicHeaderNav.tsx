@@ -24,6 +24,7 @@ import Link from '@/learn-core/_compat/link';
 type NavLink = { label: string; href: string; external?: boolean };
 
 const NAV_LINKS: NavLink[] = [
+  { label: 'Home', href: 'https://shahidsecurity.com', external: true },
   { label: 'Browse Courses', href: '/courses' },
   { label: 'Personal Training', href: '/personal-training' },
   { label: 'Learning Roadmap', href: 'https://shahidsecurity.com/learn/roadmap', external: true },

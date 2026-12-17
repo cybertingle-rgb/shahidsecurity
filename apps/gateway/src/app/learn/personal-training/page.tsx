@@ -4,6 +4,7 @@ import PublicHeader from '@/learn-core/components/PublicHeader';
 import SocialRail from '@/learn-core/components/SocialRail';
 import { getSessionUser } from '@/learn-core/lib/auth/session';
 import { ensurePersonalTrainingProduct } from '@/learn-core/lib/personalTraining';
+import { resolveMediaUrl } from '@/learn-core/lib/mediaUrl';
 
 export const metadata: Metadata = {
   title: 'Personal Training',
@@ -29,7 +30,7 @@ export default async function PersonalTrainingPage() {
       <div className="mx-auto max-w-3xl px-6 py-12 lg:pl-28">
         {product.thumbnailUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- admin-entered external URL, not a static/optimizable asset
-          <img src={product.thumbnailUrl} alt="Personal Training" className="mb-8 aspect-video w-full rounded-lg object-cover" />
+          <img src={resolveMediaUrl(product.thumbnailUrl)} alt="Personal Training" className="mb-8 aspect-video w-full rounded-lg object-cover" />
         )}
         <p className="text-sm font-medium text-neon">A second way to learn</p>
         <h1 className="mt-1 text-3xl font-semibold">Personal Training</h1>

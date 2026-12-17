@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Image from 'next/image';
-import Link from '@/learn-core/_compat/link';
 import { redirect } from '@/learn-core/_compat/redirect';
 import { getSessionUser } from '@/learn-core/lib/auth/session';
 import { getUserRoleNames } from '@/learn-core/lib/rbac';
@@ -62,9 +61,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <div className="min-h-screen bg-bg text-text">
       <div className="portal-bg-orbs" aria-hidden="true" />
       <header className="portal-header sticky top-0 z-10 flex flex-col items-center gap-2 px-6 py-5">
-        <Link href="/">
+        <a href="https://shahidsecurity.com" aria-label="Shahid Security home">
           <Image src={`${BASE_PATH}/logo.png`} alt="Shahid Security" width={100} height={100} className="brand-shield-mono" priority />
-        </Link>
+        </a>
         <div className="text-center">
           <p className="text-sm text-text-muted">Learn with Shahid</p>
           <p className="text-lg font-semibold">Welcome, {user.fullName}</p>

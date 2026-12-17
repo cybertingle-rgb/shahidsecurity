@@ -67,7 +67,7 @@ export async function uploadCourseThumbnail(formData: FormData): Promise<{ url: 
   // admin-entered). Building the real absolute URL here means it goes
   // through the exact same validation as any other thumbnail URL, with
   // no carve-out required.
-  const url = new URL(`/api/media/${created.id}`, env.NEXT_PUBLIC_APP_URL).toString();
+  const url = new URL(`/admin/api/media/${created.id}`, 'https://shahidsecurity.com').toString();
   return { url };
 }
 

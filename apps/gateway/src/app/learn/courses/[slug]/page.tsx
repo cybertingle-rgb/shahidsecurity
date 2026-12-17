@@ -5,6 +5,7 @@ import PublicHeader from '@/learn-core/components/PublicHeader';
 import SocialRail from '@/learn-core/components/SocialRail';
 import { getSessionUser } from '@/learn-core/lib/auth/session';
 import { getPublicCourseBySlug, getCourseAccessState } from '@/learn-core/lib/public/courses';
+import { resolveMediaUrl } from '@/learn-core/lib/mediaUrl';
 
 function formatAmount(amountMinorUnits: number, currencyCode: string): string {
   return `${currencyCode} ${(amountMinorUnits / 100).toLocaleString()}`;
@@ -56,7 +57,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
       <div className="mt-4 aspect-video w-full overflow-hidden rounded-lg border border-border bg-surface">
         {course.thumbnailUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- admin-entered external URL
-          <img src={course.thumbnailUrl} alt={course.title} className="h-full w-full object-cover" />
+          <img src={resolveMediaUrl(course.thumbnailUrl)} alt={course.title} className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-sm text-text-muted">No thumbnail</div>
         )}

@@ -1,4 +1,3 @@
-import Link from '@/learn-core/_compat/link';
 import Image from 'next/image';
 import { getSessionUser } from '@/learn-core/lib/auth/session';
 import { getUserRoleNames } from '@/learn-core/lib/rbac';
@@ -27,10 +26,19 @@ export default async function PublicHeader() {
 
   return (
     <header className="portal-header sticky top-0 z-20 flex items-center justify-between px-6 py-4">
-      <Link href="/" className="flex items-center gap-2">
-        <Image src={`${BASE_PATH}/logo.png`} alt="Shahid Security" width={36} height={36} className="brand-shield-mono" />
+      {/* Logo goes to the main Shahid Security site (owner request), and is
+          sized to match the main site's header logo instead of a 36px icon. */}
+      <a href="https://shahidsecurity.com" className="flex items-center gap-3" aria-label="Shahid Security home">
+        <Image
+          src={`${BASE_PATH}/logo.png`}
+          alt="Shahid Security"
+          width={72}
+          height={72}
+          priority
+          className="brand-shield-mono size-16 sm:size-[4.5rem]"
+        />
         <span className="hidden font-semibold sm:inline">Learn with Shahid</span>
-      </Link>
+      </a>
       <PublicHeaderNav isLoggedIn={Boolean(user)} isAdmin={isAdmin} />
     </header>
   );

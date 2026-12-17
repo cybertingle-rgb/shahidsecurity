@@ -747,7 +747,10 @@ textarea:focus {
   border-radius: 50%;
   filter: blur(90px);
   opacity: 0.55;
-  animation: edu-orb-drift 22s ease-in-out infinite alternate;
+  /* Static, like the main site's AmbientOrbs.astro: animating a 90px-blurred,
+     viewport-sized layer re-rasterizes it every frame, and every glass
+     element above it (backdrop-filter) has to re-blur what's behind it
+     every frame too. On iPhones that was enough to crash the tab. */
 }
 
 .edu-bg-orb-a {
@@ -769,8 +772,6 @@ textarea:focus {
   max-height: 1300px;
   background: radial-gradient(circle at 60% 60%, var(--color-orb-blue), transparent 70%);
   opacity: 0.6;
-  animation-duration: 28s;
-  animation-delay: -6s;
 }
 
 .edu-bg-orb-c {
@@ -782,8 +783,6 @@ textarea:focus {
   max-height: 520px;
   background: radial-gradient(circle, var(--color-orb-pink), transparent 70%);
   opacity: 0.3;
-  animation-duration: 20s;
-  animation-delay: -12s;
 }
 
 @keyframes edu-orb-drift {
@@ -804,17 +803,41 @@ textarea:focus {
    to be — much cheaper to render too. */
 .edu-bg-doodles {
   position: absolute;
-  inset: -260px;
+  inset: 0;
   opacity: 0.22;
   background-repeat: repeat;
-  animation: edu-doodles-pan 90s linear infinite;
+  /* No pan animation and no filter — background-position animation
+     repaints the whole layer every frame (it can't be GPU-composited). */
 }
 
-/* Tile is baked black (see EduBackground.tsx) — invert it to white for
-   dark mode, the site's default theme, the same black/white-by-theme
-   treatment as .brand-shield-mono just above it. */
-:root:not([data-theme='light']) .edu-bg-doodles {
-  filter: invert(1);
+/* Two pre-baked tiles (see EduBackground.tsx): show the one that matches
+   the theme. Dark is the default theme. */
+.edu-bg-doodles-on-light {
+  display: none;
+}
+:root[data-theme='light'] .edu-bg-doodles-on-light {
+  display: block;
+}
+:root[data-theme='light'] .edu-bg-doodles-on-dark {
+  display: none;
+}
+
+/* Phones: the radial gradients are already soft-edged, so skip the huge
+   blur filter there entirely, and cap how many glass (backdrop-filter)
+   layers the GPU has to keep live while scrolling. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .edu-bg-orb,
+  .portal-bg-orbs {
+    filter: none;
+  }
+  .bg-neon,
+  button.rounded-md.border.border-border-strong,
+  .rounded-lg.border.border-dashed.border-border-strong,
+  .social-pill,
+  .backdrop-blur-sm {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 @keyframes edu-doodles-pan {

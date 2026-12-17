@@ -44,7 +44,9 @@ export function PreloaderController() {
 
     function buildGrid() {
       if (!canvas || !ctx) return;
-      const dpr = window.devicePixelRatio || 1;
+      // Capped at 2: a full-screen canvas at an iPhone's 3x density is a
+      // ~14MB bitmap redrawn every frame — needless memory on a phone.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = window.innerWidth * dpr;
       canvas.height = window.innerHeight * dpr;
       canvas.style.width = `${window.innerWidth}px`;
@@ -112,7 +114,19 @@ export function PreloaderController() {
       stopWave();
       preloader!.classList.add('is-hidden');
       document.body.classList.remove('preloader-locked');
-      removeTimer = setTimeout(() => preloader!.remove(), 420);
+      // Hidden, never removed: #preloader is a React-owned node (rendered by
+      // Preloader.tsx in the learn layout). Removing it behind React's back
+      // makes React throw ("removeChild ... not a child of this node") the
+      // next time it reconciles that part of the tree — e.g. on navigation
+      // or an error-boundary reset — which takes the whole page down.
+      // Also frees the canvas bitmap.
+      removeTimer = setTimeout(() => {
+        preloader!.style.display = 'none';
+        if (canvas) {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+      }, 420);
     }
 
     function finish() {
@@ -136,7 +150,8 @@ export function PreloaderController() {
 
     function onPageShow(event: PageTransitionEvent) {
       if (!event.persisted) return;
-      document.getElementById('preloader')?.remove();
+      const el = document.getElementById('preloader');
+      if (el) el.style.display = 'none';
       document.body.classList.remove('preloader-locked');
     }
     window.addEventListener('pageshow', onPageShow);

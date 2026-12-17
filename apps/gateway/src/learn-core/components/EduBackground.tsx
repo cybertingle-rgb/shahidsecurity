@@ -50,9 +50,15 @@ const TILE_ROWS = 4;
 // globals.css), the same approach .brand-shield-mono uses for the
 // shield logo right above it, so both respond to the same toggle the
 // same way.
-const DOODLE_STROKE = '#000000';
-
-function buildTileDataUri(): string {
+// Two pre-baked tiles (black for light mode, white for dark mode) instead
+// of one black tile flipped with `filter: invert(1)`: a CSS filter on a
+// full-viewport layer forces mobile WebKit to keep an extra offscreen
+// copy of the whole layer, which (together with the animated orbs and
+// every glass card's backdrop-filter re-sampling it) blew past iOS
+// Safari's per-tab memory limit and killed the page ("This page
+// couldn't load"). Switching between two plain background images costs
+// nothing.
+function buildTileDataUri(stroke: string): string {
   const rand = mulberry32(20260930);
   const cellW = TILE_SIZE / TILE_COLS;
   const cellH = TILE_SIZE / TILE_ROWS;
@@ -72,7 +78,7 @@ function buildTileDataUri(): string {
       const scale = size / 24;
       glyphs.push(
         `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rotation}) scale(${scale.toFixed(2)}) translate(-12 -12)">` +
-          `<path d="${path}" fill="none" stroke="${DOODLE_STROKE}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>` +
+          `<path d="${path}" fill="none" stroke="${stroke}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>` +
           `</g>`,
       );
     }
@@ -82,7 +88,8 @@ function buildTileDataUri(): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-const TILE_DATA_URI = buildTileDataUri();
+const TILE_DARK_URI = buildTileDataUri('#000000');
+const TILE_LIGHT_URI = buildTileDataUri('#ffffff');
 
 export default function EduBackground() {
   return (
@@ -91,8 +98,12 @@ export default function EduBackground() {
       <div className="edu-bg-orb edu-bg-orb-b" />
       <div className="edu-bg-orb edu-bg-orb-c" />
       <div
-        className="edu-bg-doodles"
-        style={{ backgroundImage: `url("${TILE_DATA_URI}")`, backgroundSize: `${TILE_SIZE}px ${TILE_SIZE}px` }}
+        className="edu-bg-doodles edu-bg-doodles-on-light"
+        style={{ backgroundImage: `url("${TILE_DARK_URI}")`, backgroundSize: `${TILE_SIZE}px ${TILE_SIZE}px` }}
+      />
+      <div
+        className="edu-bg-doodles edu-bg-doodles-on-dark"
+        style={{ backgroundImage: `url("${TILE_LIGHT_URI}")`, backgroundSize: `${TILE_SIZE}px ${TILE_SIZE}px` }}
       />
     </div>
   );

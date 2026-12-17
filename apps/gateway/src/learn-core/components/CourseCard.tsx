@@ -1,5 +1,6 @@
 import Link from '@/learn-core/_compat/link';
 import type { PublicCourseCard, CourseAccessState } from '@/learn-core/lib/public/courses';
+import { resolveMediaUrl } from '@/learn-core/lib/mediaUrl';
 
 function formatAmount(amountMinorUnits: number, currencyCode: string): string {
   return `${currencyCode} ${(amountMinorUnits / 100).toLocaleString()}`;
@@ -87,7 +88,7 @@ export default function CourseCard({ course, access = 'guest' }: { course: Publi
         {course.thumbnailUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- admin-entered external URL, not a static/optimizable asset
           <img
-            src={course.thumbnailUrl}
+            src={resolveMediaUrl(course.thumbnailUrl)}
             alt={course.title}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
