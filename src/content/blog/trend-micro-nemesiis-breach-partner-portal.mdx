@@ -1,0 +1,57 @@
+---
+title: "Trend Micro Got Breached by the Same Bug It Was Telling Customers to Patch"
+description: "Attackers used the NemesIIS flaw (CVE-2026-142748) to steal partner portal names, emails and passwords from Trend Micro's own systems. The lesson isn't irony."
+publishedAt: 2026-12-17
+tags: ['data-breach', 'vendor-risk', 'patch-management', 'vulnerability-management']
+author: Shahid Iqbal
+relatedService: vulnerability-assessment
+relatedPosts: ['nemesiis-cve-2026-142748-net-framework-iis-rce', 'patch-management-cisa-kev-guide', 'secrets-management-api-keys-credentials-guide', 'third-party-vendor-risk-management-smb']
+faqs:
+  - q: Is this the same vulnerability as Trend Micro's own products being affected?
+    a: "No — reporting indicates this is about Trend Micro's own internal infrastructure, specifically a resource server behind its Japan-based partner portal, being compromised through CVE-2026-142748 (NemesIIS), a flaw in Microsoft's .NET Framework ASP.NET runtime that affects any organization running vulnerable IIS/ASP.NET infrastructure. It is not a flaw in Trend Micro's own security software products, and the company says the incident did not affect its products, services, or contractual agreements."
+  - q: What data was actually exposed?
+    a: "Reporting indicates the exposed partner portal data included first and last names, company names, email addresses, usernames, and partner portal login passwords. Trend Micro has not disclosed whether those passwords were stored hashed or in plaintext, nor how many partners were affected — both genuinely open questions as of this writing, not just omissions on our part."
+  - q: Should we be worried about phishing emails referencing this breach?
+    a: "Yes, specifically because Trend Micro itself warned about this. A real breach disclosure is reliably followed by impersonation attempts — fake 'reset your Trend Micro partner portal password' emails that look more credible precisely because a real incident just happened. If you're a Trend Micro partner, go to the portal directly rather than clicking any emailed link referencing this incident, verified or not."
+draft: false
+---
+
+Trend Micro, one of the world's larger cybersecurity vendors, disclosed that attackers breached a resource server behind its **Japan-based partner portal** using **CVE-2026-142748** — the same flaw we covered in depth in our [NemesIIS explainer](/blog/nemesiis-cve-2026-142748-net-framework-iis-rce/) when it was first disclosed as a CVSS 9.8, unauthenticated RCE in classic ASP.NET on .NET Framework. According to Trend Micro's own disclosure, the company discovered the compromise **while patching** — meaning the exploitation window had already opened before remediation closed it.
+
+## What actually happened
+
+- **The flaw:** CVE-2026-142748 (NemesIIS), a critical, unauthenticated remote-code-execution vulnerability in classic ASP.NET on .NET Framework, disclosed December 8, 2026 and exploited within hours of disclosure across the wider internet, per our earlier coverage.
+- **The target:** A resource server supporting Trend Micro's partner portal operation in Japan — internal infrastructure, not a customer-facing security product.
+- **The data exposed:** Partner portal account data — first and last names, company names, email addresses, usernames, and login passwords for the portal itself.
+- **The response:** Trend Micro says it has already reset all affected passwords and has seen no login attempts using the stolen credentials so far. It states the incident did not impact its products, services, or contractual agreements, and it's asking affected partners to change the portal password anywhere else they may have reused it.
+- **What's still unknown:** Trend Micro has not disclosed how many partners are affected, exactly when the breach occurred, or whether the exposed passwords were stored hashed or in plaintext — all reasonable follow-up questions that remain open as of this writing.
+
+## The lesson isn't irony — it's that patch windows don't make exceptions
+
+It's tempting to read "security vendor breached by a known CVE" as a punchline. The more useful reading is the opposite: Trend Micro runs the same category of internet-facing IIS/ASP.NET infrastructure that any mid-size organization runs, and it was caught in the same race every other NemesIIS-affected organization was caught in — a flaw that went from disclosure to mass exploitation in hours, per the original advisory. Being a security company bought no immunity from that clock. If anything, it's a useful, humbling data point for any business reassured by the size or reputation of its own vendors: scale and expertise reduce risk, they don't eliminate the basic mechanics of a zero-day race.
+
+## The real takeaways for your own business
+
+- **Patch-window urgency applies regardless of who you are.** A CVE with a "hours to mass exploitation" track record — as NemesIIS already had — needs to be treated as an emergency change the moment it's disclosed, not queued into a normal maintenance window, for every organization running the affected stack, including security vendors themselves.
+- **Portal credential reuse is still the multiplier.** The specific risk Trend Micro is asking its partners to address — changing the password anywhere else it was reused — is the same [secrets-management](/blog/secrets-management-api-keys-credentials-guide/) discipline that turns one breached system into many: a unique password per vendor portal means one vendor's breach stays contained to that one account.
+- **Breach disclosures are themselves a phishing opportunity.** Attackers reliably follow public breach news with impersonation emails that look more credible because a real incident just happened. Trend Micro explicitly warned its partners about exactly this. Treat any "reset your password" email referencing a breach you've heard about as suspect by default — go to the real portal directly instead of clicking through.
+- **Vendor-risk review isn't a one-time exercise.** Our guide to [third-party vendor risk management](/blog/third-party-vendor-risk-management-smb/) covers building an ongoing due-diligence process specifically because even well-regarded vendors have incidents — the question worth asking isn't "could this vendor ever be breached" (the answer is always yes) but "do they communicate clearly and respond fast when it happens," which is the part of this disclosure Trend Micro appears to have gotten right.
+
+## What to do if you're a Trend Micro partner — or any vendor portal user
+
+- **Change your Trend Micro partner portal password** even though Trend Micro says it already reset affected ones — confirm your own account specifically rather than assuming.
+- **Change that same password anywhere else you reused it**, following Trend Micro's own advice, since the exposed data included the portal login password itself.
+- **Treat unsolicited "reset your password" emails referencing this breach as suspicious** and navigate to the portal directly instead of clicking email links.
+- **Review your own patch cadence for any internet-facing ASP.NET/IIS infrastructure** against our original [NemesIIS guidance](/blog/nemesiis-cve-2026-142748-net-framework-iis-rce/) if you haven't already — this breach is a live demonstration of exactly the exploitation speed that post warned about.
+
+## Key takeaways
+
+A major security vendor getting breached through a widely-publicized CVE isn't evidence that security vendors are uniquely careless — it's evidence that a fast-moving, mass-exploited vulnerability doesn't check who's running the affected software before it's exploited. The practical lesson for any business is the same one that applied before this breach made headlines: patch fast-moving critical CVEs on an emergency timeline, never reuse vendor portal passwords, and treat breach-adjacent emails as a phishing risk by default.
+
+Shahid Security's [Vulnerability Assessment](/services/vulnerability-assessment/) service includes checking whether your own internet-facing infrastructure is exposed to fast-moving CVEs like NemesIIS — and whether your incident response plan actually matches the speed these vulnerabilities move at.
+
+**Want to know if your business would catch a CVE like this one before attackers do?** [Book a free consultation](/book/).
+
+---
+
+Sources: [SecurityWeek: Trend Micro Hacked via NemesIIS Vulnerability](https://www.securityweek.com/trend-micro-hacked-via-nemesiis-vulnerability/), [BleepingComputer: Trend Micro discloses data breach after NemesIIS attacks](https://www.bleepingcomputer.com/news/security/trend-micro-discloses-data-breach-after-nemesiis-attacks/), [SC World: Trend Micro confirms data breach after NemesIIS flaw exploitation](https://www.scworld.com/news/trend-micro-confirms-data-breach-after-nemesiis-flaw-exploitation), [TechRadar Pro: NemesIIS attacks hit Trend Micro](https://www.techradar.com/pro/security/nemesiis-attacks-hit-trend-micro-security-firm-admits-japanese-operation-was-affected-in-widespread-attack).
