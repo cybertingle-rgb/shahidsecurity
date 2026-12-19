@@ -1,0 +1,62 @@
+---
+title: "One Reviews Widget, Six Breached Brands: What the Yotpo Incident Says About the Scripts Embedded on Your Store"
+description: "Yotpo, a reviews and loyalty platform embedded on thousands of e-commerce sites, confirmed unauthorized access affecting customer order data at Rip Curl, Kathmandu, Purebaby, Antler, and others."
+publishedAt: 2026-12-19
+tags: ['third-party-risk', 'ecommerce-security', 'data-breach', 'vendor-risk', 'saas-security']
+author: Shahid Iqbal
+relatedService: vulnerability-assessment
+relatedPosts: ['ryanair-apexx-payment-processor-breach', 'third-party-vendor-risk-management-smb', 'ecommerce-security-skimming-fraud-guide', 'saas-sprawl-security-posture-management-guide']
+faqs:
+  - q: Were payment card details or passwords exposed in this breach?
+    a: "Yotpo states that payment card details, passwords, and purchase history were not included in the affected data — the exposure centers on customer order data at a smaller set of brands tied to the platform. Treat that as the vendor's own statement rather than independently verified fact, the same caution worth applying to any breach disclosure, but it does narrow what's actually at stake here compared to a full payment-data compromise."
+  - q: "Is this the same incident as the Kmart/Officeworks breach reported around the same time?"
+    a: "No — and this is an easy mix-up worth correcting directly. Kmart and Officeworks were affected by a separate, unrelated vendor breach involving Bazaarvoice (another reviews-adjacent platform) disclosed around December 1, 2026. The Yotpo incident, disclosed December 13, is a distinct breach affecting a different set of brands (Rip Curl, Kathmandu, Purebaby, Antler, KMD Brands, and Universal Store). Two separate embedded-widget vendors had breaches within the same two-week window — don't conflate them when assessing your own exposure."
+  - q: How do we even find out what third-party scripts are running on our own storefront?
+    a: "Browser developer tools (the Network tab, filtered to script and XHR requests) on your live site will show every external domain your storefront actually loads from — but the more reliable approach for an ongoing inventory is a periodic third-party script audit as a standing practice, not a one-time check. Reviews widgets, loyalty programs, analytics, chat tools, and personalization scripts are all commonly added by a marketing team or agency without security ever being looped in, which is exactly how this category of exposure accumulates unnoticed."
+draft: false
+---
+
+On December 13, 2026, Yotpo — a reviews and loyalty platform embedded directly on thousands of e-commerce storefronts — confirmed unauthorized access to an internal system, with customer order data affected at a specific set of brands: **Rip Curl, Kathmandu, Purebaby, Antler, KMD Brands, and Universal Store**. Yotpo says payment card details, passwords, and purchase history were not part of what was accessed. It's a smaller-scale incident than some of the mega-breaches that dominate headlines, but it's a precise, concrete example of a risk category most small and mid-size online stores have never actually audited: the third-party scripts embedded directly on their checkout and product pages.
+
+## The part worth being precise about
+
+Reporting in the days around this disclosure also covered a separate incident affecting Kmart and Officeworks, tied to a different vendor, **Bazaarvoice**, disclosed around December 1, 2026. These are **two distinct breaches** at two different reviews-and-ratings-adjacent platforms, affecting two different sets of retail brands, in the same general window. It's an easy mix-up to make reading headlines quickly, and it's also the actual point: two separate vendors in the same product category — embeddable reviews, ratings, and loyalty widgets — had security incidents within about two weeks of each other. That's not a coincidence worth dismissing; it's a signal about an entire category of embedded third-party tooling that doesn't get the same security attention as, say, a payment processor does.
+
+## Why embedded widgets are a different risk category than "just another vendor"
+
+Our piece on [third-party vendor risk](/blog/third-party-vendor-risk-management-smb/) covers the general due-diligence framework for vendors a business works with. Reviews and loyalty widgets deserve a specific callout within that framework, because they sit in a particular blind spot:
+
+- **They're marketing or merchandising decisions, not IT decisions.** A reviews widget, loyalty program integration, or personalization script usually gets added to a storefront by a marketing team, a freelance developer, or an agency — frequently with no security review, because it doesn't feel like "infrastructure" the way a payment gateway or hosting provider does.
+- **They run with real access to the page they're embedded on.** A script sitting on your checkout or account pages can, depending on its implementation and permissions, see more than a casual glance at "it just shows star ratings" would suggest — order data, customer identifiers, and page context are often available to it by design.
+- **Nobody re-audits them after initial setup.** Unlike a payment processor, which tends to get revisited during PCI compliance reviews or when fees change, a reviews widget installed two years ago by someone no longer at the company is the kind of thing that simply keeps running, unexamined, indefinitely.
+
+This is the same blind spot our [e-commerce skimming and fraud guide](/blog/ecommerce-security-skimming-fraud-guide/) covers from the Magecart angle — malicious script injection is one way a checkout page gets compromised, but a legitimate, properly-installed vendor script having its own security incident is a related, equally real exposure path that doesn't require any flaw in your own code at all.
+
+## What to actually do about this
+
+- **Inventory every third-party script running on your storefront**, specifically anything touching product pages, cart, checkout, or account pages — reviews widgets, loyalty programs, chat tools, analytics, and personalization scripts all count.
+- **Check whether your store uses Yotpo or Bazaarvoice specifically** — if either name shows up in your site's script sources, review what customer data that integration has access to and whether anything in the affected scope applies to you directly as a customer of the breached vendor, not just as a reader of the news.
+- **Ask vendors what data their embedded script can actually access**, not just what it displays — a reviews widget that shows a star rating publicly may have backend access to order history, email addresses, or more, depending on how it's integrated.
+- **Make third-party script auditing a recurring practice**, not a one-time setup check — the same discipline our [SaaS sprawl piece](/blog/saas-sprawl-security-posture-management-guide/) recommends for the broader category of unapproved or under-reviewed third-party tools a business accumulates over time.
+- **Confirm with affected brands' own notices (if you're a customer of Rip Curl, Kathmandu, Purebaby, Antler, KMD Brands, or Universal Store) what specifically was exposed**, rather than relying on secondhand reporting.
+
+## Embedded third-party widget risk checklist
+
+- [ ] Inventory every third-party script loaded on product, cart, checkout, and account pages
+- [ ] Identify whether your store uses Yotpo, Bazaarvoice, or similar reviews/loyalty platforms
+- [ ] Ask each vendor what customer data their script can access, not just what it visibly displays
+- [ ] Review who on your team can add or modify embedded scripts, and whether that goes through any security review
+- [ ] Add third-party script auditing to a recurring (not one-time) security practice
+- [ ] Check whether any affected brand notice applies directly if you're a customer
+
+## Key takeaways
+
+A reviews widget feels like the lowest-stakes element on an e-commerce page — a few stars next to a product photo. Two separate breaches at two separate vendors in this exact category, within two weeks of each other, say otherwise. If your storefront runs a third-party reviews, ratings, or loyalty integration you haven't looked at since it was installed, this is the prompt to actually check what it can see.
+
+Shahid Security's [Vulnerability Assessment](/services/vulnerability-assessment/) service includes auditing exactly this kind of embedded third-party exposure — not just your own code, but what every script running on your storefront can actually reach.
+
+**Not sure what third-party scripts are running on your store, or what they can access?** [Book a free consultation](/book/).
+
+---
+
+Sources: [SmartCompany: Yotpo breach exposes customer data for Rip Curl, Purebaby, Antler and more](https://smartcompany.com.au/information-technology/yotpo-breach-exposes-customer-data-for-rip-curl-purebaby-antler-and-more/), [SmartCompany: Live update — cybersecurity incidents and breaches, December 16](https://www.smartcompany.com.au/information-technology/live-update-cybersecurity-incidents-and-breaches-december-16/).
