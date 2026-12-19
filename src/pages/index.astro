@@ -12,6 +12,33 @@ import ScanDivider from '@/components/ScanDivider.astro';
 import Testimonials from '@/components/Testimonials.astro';
 import StudentLaptopArt from '@/components/StudentLaptopArt.astro';
 import WorkspaceArt from '@/components/WorkspaceArt.astro';
+import BlogCarousel from '@/components/BlogCarousel.astro';
+import { getCollection } from 'astro:content';
+
+// A fresh random sample on every build (not every page view — this is a
+// static site, so "random" here means "changes next time the site
+// rebuilds," e.g. the daily blog-automation push), rather than a fixed
+// "latest N" list that would never surface older, still-relevant posts.
+// Fisher-Yates rather than `.sort(() => Math.random() - 0.5)` — the
+// naive sort-by-random-comparator is a well-known biased shuffle.
+function shuffled<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j]!, arr[i]!];
+  }
+  return arr;
+}
+
+const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+const randomPosts = shuffled(allPosts)
+  .slice(0, 10)
+  .map((post) => ({
+    title: post.data.title,
+    description: post.data.description,
+    href: `/blog/${post.id}/`,
+    publishedAt: post.data.publishedAt,
+  }));
 
 const homeServiceCards = [
   {
@@ -285,6 +312,28 @@ const trustItems = [
       <Testimonials />
     </div>
   </Section>
+
+  {randomPosts.length > 0 && (
+    <>
+      <ScanDivider />
+
+      <Section>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading eyebrow="FROM THE NEWS" title="Notes on staying secure" />
+          <a
+            href="/blog/"
+            class="mb-2 inline-flex items-center gap-1 font-mono text-xs text-(--color-text-muted) hover:text-(--color-text)"
+          >
+            See all posts
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="mt-10">
+          <BlogCarousel posts={randomPosts} />
+        </div>
+      </Section>
+    </>
+  )}
 
   <Section>
     <CTABand

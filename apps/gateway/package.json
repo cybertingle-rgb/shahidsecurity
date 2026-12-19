@@ -19,6 +19,7 @@
     "db:learn:migrate": "tsx src/learn-core/db/migrate.ts",
     "db:learn:apply-grants": "tsx src/learn-core/db/apply-grants.ts",
     "db:learn:seed": "tsx src/learn-core/db/seed.ts",
+    "db:learn:seed-roadmap": "tsx src/learn-core/db/seed-roadmap.ts",
     "test:admin": "vitest run --config src/admin-core/vitest.config.ts",
     "test:learn": "vitest run --config src/learn-core/vitest.config.ts"
   },

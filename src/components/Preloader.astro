@@ -7,9 +7,11 @@
 // paints on every later page this session — the CSS rule at the bottom
 // hides #preloader completely in that case, with zero flash (same
 // synchronous is:inline technique the dark/light theme script already
-// uses to avoid a flash of the wrong theme). PageTransition.astro is
-// what plays on those later navigations instead (a brief falling-digits
-// transition).
+// uses to avoid a flash of the wrong theme). Later navigations this
+// session are plain, immediate browser loads — no transition cover (a
+// separate falling-digits cover used to play on every in-site link
+// click, but it read as a second, glitchy preloader in practice and was
+// removed per explicit direction; this is the only preloader now, site-wide).
 //
 // Per explicit direction, this is deliberately simple: a wavy field of
 // '0'/'1' glyphs behind the real shield logo and the SHAHID SECURITY

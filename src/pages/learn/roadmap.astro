@@ -3,6 +3,44 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Section from '@/components/Section.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { faqSchema, breadcrumbSchema } from '@/lib/schema';
+
+const faqs = [
+  {
+    question: 'What is a cybersecurity roadmap?',
+    answer:
+      'A cybersecurity roadmap is a structured, level-by-level map of the skills and knowledge areas that build toward a career in the field — from IT and networking fundamentals through SOC operations, vulnerability assessment, penetration testing and beyond. This one is a suggested path, not a mandatory sequence: depending on your background, you may already have several of these skills or want to specialise earlier.',
+  },
+  {
+    question: 'Do I need a computer science degree to start a career in cybersecurity?',
+    answer:
+      'No. Many working cybersecurity professionals come from IT support, networking, software development, or entirely unrelated fields, and build the specific skills on this roadmap through self-study, labs and certifications rather than a formal degree. A degree can help with some employers, but hands-on skill — the kind this roadmap maps out — is what most hiring managers and clients actually test for.',
+  },
+  {
+    question: 'How long does it take to become a penetration tester?',
+    answer:
+      "It varies widely depending on your starting point and how much time you can dedicate, but most people who already have solid IT and networking fundamentals reach a junior penetration testing skill level within 12 to 24 months of focused, hands-on study. Skipping fundamentals to rush toward penetration testing usually backfires — see our guide on how to scope and run an authorized penetration test for what the role actually requires day to day.",
+  },
+  {
+    question: "What's the difference between a SOC analyst and a penetration tester?",
+    answer:
+      'A SOC (Security Operations Center) analyst monitors systems defensively — watching logs and alerts, triaging incidents, and responding when something looks wrong. A penetration tester works offensively and by invitation — simulating real attacks against a system the client has authorized, to find weaknesses before a real attacker does. Many cybersecurity careers move through SOC work before specializing into penetration testing, incident response, or another path.',
+  },
+  {
+    question: 'Which cybersecurity certifications are actually worth getting?',
+    answer:
+      "It depends on the stage you're at and the path you're aiming for — CompTIA Security+ and Network+ are common entry points, while OSCP is widely respected for penetration testing specifically. Our guide on which cybersecurity certifications actually raise your pay looks at sourced data on which ones are genuinely tied to higher salaries, rather than just marketing claims.",
+  },
+] as const;
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Learn with Shahid', path: '/learn/' },
+    { name: 'Roadmap', path: '/learn/roadmap/' },
+  ]),
+  faqSchema(faqs.map((f) => ({ question: f.question, answer: f.answer }))),
+].filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 
 const LEARN_API_BASE = 'https://shahidsecurity.com/learn';
 
@@ -56,10 +94,11 @@ const stages: RoadmapStage[] = (await fetchRoadmap()) ?? [];
 ---
 
 <BaseLayout
-  title="Cybersecurity Roadmap — Learn with Shahid"
-  description="A structured, level-by-level map through cybersecurity — from IT fundamentals to red team and career prep. A map, not a mandate."
+  title="Cybersecurity Roadmap 2026: Career Path From Beginner to Penetration Tester"
+  description="A free, 18-stage cybersecurity roadmap for beginners — IT fundamentals, networking, SOC analyst, vulnerability assessment, penetration testing, red team and career prep. A map, not a mandate."
   path="/learn/roadmap/"
   pageType="WebPage"
+  jsonLd={jsonLd}
 >
   <Section class="pt-12">
     <Breadcrumbs
@@ -75,6 +114,12 @@ const stages: RoadmapStage[] = (await fetchRoadmap()) ?? [];
       title="One path through cybersecurity — not the only one"
       intro="This shows one common path through cybersecurity, not the only one. Depending on your background, you may already have several of these skills, want to specialise earlier, or take a different order entirely. Prerequisites are noted where they genuinely matter; everything else is a suggestion."
     />
+    <p class="mt-4 max-w-3xl text-sm leading-relaxed text-(--color-text-muted)">
+      Whether you're starting from zero, switching careers into cybersecurity, or already working in
+      IT and want a clear path toward penetration testing, SOC analyst work, or incident response —
+      this roadmap lays out the skills in a realistic order, with free resources and courses linked
+      at every stage.
+    </p>
   </Section>
 
   <Section class="pt-0">
@@ -106,5 +151,20 @@ const stages: RoadmapStage[] = (await fetchRoadmap()) ?? [];
         </li>
       ))}
     </ol>
+  </Section>
+
+  <Section>
+    <SectionHeading
+      eyebrow="frequently asked questions"
+      title="Cybersecurity roadmap FAQ"
+    />
+    <div class="mt-10 grid gap-6 sm:grid-cols-2">
+      {faqs.map((faq) => (
+        <div class="glass-card reveal-up p-6">
+          <h3 class="font-display text-base font-semibold text-(--color-text)">{faq.question}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-(--color-text-muted)">{faq.answer}</p>
+        </div>
+      ))}
+    </div>
   </Section>
 </BaseLayout>

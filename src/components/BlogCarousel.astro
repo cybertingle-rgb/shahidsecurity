@@ -1,0 +1,173 @@
+---
+// Homepage "from the news" strip — a horizontally-scrollable row of blog
+// cards (5 visible across on a wide desktop, fewer as the viewport
+// narrows), reusing the same .glass-card RGB wash + corner-bracket
+// treatment as every other card on the site rather than inventing a new
+// visual language for this one section. Native CSS scroll-snap + a pair
+// of prev/next buttons (calling scrollBy with behavior: 'smooth') is
+// deliberately simple — no carousel library, no autoplay, since autoplay
+// on a strip of things people might actually want to click (unlike the
+// passive testimonials marquee) tends to fight the reader rather than
+// help them.
+interface CarouselPost {
+  title: string;
+  description: string;
+  href: string;
+  publishedAt: Date;
+}
+
+interface Props {
+  posts: CarouselPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+<div class="blog-carousel" data-blog-carousel>
+  <div class="blog-carousel-track" data-blog-carousel-track tabindex="0" role="group" aria-label="Recent blog posts, scrollable">
+    {posts.map((post) => (
+      <a href={post.href} class="blog-carousel-card glass-card corner-brackets reveal-up">
+        <p class="eyebrow">
+          {post.publishedAt.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' })}
+        </p>
+        <h3 class="mt-2 font-display text-base font-semibold leading-snug text-(--color-text)">
+          {post.title}
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-(--color-text-muted)">
+          {post.description}
+        </p>
+        <span class="blog-carousel-readmore">
+          Read more <span aria-hidden="true">→</span>
+        </span>
+      </a>
+    ))}
+  </div>
+  <div class="blog-carousel-controls">
+    <button type="button" class="blog-carousel-btn" data-blog-carousel-prev aria-label="Scroll to previous posts">
+      <span aria-hidden="true">←</span>
+    </button>
+    <button type="button" class="blog-carousel-btn" data-blog-carousel-next aria-label="Scroll to next posts">
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
+</div>
+
+<style>
+  .blog-carousel {
+    position: relative;
+  }
+
+  .blog-carousel-track {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    padding-bottom: 0.75rem;
+    /* Fades the edge cards slightly rather than hard-cropping them, so
+       the row reads as "more to scroll" without needing an explicit
+       scrollbar or arrow indicator to communicate that. */
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 2%, black 98%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 2%, black 98%, transparent);
+    scrollbar-width: thin;
+  }
+
+  .blog-carousel-card {
+    flex: 0 0 calc((100% - 4 * 1.25rem) / 5);
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    min-width: 15rem;
+  }
+
+  .blog-carousel-readmore {
+    margin-top: auto;
+    padding-top: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-accent-text);
+  }
+
+  .blog-carousel-controls {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+  }
+
+  .blog-carousel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border-strong);
+    background: color-mix(in oklab, var(--color-surface) 70%, transparent);
+    color: var(--color-text-muted);
+    transition:
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .blog-carousel-btn:hover {
+    border-color: var(--color-neon);
+    color: var(--color-text);
+  }
+
+  @media (max-width: 1280px) {
+    .blog-carousel-card {
+      flex-basis: calc((100% - 3 * 1.25rem) / 4);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .blog-carousel-card {
+      flex-basis: calc((100% - 2 * 1.25rem) / 3);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .blog-carousel-card {
+      flex-basis: calc((100% - 1.25rem) / 2);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .blog-carousel-card {
+      flex-basis: 85%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blog-carousel-track {
+      scroll-behavior: auto;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-blog-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-blog-carousel-track]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-blog-carousel-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-blog-carousel-next]');
+    if (!track || !prevBtn || !nextBtn) return;
+
+    // Scrolls by roughly one card's width (plus its gap) at a time,
+    // measured from the first card itself rather than a hardcoded pixel
+    // value, so it stays correct across every breakpoint's different
+    // card width set in CSS above.
+    function scrollStep(): number {
+      const firstCard = track!.querySelector<HTMLElement>('.blog-carousel-card');
+      return (firstCard?.offsetWidth ?? 280) + 20;
+    }
+
+    prevBtn.addEventListener('click', () => {
+      track!.scrollBy({ left: -scrollStep(), behavior: 'smooth' });
+    });
+    nextBtn.addEventListener('click', () => {
+      track!.scrollBy({ left: scrollStep(), behavior: 'smooth' });
+    });
+  });
+</script>

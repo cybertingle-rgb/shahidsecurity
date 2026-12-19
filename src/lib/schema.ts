@@ -8,7 +8,6 @@ export function organizationSchema() {
     '@id': `${site.url}/#organization`,
     name: site.name,
     legalName: site.legalEntity,
-    founder: { '@id': `${site.url}/about/#person` },
     url: site.url,
     logo: absoluteUrl('/brand/logo-stacked-dark-bg.png'),
     image: absoluteUrl('/brand/logo-stacked-dark-bg.png'),

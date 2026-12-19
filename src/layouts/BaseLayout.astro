@@ -4,7 +4,6 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import ThemePullCord from '@/components/ThemePullCord.astro';
 import Preloader from '@/components/Preloader.astro';
-import PageTransition from '@/components/PageTransition.astro';
 import AmbientOrbs from '@/components/AmbientOrbs.astro';
 import CinematicMotion from '@/components/CinematicMotion.astro';
 import FilmGrain from '@/components/FilmGrain.astro';
@@ -125,27 +124,19 @@ const allJsonLd = [
       })();
     </script>
     <!-- Same synchronous, before-first-paint technique as the theme
-         script above, for two session-scoped flags Preloader.astro and
-         PageTransition.astro depend on to never flash the wrong thing:
-         ss-booted (set once Preloader.astro's boot sequence actually
-         runs) means every later page this session should skip it
-         entirely rather than replaying it on every navigation, and
-         ss-rain-in (set by PageTransition.astro just before it navigates
-         away) means this page was arrived at mid-transition and should
-         start already covered by that same falling-digits overlay
-         instead of flashing its real content first. -->
+         script above, for a session-scoped flag Preloader.astro depends
+         on to never flash the wrong thing: ss-booted (set once
+         Preloader.astro's boot sequence actually runs) means every later
+         page this session should skip it entirely rather than replaying
+         it on every navigation. -->
     <script is:inline>
       (function () {
         try {
           if (sessionStorage.getItem('ss-booted')) {
             document.documentElement.classList.add('ss-returning');
           }
-          if (sessionStorage.getItem('ss-rain-in')) {
-            sessionStorage.removeItem('ss-rain-in');
-            document.documentElement.classList.add('ss-rain-incoming');
-          }
         } catch (e) {
-          /* storage blocked — both features simply behave as a first visit */
+          /* storage blocked — the preloader simply behaves as a first visit */
         }
       })();
     </script>
@@ -194,7 +185,6 @@ const allJsonLd = [
   </head>
   <body>
     <Preloader />
-    <PageTransition />
     <AmbientOrbs />
     <FilmGrain />
     <CinematicMotion />
