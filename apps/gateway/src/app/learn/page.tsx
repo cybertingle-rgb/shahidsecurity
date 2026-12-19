@@ -72,13 +72,16 @@ export default async function HomePage() {
           this content on desktop widths — lg:pl-28 reserves a gutter so its
           hover-expanded pills never sit on top of the heading/cards. */}
       <div className="lg:pl-28">
-      {/* Hero */}
-      <section className="relative z-10 px-6 py-16 text-center">
+      {/* Hero — tightened from py-16 to py-10 (per owner-directed "compact"
+          redesign): the doodle background and nav above it already carry
+          visual weight, so a tall hero just pushed real content (courses,
+          pricing) further below the fold without adding anything itself. */}
+      <section className="relative z-10 px-6 py-10 text-center">
         <h1 className="mx-auto max-w-2xl bg-gradient-to-r from-text to-neon-soft bg-clip-text text-3xl font-semibold text-transparent sm:text-4xl">
           Build Your Skills. Secure Your Future.
         </h1>
-        <p className="mx-auto mt-4 max-w-xl text-text-muted">Learn cybersecurity through structured courses, practical exercises and expert-guided learning.</p>
-        <div className="mt-6 flex justify-center gap-4">
+        <p className="mx-auto mt-3 max-w-xl text-text-muted">Learn cybersecurity through structured courses, practical exercises and expert-guided learning.</p>
+        <div className="mt-5 flex justify-center gap-4">
           <Link href="/courses" className="rounded-md bg-neon px-5 py-2.5 font-medium text-bg">
             Browse Courses
           </Link>
@@ -88,10 +91,16 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Two pathways: structured courses, or instructor-led Personal Training */}
-      <section className="relative z-10 px-6 py-4">
-        <div className="mx-auto grid max-w-4xl gap-6 sm:grid-cols-2">
-          <div className="rounded-xl border border-border bg-bg-elevated/40 p-6">
+      {/* Two pathways: structured courses, or instructor-led Personal
+          Training. rounded-lg (not rounded-xl) + border + border-border is
+          the exact selector globals.css hooks its "3D card" hover lift/glow
+          onto — matching it here, rather than the near-identical rounded-xl
+          that silently opted these cards out of it, is what actually makes
+          this page feel consistent with the rest of the app (dashboard,
+          admin) instead of visually bolted on. */}
+      <section className="relative z-10 px-6 py-3">
+        <div className="mx-auto grid max-w-4xl gap-5 sm:grid-cols-2">
+          <div className="rounded-lg border border-border bg-bg-elevated/40 p-5">
             <p className="text-xs font-medium text-neon">Structured learning</p>
             <h3 className="mt-1 text-lg font-semibold">Explore Courses</h3>
             <p className="mt-2 text-sm text-text-muted">Self-paced, structured cybersecurity courses — free and paid, with lessons, quizzes, and progress tracking.</p>
@@ -99,12 +108,12 @@ export default async function HomePage() {
               Browse Courses
             </Link>
           </div>
-          <div className="overflow-hidden rounded-xl border border-border bg-bg-elevated/40">
+          <div className="overflow-hidden rounded-lg border border-border bg-bg-elevated/40">
             {personalTrainingProduct.thumbnailUrl && (
               // eslint-disable-next-line @next/next/no-img-element -- admin-entered external URL, not a static/optimizable asset
               <img src={resolveMediaUrl(personalTrainingProduct.thumbnailUrl)} alt="Personal Training" className="aspect-video w-full object-cover" />
             )}
-            <div className="p-6">
+            <div className="p-5">
             <p className="text-xs font-medium text-neon">Tailored to you</p>
             <h3 className="mt-1 text-lg font-semibold">Personal Training</h3>
             <p className="mt-2 text-sm text-text-muted">
@@ -120,12 +129,12 @@ export default async function HomePage() {
       </section>
 
       {/* Browse courses */}
-      <section className="relative z-10 px-6 py-12">
+      <section className="relative z-10 px-6 py-9">
         <h2 className="text-2xl font-semibold">Explore Our Courses</h2>
         <p className="mt-1 text-text-muted">Real courses, built and maintained by a working security consultant — not a generic catalog.</p>
 
         {categories.length > 0 && (
-          <div className="mt-6 flex flex-wrap gap-2 border-b border-border pb-4">
+          <div className="mt-5 flex flex-wrap gap-2 border-b border-border pb-4">
             {categories.map((c) => (
               <span key={c} className="rounded-full border border-border-strong px-3 py-1 text-xs text-text-muted">
                 {c}
@@ -135,16 +144,16 @@ export default async function HomePage() {
         )}
 
         {coursesWithAccess.length === 0 ? (
-          <p className="mt-8 text-text-muted">No courses published yet — check back soon.</p>
+          <p className="mt-6 text-text-muted">No courses published yet — check back soon.</p>
         ) : (
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {coursesWithAccess.map(({ course, access }) => (
               <CourseCard key={course.id} course={course} access={access} />
             ))}
           </div>
         )}
 
-        <div className="mt-8 text-center">
+        <div className="mt-6 text-center">
           <Link href="/courses" className="text-sm font-medium text-neon hover:underline">
             View all courses →
           </Link>
@@ -153,9 +162,9 @@ export default async function HomePage() {
 
       {/* Featured */}
       {featuredWithAccess.length > 0 && (
-        <section className="relative z-10 px-6 py-12">
+        <section className="relative z-10 px-6 py-9">
           <h2 className="text-2xl font-semibold">Featured Courses</h2>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {featuredWithAccess.map(({ course, access }) => (
               <CourseCard key={course.id} course={course} access={access} />
             ))}
@@ -163,20 +172,22 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Memberships — every active plan, cheapest first, each with its thumbnail */}
+      {/* Memberships — every active plan, cheapest first, each with its thumbnail.
+          rounded-lg, not rounded-xl, for the same "3D card" hover-lift reason
+          noted on the pathway cards above. */}
       {memberships.length > 0 && (
-        <section className="relative z-10 px-6 py-12">
+        <section className="relative z-10 px-6 py-9">
           <h2 className="text-center text-2xl font-semibold">Memberships</h2>
-          <div className={`mx-auto mt-6 grid max-w-4xl gap-6 ${memberships.length > 1 ? 'sm:grid-cols-2' : 'max-w-lg'}`}>
+          <div className={`mx-auto mt-5 grid max-w-4xl gap-5 ${memberships.length > 1 ? 'sm:grid-cols-2' : 'max-w-lg'}`}>
             {memberships.map((m) => (
-              <div key={m.id} className="flex flex-col overflow-hidden rounded-xl border border-border bg-bg-elevated/70">
+              <div key={m.id} className="flex flex-col overflow-hidden rounded-lg border border-border bg-bg-elevated/70">
                 {m.thumbnailUrl && (
                   <img src={resolveMediaUrl(m.thumbnailUrl)} alt={m.name} className="aspect-[16/10] w-full object-cover" />
                 )}
-                <div className="flex flex-1 flex-col p-6 text-center">
+                <div className="flex flex-1 flex-col p-5 text-center">
                   <h3 className="text-xl font-semibold">{m.name}</h3>
                   {m.description && <p className="mt-2 line-clamp-4 whitespace-pre-line text-sm text-text-muted">{m.description}</p>}
-                  <p className="mt-4 text-lg font-medium text-neon">{formatAmount(m.price.amount, m.price.currencyCode)}</p>
+                  <p className="mt-3 text-lg font-medium text-neon">{formatAmount(m.price.amount, m.price.currencyCode)}</p>
                   <div className="mt-auto pt-4">
                     <Link href={user ? `/dashboard/checkout/${m.id}` : '/register'} className="inline-block rounded-md bg-neon px-5 py-2.5 font-medium text-bg">
                       {user ? 'Get this plan' : 'Get started'}
@@ -189,14 +200,30 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* FAQ */}
-      <section className="relative z-10 mx-auto max-w-2xl px-6 py-12">
+      {/* FAQ — a single bordered panel with internal divide-y dividers
+          (matching the main Astro site's FAQ.astro pattern) instead of each
+          question being its own separate bordered pill: considerably more
+          compact for the same content, and a rotating chevron (pure CSS,
+          via details[open]) replaces the plain always-static text so an
+          open item is still visually obvious at a glance. */}
+      <section className="relative z-10 mx-auto max-w-2xl px-6 py-9">
         <h2 className="text-2xl font-semibold">Frequently Asked Questions</h2>
-        <div className="mt-6 space-y-4">
+        <div className="mt-5 divide-y divide-border rounded-lg border border-border">
           {FAQ_ITEMS.map((item) => (
-            <details key={item.question} className="rounded-lg border border-border p-4">
-              <summary className="cursor-pointer font-medium">{item.question}</summary>
-              <p className="mt-2 text-sm text-text-muted">{item.answer}</p>
+            <details key={item.question} className="group px-4 py-3.5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium marker:content-none">
+                {item.question}
+                <svg
+                  viewBox="0 0 16 16"
+                  width="14"
+                  height="14"
+                  aria-hidden="true"
+                  className="shrink-0 text-text-muted transition-transform duration-200 group-open:rotate-180"
+                >
+                  <path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                </svg>
+              </summary>
+              <p className="mt-2.5 text-sm text-text-muted">{item.answer}</p>
             </details>
           ))}
         </div>
