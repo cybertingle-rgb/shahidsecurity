@@ -13,7 +13,34 @@ import Testimonials from '@/components/Testimonials.astro';
 import StudentLaptopArt from '@/components/StudentLaptopArt.astro';
 import WorkspaceArt from '@/components/WorkspaceArt.astro';
 import BlogCarousel from '@/components/BlogCarousel.astro';
+import FAQ from '@/components/FAQ.astro';
 import { getCollection } from 'astro:content';
+import { faqSchema } from '@/lib/schema';
+
+const homeFaqs = [
+  {
+    q: 'What does a cybersecurity consultant actually do?',
+    a: 'A cybersecurity consultant finds the weaknesses in your systems before attackers do — through penetration testing, vulnerability assessments and security audits — then helps you fix them in a way your team can actually act on. It also covers ongoing work: compliance readiness, incident response when something goes wrong, and monitoring to catch issues early.',
+  },
+  {
+    q: 'How do I know if my business needs a security audit?',
+    a: "If you've never had one, that's usually the answer on its own — most businesses carry exposure (an old plugin, an open port, a leaked credential) nobody has looked for yet. Clear triggers include a client security questionnaire you can't confidently answer, handling payment or personal data, launching a new website or application, or preparing for a compliance framework like ISO 27001 or GDPR.",
+  },
+  {
+    q: 'Do you work with businesses outside Pakistan?',
+    a: 'Yes — Shahid Security works with clients worldwide, remotely. Engagements are scoped, authorised and delivered the same way regardless of location, with communication in English by default.',
+  },
+  {
+    q: 'What is the difference between a vulnerability assessment and a penetration test?',
+    a: 'A vulnerability assessment scans and reviews your systems to find and prioritise weaknesses; a penetration test goes further and actively, safely exploits them the way a real attacker would, to confirm what is genuinely at risk. Many businesses start with an assessment, then move to a full penetration test for their most exposed, customer-facing systems.',
+  },
+  {
+    q: 'How quickly can you start a security engagement?',
+    a: "It depends on scope and current workload, but most engagements start within one to two weeks of a signed proposal and NDA. An active incident — something being actively exploited right now — is prioritised for same-day contact; see our incident response service for that.",
+  },
+] as const;
+
+const homeFaqJsonLd = faqSchema(homeFaqs.map((f) => ({ question: f.q, answer: f.a })));
 
 // A fresh random sample on every build (not every page view — this is a
 // static site, so "random" here means "changes next time the site
@@ -115,6 +142,7 @@ const trustItems = [
   path="/"
   isHome
   ogImage="/og/home.png"
+  jsonLd={homeFaqJsonLd ? [homeFaqJsonLd] : []}
 >
   <ScanDivider />
 
@@ -334,6 +362,15 @@ const trustItems = [
       </Section>
     </>
   )}
+
+  <ScanDivider />
+
+  <Section>
+    <SectionHeading eyebrow="FREQUENTLY ASKED QUESTIONS" title="Common questions, answered honestly" />
+    <div class="mx-auto mt-10 max-w-3xl">
+      <FAQ items={homeFaqs.map((f) => ({ q: f.q, a: f.a }))} />
+    </div>
+  </Section>
 
   <Section>
     <CTABand
