@@ -1,0 +1,60 @@
+---
+title: "The Redis Breach Wasn't Really About GitHub Tokens — It Was About What Those Tokens Led To"
+description: "A compromised test-results service led to stolen GitHub tokens, malicious workflows across 9 public repos, and 8.4 MB of backup data from 26 customer databases. Redis still won't say if its signing key is clean."
+publishedAt: 2026-12-21
+tags: ['supply-chain-security', 'devops-security', 'secrets-management', 'cicd-security']
+author: Shahid Iqbal
+relatedService: incident-response
+relatedPosts: ['hashicorp-github-breach-signing-keys-stolen', 'jetbrains-teamcity-cve-2026-136858-build-agent-hijack', 'secrets-management-api-keys-credentials-guide']
+faqs:
+  - q: Is this the same kind of incident as HashiCorp's GitHub breach covered on this blog before?
+    a: "The mechanism rhymes — a compromised credential led to malicious GitHub workflow pushes and a question mark over signing-key integrity — but the actual impact is different. HashiCorp's incident centered on stolen release-signing keys and registry tokens. Redis's incident additionally exposed 8.4 MB of real backup data from 26 customer databases, which is a direct customer-data impact HashiCorp's case didn't have. Treat them as two separate lessons in the same category, not the same story twice."
+  - q: Does this mean every Redis package or container image I've pulled recently could be tampered with?
+    a: "Redis says it found no evidence of tampering in distributed packages or container images as of its latest update — but that's an ongoing-investigation finding, not a closed case, and whether the signing key itself was stolen is genuinely disputed across different reports as of this writing. If you run Redis in production, the practical move is to watch for Redis's own follow-up advisories rather than assume either the best or worst case from early reporting."
+  - q: "We don't run open-source infrastructure projects like Redis — why does this matter to us?"
+    a: "Because the attack chain that got in didn't start with Redis's core product at all — it started with a third-party test-results service Redis used, and a compromised access key for stored credentials. That's the same shape of risk any business carries: a tool several steps removed from your main product, holding credentials that unlock more than anyone budgeted security attention for. The specific vendor changes; the pattern doesn't."
+draft: false
+---
+
+When a widely-used open-source project discloses a breach, the instinct is to ask "is the software itself compromised?" With Redis's December 2026 incident, that's the right question, but it's not the one with a clean answer yet — and the more immediate fact is that real customer data was taken along the way.
+
+## How the attacker actually got in
+
+The intrusion began on **December 13, 2026**, through a service Redis uses for test results — not Redis's core infrastructure, but a supporting tool in its development pipeline. The attacker used a compromised access key tied to that service to reach stored credentials. The next day, the attacker escalated: using **stolen GitHub tokens**, they pushed malicious workflows into **nine public repositories**, including projects that feed into Redis 8 and Redis Stack.
+
+This is a chain worth tracing carefully, because each link is individually mundane and collectively serious: a third-party test service → a compromised access key → stored credentials → stolen GitHub tokens → malicious workflow pushes into public-facing repositories. None of those steps requires a novel technique. The danger is in how far a single compromised key at the start of that chain can travel by the end of it.
+
+## What was actually taken: 8.4 MB from 26 customer databases
+
+Redis confirmed the attacker retrieved **8.4 MB of backup data from 26 entry-level customer databases** — databases purchased through third-party services and stored in Redis-managed storage. Redis states no production databases or services were affected, and no other customer backups beyond those 26 were exposed. That's a meaningfully contained blast radius compared to what a compromise reaching into live production systems would have looked like, and Redis deserves credit for a specific, bounded number rather than a vague "an investigation is ongoing" non-answer.
+
+## The question Redis hasn't fully answered: was the signing key itself compromised?
+
+This is where reporting on the incident genuinely diverges, and it's worth stating plainly rather than picking a side. Some outlets report that Redis's APT signing key was stolen in the breach. Other coverage states Redis has stayed silent on whether the signing key specifically left its systems. Redis's own position is that it has found **no evidence of tampering** in distributed packages or container images **so far** — a statement that's reassuring as far as it goes, but explicitly describes an ongoing finding, not a closed investigation. If you run Redis in any production capacity, the honest status right now is: no confirmed tampering found yet, genuine uncertainty about what was taken, and good reason to watch for Redis's own follow-up advisories rather than relax based on the most optimistic available summary.
+
+## Redis's response: revoke, disable, and move signing out of GitHub Actions entirely
+
+Redis's remediation moved fast and addressed the actual root cause, not just the symptom. GitHub tokens were revoked on December 14. GitHub Actions were disabled across **208 repositories** by December 15 — a notably broad precaution, well beyond just the nine repos with confirmed malicious pushes. Most significantly, Redis replaced its Open Source signing key entirely, generating separate APT and RPM signing keys **inside AWS KMS**, removing private signing keys from GitHub Actions' reach altogether going forward.
+
+That last move is the architectural lesson worth taking seriously even if you've never touched Redis's codebase: a signing key that a CI/CD pipeline can access is a signing key that a compromised pipeline can steal. Moving key material into a dedicated key-management service, out of reach of the build system itself, closes exactly the class of risk this incident exploited.
+
+## The lesson that applies well outside open-source maintenance
+
+Most businesses reading this aren't maintaining a widely-distributed open-source package. The pattern still applies directly: **the system that got breached first wasn't the "important" one.** It was a test-results tool — a supporting service, the kind of thing that gets set up once, works, and never gets revisited in a security review because nobody thinks of it as holding anything sensitive. That's exactly the profile of system this incident shows can become the first domino.
+
+- **Inventory the supporting tools in your development pipeline**, not just your production infrastructure — test services, CI runners, internal dashboards. Ask specifically what credentials each one can reach.
+- **Check where your own signing keys, release credentials, or deployment secrets actually live.** If a CI/CD pipeline can read them directly, a compromised pipeline can steal them — the same lesson Redis's AWS KMS move reflects.
+- **Don't assume "no evidence of tampering" means "confirmed clean."** It's an honest interim finding, not a guarantee — know the difference when you're the one reporting status to your own leadership or customers during an incident.
+- **If you use Redis in production, watch for Redis's own follow-up communications** on the signing-key question specifically, rather than relying on secondhand summaries that disagree with each other.
+
+## Key takeaways
+
+The headline risk in a supply-chain incident like this is rarely the system everyone already watches closely. It's the quieter supporting tool that holds more access than its importance to the business would suggest — and the fix, as Redis's own remediation shows, is architectural: get sensitive credentials out of reach of the systems most likely to be compromised first.
+
+Shahid Security's [Incident Response](/services/incident-response/) service helps map exactly this kind of credential-reach risk across a development pipeline before an incident like this one forces the question.
+
+**Do you know which of your own supporting tools could reach your most sensitive credentials?** [Book a free consultation](/book/) and find out.
+
+---
+
+Sources: [BleepingComputer — Redis suffers security breach exposing customer database backups](https://www.bleepingcomputer.com/news/security/redis-suffers-security-breach-exposing-customer-database-backups/), [Cybersecurity News — Redis Development Systems Breached](https://cybersecuritynews.com/redis-development-systems-breached/), [MLQ.ai — Redis confirms GitHub token breach, 8.4 MB taken from 26 customer databases as signing keys rotate](https://mlq.ai/news/redis-confirms-github-token-breach-84-mb-taken-from-26-customer-databases-as-signing-keys-rotate/), [SailPoint — Redis Breach: Stolen Credentials](https://www.sailpoint.com/blog/redis-breach-stolen-credentials).

@@ -1,0 +1,57 @@
+---
+title: "₹92.5 Crore Stolen From Bank of Maharashtra by Bypassing the One Control Built to Stop Exactly This"
+description: "Fraudsters tampered with Bank of Maharashtra's maker-checker approval system and OTP controls, moving over ₹92 crore through accounts linked to the BCCI and a state road-development scheme."
+publishedAt: 2026-12-21
+tags: ['financial-security', 'fraud', 'incident-response', 'identity-access-management']
+author: Shahid Iqbal
+relatedService: incident-response
+relatedPosts: ['cybersecurity-financial-crime-control-2026', 'identity-access-management-least-privilege-guide', 'ai-automated-invoice-payment-fraud-guide']
+faqs:
+  - q: What is a "maker-checker" system, and why does it matter that this one was bypassed?
+    a: "Maker-checker (also called dual control) is a standard banking and finance control where one person initiates a transaction (the maker) and a different person must independently approve it (the checker) before it executes. It exists specifically to prevent a single compromised account, or a single insider, from moving money alone. Pune Police say fraudsters tampered with this exact system at Bank of Maharashtra — which means the control that's supposed to be the last line of defense against unauthorized transfers was itself the thing that failed."
+  - q: Does this mean OTP-based verification can't be trusted?
+    a: "It means OTP alone, without additional controls, can be defeated by a sufficiently capable attacker — which has been demonstrated repeatedly across different incidents, not just this one. OTP is a meaningful barrier against casual fraud, but a dedicated attacker targeting high-value corporate accounts treats it as one obstacle to work around, not a stopping point. The practical lesson is to layer additional controls around high-value transfers — transaction limits, out-of-band confirmation, anomaly detection — rather than relying on any single verification step."
+  - q: "This happened at a major bank with presumably strong security — what can a smaller business actually learn from it?"
+    a: "The specific lesson isn't about the bank's budget, it's about the control that failed. Any business with a dual-approval process for payments, payroll, or vendor transfers should ask the same question this incident raises: has anyone actually tested whether that approval step can be bypassed, or has it just been assumed to work because it's in the process document? A maker-checker control that's never been adversarially tested is a control you're hoping works, not one you know works."
+draft: false
+---
+
+Dual-approval controls exist precisely because a single point of failure in a payment system is too dangerous to accept. Bank of Maharashtra had one. Pune Police say fraudsters found a way through it anyway, moving over **₹92.5 crore** (roughly $11 million USD) out of corporate accounts between December 14 and 17, 2026.
+
+## What Pune Police say actually happened
+
+According to Pune Police Commissioner Amitesh Kumar, fraudsters tampered with the bank's **maker-checker approval system** and its **OTP verification controls** to reach and move funds from corporate accounts. The exact figure cited is **₹92,54,71,502**. An FIR (First Information Report) was filed on December 19, and the fraud window is reported as December 14–17.
+
+Two named accounts give a sense of what kind of money was actually moving through this system: roughly **₹3.5 crore** came from an account linked to the **Board of Control for Cricket in India (BCCI)**, and roughly **₹88 crore** came from an account tied to the **Chief Minister Gram Sadak Yojana**, a Maharashtra state road-development scheme. These aren't small-business checking accounts — they're high-volume institutional and government-linked accounts, which is itself a reason the maker-checker control existed in the first place.
+
+## The reported scale: a discrepancy worth noting honestly
+
+Different reports give different figures for how widely the stolen funds were distributed: one source reports **1,113 transactions spread across 57 banks**, another reports funds traced across roughly **11,000 recipient accounts**. These numbers aren't necessarily contradictory — one may describe the transaction count moving the money out, the other the eventual network of accounts the funds were dispersed into, which is a common money-laundering pattern for large fraud proceeds. But as of this writing, the two figures haven't been reconciled in public reporting, and no arrests or fund-recovery figures have been confirmed yet. Worth tracking as the investigation develops rather than treating either number as the final word.
+
+## Why "the control exists" isn't the same as "the control works"
+
+The specific detail that makes this incident worth a business owner's attention — regardless of whether you bank with Bank of Maharashtra or operate anywhere near its scale — is that the failure wasn't a missing control. Maker-checker approval and OTP verification were both in place. They were tampered with, which implies the attackers found a way to manipulate or bypass the control itself, not simply that the bank forgot to turn a safeguard on.
+
+This is a meaningfully different, and more uncomfortable, failure mode than "we didn't have dual approval." A control that exists on paper and in the process documentation, but that's never been adversarially tested — by an internal red team, an external pentester, or even a structured internal review asking "how would someone actually get around this?" — is a control you're trusting, not one you've verified.
+
+## What this means if your business relies on any approval-based control
+
+Most businesses reading this don't run a bank, but plenty run a maker-checker-style process for something: dual sign-off on large payments, two-person approval for payroll changes, a required second reviewer before a vendor gets added to the payment system. The uncomfortable question this incident raises for all of them is the same: has that control ever actually been tested against someone trying to get around it, or has it only ever been tested against someone following the process as intended?
+
+- **Identify every dual-approval or OTP-gated control your business actually relies on** for payments, vendor changes, or payroll — not just the ones documented in a policy, the ones genuinely enforced in the systems people use.
+- **Ask whether that control has ever been adversarially tested**, specifically for ways to bypass or tamper with the approval step itself, not just whether the happy path works.
+- **Layer additional controls around high-value transfers specifically** — transaction limits, anomaly detection on unusual transfer patterns, out-of-band confirmation for anything above a threshold — rather than relying on a single approval gate, however well-designed it seems.
+- **Review who can modify the approval workflow itself**, not just who can approve transactions within it. A maker-checker system that someone can quietly reconfigure is only as strong as the controls protecting the configuration.
+- **If you operate in India or work with Indian financial institutions**, watch for RBI guidance that may follow an incident of this scale and size involving named institutional accounts.
+
+## Key takeaways
+
+A ₹92.5 crore fraud that moved through a system specifically designed to prevent exactly that kind of unauthorized transfer is a reminder that having a control and having a *tested* control are different claims. The maker-checker system at Bank of Maharashtra wasn't absent — it was apparently defeated, which is the harder problem to guard against and the one worth asking about your own approval processes before an incident forces the question.
+
+Shahid Security's [Incident Response](/services/incident-response/) service includes testing exactly this category of approval-workflow control — not just confirming it exists, but checking whether it actually holds up against someone trying to get around it.
+
+**Has your dual-approval process for payments ever actually been tested against someone trying to bypass it?** [Book a free consultation](/book/) and find out before an attacker does it for you.
+
+---
+
+Sources: [Millennium Post — Cyber Attack on Bank of Maharashtra: Rs 92.5 Crores Siphoned Off, OTP System Hacked](https://www.millenniumpost.in/big-stories/cyber-attack-on-bank-of-maharashtra-rs-925-crores-siphoned-off-otp-system-hacked-687634), [Herald Goa — ₹92.5 Crore Bank of Maharashtra Breach Traced Across 11,000 Accounts, FIR Filed](https://www.heraldgoa.in/globe-nation/%E2%82%B992-5-crore-bank-of-maharashtra-breach-traced-across-11000-accounts-fir-filed/499549/).

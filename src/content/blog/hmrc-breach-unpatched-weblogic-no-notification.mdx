@@ -1,0 +1,56 @@
+---
+title: "HMRC Got Breached Through a Flaw Patched Years Earlier — and Still Won't Notify the 8.5 Million People Affected"
+description: "The UK's ICO reprimanded HMRC over a breach tracing back to an unpatched Oracle WebLogic flaw. HMRC says it won't notify the 8.5 million affected people, and the ICO agrees that's not legally required."
+publishedAt: 2026-12-21
+tags: ['vulnerability-management', 'patch-management', 'compliance', 'data-privacy']
+author: Shahid Iqbal
+relatedService: vulnerability-assessment
+relatedPosts: ['cisa-kev-rejetto-hfs-typo3-forgotten-software-risk', 'patch-management-cisa-kev-guide', 'vulnerability-prioritization-real-world-risk']
+faqs:
+  - q: Why wasn't HMRC required to notify the 8.5 million people affected?
+    a: "Under UK data protection law, notifying affected individuals directly is required specifically when a breach is likely to result in a high risk to their rights and freedoms — not for every confirmed breach. HMRC assessed the exposed data (call-center contact records — names, addresses, and when people contacted the agency) as low-risk, and the ICO's reprimand did not conclude that individual notification was legally required. The reprimand covers HMRC's security failures, not a notification failure — those are two separate legal questions, and this case answers them differently."
+  - q: How was a six-year-old vulnerability still exploitable inside a major government agency?
+    a: "The honest answer is that it wasn't novel or complex — it was a known flaw in Oracle WebLogic that simply hadn't been patched, reportedly for years. This is a common and unglamorous root cause behind serious breaches generally: not a zero-day nobody could have anticipated, but a known, patchable vulnerability that sat exposed because patching it never became anyone's clear, tracked responsibility."
+  - q: What should a business take from a case this large and government-specific?
+    a: "The scale is government-specific; the root cause isn't. An unpatched, years-old vulnerability sitting in a system nobody's actively tracking is exactly the kind of gap that exists in plenty of smaller organizations too — the difference is usually that a breach of that gap doesn't make national news. The practical takeaway is the same at any size: know which systems haven't been actively patched in longer than you'd be comfortable explaining to a regulator, and fix that gap before something forces the question."
+draft: false
+---
+
+Some breaches get discovered through sophisticated detection. Others sit for years because a known, patchable flaw never made it onto anyone's list. HMRC's case, which the UK's Information Commissioner's Office (ICO) formally addressed on December 18, 2026, is the second kind — and it comes with a genuinely counter-intuitive postscript: HMRC isn't notifying the roughly 8.5 million people whose data was exposed, and the regulator agrees it doesn't have to.
+
+## The root cause: a years-old, unpatched Oracle WebLogic flaw
+
+The breach traces back to an **unpatched Oracle WebLogic vulnerability**, identified in reporting as **CVE-2017-10271** — a flaw that had been publicly known and patchable for years before attackers exploited it against HMRC's systems. This is worth sitting with: the vulnerability wasn't a sophisticated zero-day that caught even well-defended organizations off guard. It was a known issue with an available fix that, for reasons the public record doesn't fully explain, remained unpatched inside one of the UK's largest government agencies.
+
+What was taken: HMRC call-center records — names, addresses, and the dates and times people contacted the agency. Not financial account details or tax records directly, but contact metadata tied to a genuinely enormous number of people.
+
+## How long this sat undetected
+
+The UK's National Cyber Security Centre alerted HMRC to the compromise in **January 2024** — reportedly around three months after the attackers' last recorded activity, meaning the intrusion had already run its course before detection even began. Different sources give slightly different windows for both the overall violation period (roughly 2018–2024 in one account, May 2018 through December 2024 in another) and the specific intrusion dates (September–October 2023 in one source, August 2023 in another). Rather than picking one figure to state with false precision, the honest summary is: a known flaw sat unpatched for years, an intrusion using it ran for roughly a month or two, and detection came months after the attackers had already finished.
+
+## The part of this story that should genuinely surprise you: no notification
+
+The ICO's reprimand states the breach "could have been avoided" — a direct, unambiguous finding against HMRC's security practices. And yet HMRC has said it will **not** notify the 8.5 million affected individuals, judging the exposed data as low-risk and requiring no action on their part. Critically, this isn't HMRC unilaterally deciding to skip an obligation — the ICO's own position is that individual notification was **not legally required** in this case.
+
+This is a genuinely useful distinction for any business handling personal data to internalize, because it's easy to conflate "a breach happened and a regulator confirmed it" with "affected people must be told." Under data protection law generally (UK GDPR included), those are separate legal tests. A security failure can be real, serious, and formally reprimanded, while the specific data exposed still falls below the threshold that triggers mandatory individual notification. Knowing which test applies — and being able to document your own risk assessment of what was actually exposed — is part of handling a breach correctly, not a way of avoiding accountability for one.
+
+## Why this isn't just a government-scale story
+
+It's tempting to read an 8.5-million-person breach at a national tax authority as categorically different from what a smaller business needs to worry about. The scale is different. The underlying failure mode isn't. Every organization running web-facing infrastructure has some version of HMRC's problem: a system running software that hasn't been actively, trackedly patched in a while, quietly outside whoever's current patch-management attention, because it's not the system anyone thinks about day to day.
+
+- **Inventory systems by last-patched date, not by how important you assume they are.** The system that gets breached is rarely the one everyone's actively watching — it's the one that fell off the list.
+- **Know the difference between "we patch things" and "we track what's unpatched and for how long."** The second is the actual control; the first is an intention.
+- **If you handle personal data, understand your jurisdiction's actual notification threshold**, not just the general rule that "a breach means we have to tell people." Document your own risk assessment of what was exposed — that assessment is what a regulator will actually evaluate, as HMRC's case shows.
+- **A multi-year-old CVE with a known patch, still unpatched, is the profile to actively hunt for in your own environment** — not the novel threat, the unglamorous backlog item nobody owns.
+
+## Key takeaways
+
+HMRC's case is a reminder that the most damaging breaches are rarely the ones built on sophisticated new techniques — they're the ones built on a known fix nobody applied for years. It's also a reminder that "breach occurred" and "individuals must be notified" are two separate legal questions, and knowing which applies to your own data matters as much as preventing the breach in the first place.
+
+Shahid Security's [Vulnerability Assessment](/services/vulnerability-assessment/) service exists specifically to find the systems that have quietly fallen off your patch-management radar before a years-old CVE becomes a years-old breach.
+
+**Do you actually know which systems in your environment haven't been patched recently, or just assume someone's handling it?** [Book a free consultation](/book/) and get a straight answer.
+
+---
+
+Sources: [The Record — British tax agency hacked and never told victims](https://therecord.media/british-tax-agency-hacked-and-never-told-victims), [BreachNews — HMRC Data Breach: 8.5 Million Affected, ICO Reprimand Issued](https://breachnews.com/breaches/hmrc-data-breach-8-5-million-ico-reprimand/).
