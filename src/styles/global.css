@@ -72,6 +72,15 @@
   --glass-shadow: rgba(5, 4, 14, 0.65);
   --glass-shadow-hover: rgba(5, 4, 14, 0.72);
 
+  /* VenomTendrils.astro — the liquid tendrils that reach out of a .btn
+     toward a nearby cursor. Dark/near-black "venom" in this (dark) theme,
+     per explicit direction; a thin highlight dot on each droplet's tip
+     keeps it reading as a glossy 3D bead rather than a flat silhouette
+     even against this theme's already-near-black page. */
+  --venom-color: #040308;
+  --venom-highlight: rgba(255, 255, 255, 0.18);
+  --venom-shadow: rgba(0, 0, 0, 0.6);
+
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -130,6 +139,14 @@
     --glass-glow-hover: rgba(121, 86, 232, 0.2);
     --glass-shadow: rgba(80, 60, 120, 0.18);
     --glass-shadow-hover: rgba(80, 60, 120, 0.26);
+
+    /* VenomTendrils.astro — white venom in this (light) theme, per
+       explicit direction; a faint dark highlight dot (inverted from dark
+       mode's light one) keeps the droplet reading as glossy rather than
+       a flat white blob against this theme's pale page. */
+    --venom-color: #ffffff;
+    --venom-highlight: rgba(20, 12, 36, 0.12);
+    --venom-shadow: rgba(80, 60, 120, 0.32);
 
     /* Readable-accent overrides — a deeper-saturated version of the same
        violet/magenta hues (not the lighter dark-mode values), so text
