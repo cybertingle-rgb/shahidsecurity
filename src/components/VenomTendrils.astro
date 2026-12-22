@@ -1,337 +1,475 @@
 ---
-// Liquid "venom" tendrils that reach out of every .btn toward a nearby
-// cursor, per explicit reference image (a pill button with dark tendrils
-// emerging from it, bending to follow the pointer). Rendered as a single
-// fixed, full-viewport SVG overlay rather than per-button markup, because
-// .btn has `overflow: hidden` (for its own droplet-glare/scan-sweep
-// pseudo-elements) and the tendrils need to extend well outside that box.
-// Color flips with the theme via --venom-color/--venom-highlight/
-// --venom-shadow (see global.css's dark-default and
-// :root[data-theme='light'] blocks) — dark venom in dark mode, white
-// venom in light mode, per explicit direction.
+// Venom strands that grow out of every .btn and stretch toward the cursor.
+// Each strand is one continuous tapered shape whose thick end is planted in
+// the button's rim, so it cannot come apart from the button however far or
+// fast the tip moves. With no cursor nearby the strands stay visible as short
+// writhing roots.
 //
-// Pure SVG-attribute animation (cx/cy/r/opacity via setAttribute), never
-// the `style` attribute or el.style: this project's CSP has no
-// 'unsafe-inline' for style-src-attr (see ThemePullCord.astro's and
-// UIEffects.astro's comments on the same constraint).
+// Drawn in fixed overlays because .btn clips its own children. There are two:
+// strands of page buttons must pass under the fixed header, strands of the
+// header's own buttons must pass over it.
+//
+// Only SVG attributes are animated, never `style`: the site's CSP blocks
+// inline style attributes.
 ---
 
-<svg id="venom-layer" aria-hidden="true" focusable="false">
-  <defs>
-    <!-- Classic "goo" filter (blur + alpha-threshold via feColorMatrix)
-         so the per-segment circles below melt into one continuous liquid
-         tendril instead of reading as a string of discrete dots. feComposite
-         "atop" re-applies the original (unblurred) SourceGraphic over the
-         gooey alpha mask, which is what keeps each circle's own fill
-         (the highlight dot included) crisp rather than blurring the color
-         along with the shape. -->
-    <filter id="venom-goo" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="venom-blur" />
-      <feColorMatrix
-        in="venom-blur"
-        mode="matrix"
-        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"
-        result="venom-goo-alpha"
-      />
-      <feComposite in="SourceGraphic" in2="venom-goo-alpha" operator="atop" />
-    </filter>
-  </defs>
-  <g id="venom-root"></g>
-</svg>
+<svg
+  class="venom-layer venom-layer-page"
+  data-venom-layer="page"
+  aria-hidden="true"
+  focusable="false"
+></svg>
+<svg
+  class="venom-layer venom-layer-header"
+  data-venom-layer="header"
+  aria-hidden="true"
+  focusable="false"
+></svg>
 
 <style>
-  #venom-layer {
+  .venom-layer {
     position: fixed;
     inset: 0;
-    width: 100vw;
-    height: 100vh;
-    /* Above the header/nav (z-50) and the theme cord/language switcher
-       (z-60) it reaches past, below toasts/confetti/the news popup/the
-       preloader (90-200) so none of those ever end up buried under it. */
-    z-index: 65;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-    overflow: visible;
   }
 
-  #venom-root {
-    filter: url(#venom-goo) drop-shadow(0 4px 10px var(--venom-shadow));
+  .venom-layer-page {
+    z-index: 45;
   }
 
-  /* Matches this project's other cursor-driven effects (CinematicMotion's
-     smooth scroll, UIEffects' confetti): no pointer-tracking animation
-     under reduced motion, and none of this makes sense without a mouse
-     cursor to begin with, so coarse/touch pointers skip it too. The JS
-     below carries the same two checks — this is the CSS-side belt to its
-     braces, same redundancy UIEffects.astro's scroll-reveal fallback uses. */
-  @media (prefers-reduced-motion: reduce), (pointer: coarse) {
-    #venom-layer {
+  .venom-layer-header {
+    z-index: 55;
+  }
+
+  /* :global because these paths are created by the script, so they never get
+     Astro's scoping attribute. */
+  :global(.venom-edge) {
+    fill: none;
+    stroke: var(--venom-edge);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  :global(.venom-body) {
+    fill: var(--venom-color);
+  }
+
+  :global(.venom-gloss) {
+    fill: none;
+    stroke: var(--venom-highlight);
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .venom-layer {
       display: none;
     }
   }
 </style>
 
 <script>
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+  interface Point {
+    x: number;
+    y: number;
+  }
 
-  if (!prefersReducedMotion && hasFinePointer) {
-    const BUTTON_SELECTOR = '.btn';
-    const TENDRIL_COUNT = 4;
-    const SEGMENTS_PER_TENDRIL = 5;
-    const ACTIVATE_DIST = 150;
-    const DEACTIVATE_DIST = 195;
-    const ACTIVE_EASE = 0.1;
-    const TIP_EASE = 0.16;
-    const MAX_REACH = 170;
-    const BASE_RADIUS = 6.5;
-    const TIP_RADIUS = 3;
-    const DROPLET_RADIUS = 5.5;
-    const SVG_NS = 'http://www.w3.org/2000/svg';
+  interface RimPoint extends Point {
+    nx: number;
+    ny: number;
+  }
 
-    const root = document.getElementById('venom-root');
-    if (root) {
-      interface Tendril {
-        offsetAngle: number;
-        phase: number;
-        speed: number;
-        tipX: number;
-        tipY: number;
-        initialized: boolean;
-        segments: SVGCircleElement[];
-        droplet: SVGCircleElement;
-        dropletHighlight: SVGCircleElement;
+  interface Strand {
+    /** Root position relative to the cluster's centre, in px along the rim. */
+    offset: number;
+    thickness: number;
+    restLength: number;
+    /** How much of the way to the cursor this strand stretches. */
+    grab: number;
+    /** Sideways spread of the tip around the cursor. */
+    spread: number;
+    stiffness: number;
+    phase: number;
+    /** Tip and mid-body, relative to the button's centre so scrolling can't tear them away. */
+    tip: Point;
+    tipVelocity: Point;
+    mid: Point;
+  }
+
+  interface Venom {
+    el: HTMLElement;
+    group: SVGGElement;
+    edge: SVGPathElement;
+    body: SVGPathElement;
+    gloss: SVGPathElement;
+    strands: Strand[];
+    /** Where on the rim the cluster sits, 0..1 around the perimeter. */
+    rim: number;
+    engage: number;
+    /** Cursor distance from the rim; negative while the cursor is over the button. */
+    distance: number;
+    started: boolean;
+    shown: boolean;
+  }
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const FULL_GRAB_DISTANCE = 170;
+  const LET_GO_DISTANCE = 340;
+  const MAX_STRETCH = 260;
+  const SAMPLES = 20;
+
+  const STRANDS = [
+    { offset: -46, thickness: 0.7, restLength: 13, grab: 0.72, spread: -20, stiffness: 70 },
+    { offset: -27, thickness: 1.0, restLength: 21, grab: 0.93, spread: -8, stiffness: 105 },
+    { offset: -9, thickness: 0.75, restLength: 15, grab: 0.84, spread: 11, stiffness: 85 },
+    { offset: 8, thickness: 1.2, restLength: 26, grab: 1, spread: 0, stiffness: 130 },
+    { offset: 28, thickness: 0.85, restLength: 17, grab: 0.88, spread: 9, stiffness: 95 },
+    { offset: 47, thickness: 0.65, restLength: 11, grab: 0.68, spread: 22, stiffness: 65 },
+  ];
+
+  const layers = {
+    page: document.querySelector<SVGSVGElement>('[data-venom-layer="page"]'),
+    header: document.querySelector<SVGSVGElement>('[data-venom-layer="header"]'),
+  };
+
+  const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+  const smoothstep = (v: number) => v * v * (3 - 2 * v);
+
+  /** Point and outward normal on a pill of size w×h centred on the origin; s wraps at 1. */
+  function rimPoint(w: number, h: number, s: number): RimPoint {
+    const r = Math.min(w, h) / 2;
+    const sx = w - 2 * r;
+    const sy = h - 2 * r;
+    const arc = (Math.PI / 2) * r;
+    let d = (((s % 1) + 1) % 1) * (2 * sx + 2 * sy + 4 * arc);
+
+    const sides = [
+      { length: sx, x: -sx / 2, y: -h / 2, dx: 1, dy: 0, cx: sx / 2, cy: -sy / 2 },
+      { length: sy, x: w / 2, y: -sy / 2, dx: 0, dy: 1, cx: sx / 2, cy: sy / 2 },
+      { length: sx, x: sx / 2, y: h / 2, dx: -1, dy: 0, cx: -sx / 2, cy: sy / 2 },
+      { length: sy, x: -w / 2, y: sy / 2, dx: 0, dy: -1, cx: -sx / 2, cy: -sy / 2 },
+    ];
+    for (let i = 0; i < 4; i++) {
+      const side = sides[i];
+      if (d <= side.length) {
+        return { x: side.x + side.dx * d, y: side.y + side.dy * d, nx: side.dy, ny: -side.dx };
       }
-
-      interface ButtonState {
-        el: Element;
-        group: SVGGElement;
-        active: number;
-        isOn: boolean;
-        tendrils: Tendril[];
+      d -= side.length;
+      if (d <= arc || i === 3) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 2 + Math.min(d / r, Math.PI / 2);
+        const nx = Math.cos(a);
+        const ny = Math.sin(a);
+        return { x: side.cx + nx * r, y: side.cy + ny * r, nx, ny };
       }
-
-      let states: ButtonState[] = [];
-      let mouseX = -9999;
-      let mouseY = -9999;
-      let loopStarted = false;
-
-      const TENDRIL_OFFSETS = Array.from(
-        { length: TENDRIL_COUNT },
-        (_, i) => (i - (TENDRIL_COUNT - 1) / 2) * 0.34,
-      );
-
-      // Astro scopes a component's <style> block by stamping a generated
-      // data-attribute onto every element the *template* writes out — it
-      // has no way to reach elements created later by this script, so a
-      // scoped `circle { fill: ... }` rule silently never matches any of
-      // these. Setting `fill` as a plain attribute here, pointing at the
-      // (unscoped, global.css-defined) CSS variable, sidesteps that
-      // entirely: var() substitution happens the same way whether the
-      // declaration comes from a stylesheet or a presentation attribute.
-      function createCircle(fillVar: '--venom-color' | '--venom-highlight'): SVGCircleElement {
-        const circle = document.createElementNS(SVG_NS, 'circle');
-        circle.setAttribute('cx', '0');
-        circle.setAttribute('cy', '0');
-        circle.setAttribute('r', '0');
-        circle.setAttribute('fill', `var(${fillVar})`);
-        return circle;
-      }
-
-      function createState(el: Element): ButtonState {
-        const group = document.createElementNS(SVG_NS, 'g');
-        const tendrils: Tendril[] = TENDRIL_OFFSETS.map((offsetAngle) => {
-          const segments = Array.from({ length: SEGMENTS_PER_TENDRIL }, () =>
-            createCircle('--venom-color'),
-          );
-          const droplet = createCircle('--venom-color');
-          const dropletHighlight = createCircle('--venom-highlight');
-          segments.forEach((c) => group.appendChild(c));
-          group.appendChild(droplet);
-          group.appendChild(dropletHighlight);
-          return {
-            offsetAngle,
-            phase: Math.random() * Math.PI * 2,
-            speed: 0.75 + Math.random() * 0.6,
-            tipX: 0,
-            tipY: 0,
-            initialized: false,
-            segments,
-            droplet,
-            dropletHighlight,
-          };
-        });
-        root!.appendChild(group);
-        return { el, group, active: 0, isOn: false, tendrils };
-      }
-
-      let rescanQueued = false;
-      function rescan() {
-        rescanQueued = false;
-        const found = new Set(document.querySelectorAll(BUTTON_SELECTOR));
-
-        states = states.filter((state) => {
-          if (!found.has(state.el)) {
-            state.group.remove();
-            return false;
-          }
-          return true;
-        });
-
-        const known = new Set(states.map((state) => state.el));
-        found.forEach((el) => {
-          if (!known.has(el)) states.push(createState(el));
-        });
-      }
-
-      function queueRescan() {
-        if (rescanQueued) return;
-        rescanQueued = true;
-        requestAnimationFrame(rescan);
-      }
-
-      function ellipsePoint(cx: number, cy: number, rx: number, ry: number, theta: number) {
-        return { x: cx + rx * Math.cos(theta), y: cy + ry * Math.sin(theta) };
-      }
-
-      function clampReach(
-        anchorX: number,
-        anchorY: number,
-        targetX: number,
-        targetY: number,
-        maxReach: number,
-      ) {
-        const dx = targetX - anchorX;
-        const dy = targetY - anchorY;
-        const dist = Math.hypot(dx, dy);
-        if (dist <= maxReach || dist === 0) return { x: targetX, y: targetY };
-        const scale = maxReach / dist;
-        return { x: anchorX + dx * scale, y: anchorY + dy * scale };
-      }
-
-      function tick(time: number) {
-        for (const state of states) {
-          const rect = state.el.getBoundingClientRect();
-          const offscreen =
-            rect.bottom < -100 ||
-            rect.top > window.innerHeight + 100 ||
-            rect.right < -100 ||
-            rect.left > window.innerWidth + 100;
-
-          if (offscreen) {
-            state.isOn = false;
-          } else {
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-            const halfW = rect.width / 2;
-            const halfH = rect.height / 2;
-            const theta0 = Math.atan2(mouseY - cy, mouseX - cx);
-            const edge = ellipsePoint(cx, cy, halfW, halfH, theta0);
-            const distToEdge = Math.hypot(mouseX - edge.x, mouseY - edge.y);
-
-            if (distToEdge < ACTIVATE_DIST) state.isOn = true;
-            else if (distToEdge > DEACTIVATE_DIST) state.isOn = false;
-
-            const target = state.isOn ? 1 : 0;
-            state.active += (target - state.active) * ACTIVE_EASE;
-
-            if (state.active > 0.002) {
-              for (const tendril of state.tendrils) {
-                const anchor = ellipsePoint(cx, cy, halfW, halfH, theta0 + tendril.offsetAngle);
-
-                const wobbleX = Math.cos(time * 0.002 * tendril.speed + tendril.phase) * 8;
-                const wobbleY = Math.sin(time * 0.0023 * tendril.speed + tendril.phase * 1.3) * 8;
-                const rawTarget = clampReach(
-                  anchor.x,
-                  anchor.y,
-                  mouseX + wobbleX,
-                  mouseY + wobbleY,
-                  MAX_REACH,
-                );
-
-                if (!tendril.initialized) {
-                  tendril.tipX = anchor.x;
-                  tendril.tipY = anchor.y;
-                  tendril.initialized = true;
-                }
-                tendril.tipX += (rawTarget.x - tendril.tipX) * TIP_EASE;
-                tendril.tipY += (rawTarget.y - tendril.tipY) * TIP_EASE;
-
-                const tipX = anchor.x + (tendril.tipX - anchor.x) * state.active;
-                const tipY = anchor.y + (tendril.tipY - anchor.y) * state.active;
-
-                const dx = tipX - anchor.x;
-                const dy = tipY - anchor.y;
-                const len = Math.hypot(dx, dy) || 1;
-                const perpX = -dy / len;
-                const perpY = dx / len;
-                const curl =
-                  Math.sin(time * 0.0028 * tendril.speed + tendril.phase * 2) * 14 * state.active;
-                const ctrlX = (anchor.x + tipX) / 2 + perpX * curl;
-                const ctrlY = (anchor.y + tipY) / 2 + perpY * curl;
-
-                for (let s = 0; s < SEGMENTS_PER_TENDRIL; s++) {
-                  const t = s / (SEGMENTS_PER_TENDRIL - 1);
-                  const inv = 1 - t;
-                  const qx = inv * inv * anchor.x + 2 * inv * t * ctrlX + t * t * tipX;
-                  const qy = inv * inv * anchor.y + 2 * inv * t * ctrlY + t * t * tipY;
-                  const r = Math.max((BASE_RADIUS + (TIP_RADIUS - BASE_RADIUS) * t) * state.active, 0);
-                  const segment = tendril.segments[s];
-                  segment.setAttribute('cx', String(qx));
-                  segment.setAttribute('cy', String(qy));
-                  segment.setAttribute('r', String(r));
-                }
-
-                const pulse = 0.85 + 0.15 * Math.sin(time * 0.006 + tendril.phase);
-                const dropletR = Math.max(DROPLET_RADIUS * state.active * pulse, 0);
-                tendril.droplet.setAttribute('cx', String(tipX));
-                tendril.droplet.setAttribute('cy', String(tipY));
-                tendril.droplet.setAttribute('r', String(dropletR));
-
-                tendril.dropletHighlight.setAttribute('cx', String(tipX - dropletR * 0.32));
-                tendril.dropletHighlight.setAttribute('cy', String(tipY - dropletR * 0.32));
-                tendril.dropletHighlight.setAttribute('r', String(dropletR * 0.4));
-              }
-              continue;
-            }
-          }
-
-          // Fully retracted/off-screen: collapse every circle to zero
-          // radius rather than leaving the previous frame's shapes
-          // painted in place.
-          for (const tendril of state.tendrils) {
-            for (const segment of tendril.segments) segment.setAttribute('r', '0');
-            tendril.droplet.setAttribute('r', '0');
-            tendril.dropletHighlight.setAttribute('r', '0');
-          }
-        }
-
-        requestAnimationFrame(tick);
-      }
-
-      function startLoop() {
-        if (loopStarted) return;
-        loopStarted = true;
-        rescan();
-        requestAnimationFrame(tick);
-      }
-
-      window.addEventListener(
-        'pointermove',
-        (e) => {
-          mouseX = e.clientX;
-          mouseY = e.clientY;
-          startLoop();
-        },
-        { passive: true },
-      );
-
-      window.addEventListener('pointerleave', () => {
-        mouseX = -9999;
-        mouseY = -9999;
-      });
-
-      const observer = new MutationObserver(queueRescan);
-      observer.observe(document.body, { childList: true, subtree: true });
+      d -= arc;
     }
+    return { x: 0, y: -h / 2, nx: 0, ny: -1 };
+  }
+
+  function rimLength(w: number, h: number) {
+    const r = Math.min(w, h) / 2;
+    return 2 * (w - 2 * r) + 2 * (h - 2 * r) + 2 * Math.PI * r;
+  }
+
+  function nearestOnRim(w: number, h: number, x: number, y: number) {
+    let best = 0;
+    let bestDistance = Infinity;
+    for (let i = 0; i < 120; i++) {
+      const p = rimPoint(w, h, i / 120);
+      const distance = Math.hypot(p.x - x, p.y - y);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = i / 120;
+      }
+    }
+    return { s: best, distance: bestDistance };
+  }
+
+  const fmt = (n: number) => n.toFixed(1);
+
+  function smoothLine(points: Point[]) {
+    let d = '';
+    for (let i = 1; i < points.length - 1; i++) {
+      const p = points[i];
+      const next = points[i + 1];
+      d += `Q${fmt(p.x)} ${fmt(p.y)} ${fmt((p.x + next.x) / 2)} ${fmt((p.y + next.y) / 2)}`;
+    }
+    const last = points[points.length - 1];
+    return `${d}L${fmt(last.x)} ${fmt(last.y)}`;
+  }
+
+  /** Closed outline around a centre line, with a half-width per point. */
+  function ribbon(centre: Point[], halfWidths: number[]) {
+    const left: Point[] = [];
+    const right: Point[] = [];
+    centre.forEach((p, i) => {
+      const a = centre[Math.max(i - 1, 0)];
+      const b = centre[Math.min(i + 1, centre.length - 1)];
+      const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const nx = -(b.y - a.y) / length;
+      const ny = (b.x - a.x) / length;
+      left.push({ x: p.x + nx * halfWidths[i], y: p.y + ny * halfWidths[i] });
+      right.push({ x: p.x - nx * halfWidths[i], y: p.y - ny * halfWidths[i] });
+    });
+    const back = right.reverse();
+    const cap = halfWidths[halfWidths.length - 1];
+    return (
+      `M${fmt(left[0].x)} ${fmt(left[0].y)}${smoothLine(left)}` +
+      `A${fmt(cap)} ${fmt(cap)} 0 0 0 ${fmt(back[0].x)} ${fmt(back[0].y)}${smoothLine(back)}Z`
+    );
+  }
+
+  function addPath(group: SVGGElement, className: string) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('class', className);
+    group.appendChild(path);
+    return path;
+  }
+
+  function createVenom(el: HTMLElement): Venom | null {
+    const layer = el.closest('#site-header, #mobile-menu') ? layers.header : layers.page;
+    if (!layer) return null;
+    const group = document.createElementNS(SVG_NS, 'g');
+    layer.appendChild(group);
+    return {
+      el,
+      group,
+      edge: addPath(group, 'venom-edge'),
+      body: addPath(group, 'venom-body'),
+      gloss: addPath(group, 'venom-gloss'),
+      strands: STRANDS.map((strand) => ({
+        ...strand,
+        phase: Math.random() * Math.PI * 2,
+        tip: { x: 0, y: 0 },
+        tipVelocity: { x: 0, y: 0 },
+        mid: { x: 0, y: 0 },
+      })),
+      rim: 0,
+      engage: 0,
+      distance: Infinity,
+      started: false,
+      shown: true,
+    };
+  }
+
+  function setShown(venom: Venom, shown: boolean) {
+    if (venom.shown === shown) return;
+    venom.shown = shown;
+    if (shown) venom.group.removeAttribute('display');
+    else venom.group.setAttribute('display', 'none');
+  }
+
+  function isVisible(el: HTMLElement) {
+    return el.checkVisibility
+      ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      : true;
+  }
+
+  function draw(venom: Venom, cursor: Point | null, closest: number, time: number, dt: number) {
+    const rect = venom.el.getBoundingClientRect();
+    const onScreen =
+      rect.width > 0 &&
+      rect.bottom > -40 &&
+      rect.top < window.innerHeight + 40 &&
+      isVisible(venom.el);
+    setShown(venom, onScreen);
+    if (!onScreen) {
+      venom.started = false;
+      venom.distance = Infinity;
+      return;
+    }
+
+    const w = rect.width;
+    const h = rect.height;
+    const centreX = rect.left + w / 2;
+    const centreY = rect.top + h / 2;
+    const perimeter = rimLength(w, h);
+
+    // No cursor yet: hang from the bottom edge.
+    const cx = cursor ? cursor.x - centreX : 0;
+    const cy = cursor ? cursor.y - centreY : h;
+    const nearest = nearestOnRim(w, h, cx, cy);
+    const inside = Math.abs(cx) < w / 2 && Math.abs(cy) < h / 2;
+
+    venom.distance = !cursor ? Infinity : inside ? -60 : nearest.distance;
+
+    // Strands draw back from a cursor over their own button, and leave it to
+    // any clearly closer button, so they don't cover the label being read.
+    const inRange = clamp(
+      (LET_GO_DISTANCE - nearest.distance) / (LET_GO_DISTANCE - FULL_GRAB_DISTANCE),
+      0,
+      1,
+    );
+    const inTurn = clamp(1 - (nearest.distance - closest - 25) / 35, 0, 1);
+    const engageTarget = cursor && !inside ? smoothstep(inRange) * inTurn : 0;
+
+    if (!venom.started) venom.rim = nearest.s;
+    // Slide the roots the short way around the rim toward the cursor.
+    let turn = nearest.s - venom.rim;
+    turn -= Math.round(turn);
+    venom.rim += turn * (1 - Math.exp(-9 * dt));
+    venom.engage += (engageTarget - venom.engage) * (1 - Math.exp(-8 * dt));
+
+    let body = '';
+    let gloss = '';
+
+    for (const strand of venom.strands) {
+      const root = rimPoint(w, h, venom.rim + strand.offset / perimeter);
+      const sway = Math.sin(time * 1.7 + strand.phase);
+      const sway2 = Math.sin(time * 2.6 + strand.phase * 2.3);
+
+      const restLength = strand.restLength * (1 + 0.18 * sway2);
+      const restX = root.x + root.nx * restLength - root.ny * sway * 6;
+      const restY = root.y + root.ny * restLength + root.nx * sway * 6;
+
+      const toX = cx - root.x;
+      const toY = cy - root.y;
+      const distance = Math.hypot(toX, toY) || 1;
+      const reach = Math.min(distance * strand.grab, MAX_STRETCH * strand.grab);
+      const side = (strand.spread + sway * 5) * clamp(distance / 90, 0, 1);
+      const grabX = root.x + (toX / distance) * reach - (toY / distance) * side;
+      const grabY = root.y + (toY / distance) * reach + (toX / distance) * side;
+
+      const targetX = restX + (grabX - restX) * venom.engage;
+      const targetY = restY + (grabY - restY) * venom.engage;
+
+      if (!venom.started) {
+        strand.tip = { x: targetX, y: targetY };
+        strand.tipVelocity = { x: 0, y: 0 };
+        strand.mid = { x: (root.x + targetX) / 2, y: (root.y + targetY) / 2 };
+      }
+
+      // Under-damped spring, so the tip lunges, overshoots a little and settles.
+      const damping = 1.25 * Math.sqrt(strand.stiffness);
+      strand.tipVelocity.x +=
+        ((targetX - strand.tip.x) * strand.stiffness - strand.tipVelocity.x * damping) * dt;
+      strand.tipVelocity.y +=
+        ((targetY - strand.tip.y) * strand.stiffness - strand.tipVelocity.y * damping) * dt;
+      strand.tip.x += strand.tipVelocity.x * dt;
+      strand.tip.y += strand.tipVelocity.y * dt;
+
+      const length = Math.hypot(strand.tip.x - root.x, strand.tip.y - root.y);
+      const bend = sway2 * Math.min(length * 0.12, 16);
+      const midX =
+        root.x + (strand.tip.x - root.x) * 0.62 - ((strand.tip.y - root.y) / (length || 1)) * bend;
+      const midY =
+        root.y + (strand.tip.y - root.y) * 0.62 + ((strand.tip.x - root.x) / (length || 1)) * bend;
+      const follow = 1 - Math.exp(-11 * dt);
+      strand.mid.x += (midX - strand.mid.x) * follow;
+      strand.mid.y += (midY - strand.mid.y) * follow;
+
+      // Start just inside the rim, leave it at a right angle, then bend away.
+      const startX = root.x - root.nx * 3;
+      const startY = root.y - root.ny * 3;
+      const lift = Math.min(length * 0.35, 46);
+      const c1x = root.x + root.nx * lift;
+      const c1y = root.y + root.ny * lift;
+
+      const centre: Point[] = [];
+      const widths: number[] = [];
+      const thinning = 1 - 0.3 * clamp(length / MAX_STRETCH, 0, 1);
+      for (let i = 0; i < SAMPLES; i++) {
+        const t = i / (SAMPLES - 1);
+        const u = 1 - t;
+        centre.push({
+          x:
+            u * u * u * startX +
+            3 * u * u * t * c1x +
+            3 * u * t * t * strand.mid.x +
+            t * t * t * strand.tip.x,
+          y:
+            u * u * u * startY +
+            3 * u * u * t * c1y +
+            3 * u * t * t * strand.mid.y +
+            t * t * t * strand.tip.y,
+        });
+        const flare = 6.5 * Math.pow(u, 7);
+        const taper = 2.6 * u + 0.8;
+        const bead = 1.3 * Math.exp(-Math.pow((t - 0.95) / 0.07, 2));
+        widths.push((flare + taper * thinning + bead) * strand.thickness);
+      }
+      body += ribbon(centre, widths);
+
+      const shine = centre
+        .map((p, i) => ({ x: p.x - widths[i] * 0.35, y: p.y - widths[i] * 0.35 }))
+        .slice(4, SAMPLES - 3);
+      gloss += `M${fmt(shine[0].x)} ${fmt(shine[0].y)}${smoothLine(shine)}`;
+    }
+
+    // Pool of venom along the rim that all the roots grow out of.
+    const pool: Point[] = [];
+    const poolWidths: number[] = [];
+    const poolHalf = Math.min(66, perimeter * 0.24);
+    for (let i = 0; i <= 28; i++) {
+      const k = (i / 28) * 2 - 1;
+      const p = rimPoint(w, h, venom.rim + (k * poolHalf) / perimeter);
+      pool.push(p);
+      poolWidths.push(0.3 + (2.7 + 0.8 * Math.sin(time * 2 + k * 7)) * Math.pow(1 - k * k, 0.7));
+    }
+    body += ribbon(pool, poolWidths);
+
+    venom.started = true;
+    venom.group.setAttribute('transform', `translate(${fmt(centreX)} ${fmt(centreY)})`);
+    venom.edge.setAttribute('d', body);
+    venom.body.setAttribute('d', body);
+    venom.gloss.setAttribute('d', gloss);
+  }
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let venoms: Venom[] = [];
+    let cursor: Point | null = null;
+    let lastTime = 0;
+    let rescanQueued = false;
+
+    const rescan = () => {
+      rescanQueued = false;
+      const found = new Set(document.querySelectorAll<HTMLElement>('.btn'));
+      venoms = venoms.filter((venom) => {
+        if (found.delete(venom.el)) return true;
+        venom.group.remove();
+        return false;
+      });
+      found.forEach((el) => {
+        const venom = createVenom(el);
+        if (venom) venoms.push(venom);
+      });
+    };
+
+    const frame = (now: number) => {
+      const dt = clamp((now - lastTime) / 1000, 0.001, 0.033);
+      lastTime = now;
+      const closest = Math.min(...venoms.map((venom) => venom.distance));
+      for (const venom of venoms) draw(venom, cursor, closest, now / 1000, dt);
+      requestAnimationFrame(frame);
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        cursor = { x: event.clientX, y: event.clientY };
+      },
+      { passive: true },
+    );
+    window.addEventListener(
+      'touchmove',
+      (event) => {
+        const touch = event.touches[0];
+        cursor = { x: touch.clientX, y: touch.clientY };
+      },
+      { passive: true },
+    );
+
+    new MutationObserver((records) => {
+      const own = records.every((r) => (r.target as Element).closest('.venom-layer'));
+      if (own || rescanQueued) return;
+      rescanQueued = true;
+      requestAnimationFrame(rescan);
+    }).observe(document.body, { childList: true, subtree: true });
+
+    rescan();
+    requestAnimationFrame(frame);
   }
 </script>
