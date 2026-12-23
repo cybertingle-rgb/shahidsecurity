@@ -1,0 +1,108 @@
+---
+title: "Two US AI Laws Start January 1. If Your Software Helps Decide Who Gets Hired or Approved, Read This"
+description: "Colorado and California rules on automated decisions begin January 1, 2027. What they ask of businesses and of the software vendors that sell to them, in plain English."
+publishedAt: 2026-12-23
+tags: ['ai-governance', 'compliance', 'regulation', 'data-privacy']
+author: Shahid Iqbal
+relatedService: compliance-risk-assessment
+relatedPosts: ['eu-ai-act-2026-business-compliance-guide', 'doj-ai-compliance-program-guidance-2026', 'california-ai-executive-order-shutdown-readiness-2026', 'serving-international-clients-as-an-independent-security-consultant']
+faqs:
+  - q: We're a software company outside the US. Do these laws affect us?
+    a: "Possibly in two ways. Colorado's law places duties directly on developers of covered tools, not only on the businesses using them. And even where a law doesn't reach you directly, your US customers will need documentation from you to meet their own obligations, so the request will arrive as a questionnaire or a contract clause. Whether you are directly covered depends on your facts and is a question for a lawyer who practices in that state."
+  - q: We only use ChatGPT for writing emails. Do we need to do anything?
+    a: "Drafting emails isn't the target. Both sets of rules focus on technology used to make or shape important decisions about people, such as hiring, lending, housing, education, insurance, or healthcare. If a tool starts scoring or filtering people in one of those areas, the answer changes."
+  - q: Does having a person approve the AI's decision take us out of scope?
+    a: "In California it can, but only if the review is real. The rules describe a reviewer who understands the output, considers other relevant information, and has the authority to change the decision. Someone clicking approve on everything is unlikely to count. Colorado uses a different test, asking whether the tool materially influences the decision, so a human in the loop doesn't automatically settle the question there."
+draft: false
+---
+
+If you build or use software that helps decide something important about a person, whether they get an interview, a loan, an apartment, or a place on a course, two sets of US rules begin to apply on **January 1, 2027**. One is in Colorado, the other in California.
+
+They matter beyond those two states. Software is sold across borders, and a US customer with new legal duties will pass questions down to its suppliers. For a software exporter in Lahore, Dubai, or Warsaw, the first sign of these laws is likely to be an email from a client asking for documents you haven't written yet.
+
+A note before we start: this is a plain-English overview from a security consultancy, not legal advice. If you think you're covered, speak to a lawyer in the relevant state.
+
+## Colorado: duties for the buyer and the builder
+
+Colorado's law, **SB 26-189**, replaces the state's better-known 2024 AI Act, which was repealed before its main obligations took hold. The new version is narrower, and sources that have analyzed it note that the earlier requirements for risk management programs and annual impact assessments are gone.
+
+It covers automated technology that processes personal data and **materially influences a consequential decision** about someone. The areas listed include hiring, lending, insurance, housing, education, healthcare, and government services.
+
+Two groups have duties.
+
+**Developers**, meaning those who build the tool, must give their customers technical documentation covering intended uses, the categories of training data, and known limitations. They must also tell customers about material updates.
+
+**Deployers**, meaning businesses using the tool, must:
+
+- give people **clear notice** when they interact with it
+- if the decision goes against someone, send a **plain-language explanation within 30 days**, including the role the tool played
+- offer a way to **correct** wrong data and ask for **human review**
+
+Both must keep records showing compliance for **at least three years**.
+
+The Colorado Attorney General enforces the law, and individuals don't get a new right to sue under it. Until 2030, the Attorney General must generally give 60 days' notice and a chance to fix a violation first, where a fix is possible.
+
+## California: notice, opt-out, and an explanation
+
+California's rules come from its privacy regulator under the state's consumer privacy law. They took effect in January 2026, but businesses already using this technology for significant decisions have **until January 1, 2027** to comply with the automated decision-making part.
+
+They apply when a business uses technology to **replace or substantially replace human decision-making** on matters such as financial or lending services, housing, education, employment, or healthcare.
+
+A covered business must:
+
+- give a **notice before the technology is used**
+- let people **opt out**, unless an exception applies
+- on request, **explain how the technology was used** and how it affected the decision
+- complete a **risk assessment** before starting this kind of processing
+
+California's privacy law only applies to businesses above certain size or data-volume thresholds, and those are adjusted over time. Many small companies fall below them. Check the current figures on the regulator's website instead of relying on a number in a blog post, including this one.
+
+## The difference that catches people out
+
+The two states ask different questions about human involvement.
+
+**California** asks whether the technology is replacing the human. Genuine review can take you out of scope, provided the reviewer understands the output, weighs other information, and can actually change the result.
+
+**Colorado** asks whether the tool materially influences the decision. A recruiter who makes the final call from an AI-ranked shortlist is still being influenced by the ranking.
+
+So "a human always decides" may be a good answer in one state and an incomplete one in the other. If you sell nationally, design for the stricter reading.
+
+## What to prepare if you sell software
+
+You don't need a compliance department to be ready for the first customer questionnaire. You need a few honest documents:
+
+1. **An intended-use statement.** What the tool is for, and just as importantly, what it should not be used for.
+2. **A data summary.** The categories of data the model was trained on, and what personal data it processes in use.
+3. **Known limitations.** Where accuracy drops, which groups or languages it was tested on, and what you haven't tested.
+4. **A change log.** Which version was live on which date, and what changed. If a customer has to explain a decision from last March, they'll need to know what was running last March.
+5. **A record of each decision.** The inputs, the output, the version, and whether a person changed the result.
+
+The last item is an engineering task, not a paperwork one. If your product doesn't log this today, adding it is the most useful thing you can do before January. Protect it properly as well, because that log is now a detailed file of personal data.
+
+If your product already touches Europe, much of this will be familiar. There's a good deal of overlap with what we covered in our [guide to the EU AI Act](/blog/eu-ai-act-2026-business-compliance-guide/), and one well-kept set of documents can serve several regimes.
+
+## What to do if you only use these tools
+
+Start with a list. Many businesses don't realize that a feature inside a product they already pay for, such as candidate ranking in a recruitment platform or risk scoring in a payment tool, counts as automated decision-making.
+
+For each one, ask the vendor two questions: **does this feature score, rank, or filter people, and can you send me your documentation for it?** The quality of the answer will tell you a lot about the vendor.
+
+Then decide who in your business can explain a decision to the person it affected. If the honest answer is "nobody, the system does it," you've found your first problem, whatever state you operate in.
+
+## Is more change coming?
+
+Probably. Colorado's law has already been rewritten once, its Attorney General has rules to finalize, and other states have their own measures. New York and Illinois also have AI safety laws dated January 1, but those are reported to focus on the companies building the largest AI models, not ordinary businesses.
+
+That's a reason to build simple habits, not state-by-state projects. Knowing which tools make decisions, keeping records, and being able to explain an outcome will be useful under any version of these rules. US prosecutors have signalled similar expectations in the [Justice Department's guidance on AI compliance programs](/blog/doj-ai-compliance-program-guidance-2026/).
+
+## Key takeaways
+
+If your software helps decide something important about people, be ready to say what it does, what data it uses, where it falls short, and how a specific decision was reached. Businesses that can answer those four questions will find January manageable, and vendors that can answer them quickly will win deals from those that can't.
+
+Shahid Security's [Compliance & Risk Assessment](/services/compliance-risk-assessment/) service helps software companies turn these requirements into the documents, logging, and access controls that customers ask to see.
+
+**Expecting a client to ask how your AI makes decisions?** [Book a free consultation](/book/) and we'll help you work out what you can already answer.
+
+---
+
+Sources: [Colorado General Assembly — SB26-189 Automated Decision-Making Technology](https://leg.colorado.gov/bills/sb26-189), [Crowell & Moring — Colorado Hits Reset on AI Regulation](https://www.crowell.com/en/insights/client-alerts/colorado-hits-reset-on-ai-regulation-sb-26-189-repeals-and-reenacts-the-colorado-ai-act), [Lathrop GPM — Colorado Enacts New Law Regulating Automated Decision-Making Technology](https://www.lathropgpm.com/insights/colorado-enacts-new-law-regulating-automated-decision-making-technology/), [White & Case — CPPA finalizes rules on ADMT, risk assessments, and cybersecurity audits](https://www.whitecase.com/insight-alert/cppa-finalizes-rules-admt-risk-assessments-and-cybersecurity-audits-requirements), [Skadden — California Finalizes CCPA Regulations for Automated Decision-Making Technology](https://www.skadden.com/insights/publications/2025/10/california-finalizes-cppa-regulations), [Bressler, Amery & Ross — AI Compliance on January 1, 2027](https://www.bressler.com/news-ai-compliance-on-january-1-2027-what-startups-and-growing-companies-should-review-now).

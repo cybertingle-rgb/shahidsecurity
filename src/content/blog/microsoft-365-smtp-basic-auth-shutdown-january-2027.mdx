@@ -1,0 +1,98 @@
+---
+title: "Your Office Scanner and Website Forms May Stop Sending Email in January: Microsoft's SMTP Change, Explained"
+description: "From late January 2027, Microsoft 365 starts switching off password-only email sending for devices and apps. How to find what will break, and what to do about it."
+publishedAt: 2026-12-23
+tags: ['email-security', 'microsoft-security', 'authentication', 'business-continuity', 'how-to']
+author: Shahid Iqbal
+relatedService: network-cloud-security
+relatedPosts: ['email-authentication-spf-dkim-dmarc-guide', 'how-to-roll-out-mfa-across-your-business', 'business-email-compromise-2026', 'secrets-management-api-keys-credentials-guide']
+faqs:
+  - q: Will this stop my staff from sending email in Outlook?
+    a: "No. The change affects one specific method, SMTP AUTH with Basic authentication, where a device or app logs in to Microsoft 365 with just a mailbox username and password to send mail. Outlook on desktop, web, and mobile uses modern authentication already. The things at risk are the ones nobody thinks of as email software: scanners, website contact forms, accounting systems, monitoring alerts, and old scripts."
+  - q: Can I just use an app password instead?
+    a: "No. An app password is still a password sent over Basic authentication, so it is expected to fail with the same error as a normal one. The device or app has to move to OAuth or to a sending method that doesn't use SMTP AUTH at all."
+  - q: Can we get more time?
+    a: "Some. Microsoft lets administrators exempt up to 50 mailboxes until March 31, 2027. There is no ordinary setting for it; you request it through Microsoft's own diagnostic tool. Treat it as time to finish the migration rather than as a fix, because the exemption has its own end date."
+draft: false
+---
+
+Some security changes arrive as a headline. This one will arrive as a complaint from accounts: the scanner has stopped emailing invoices, or nobody has had a website enquiry in a week. Microsoft has confirmed that **toward the end of January 2027** it will begin turning off an old way of sending email through Microsoft 365, and plenty of small businesses still depend on it without knowing.
+
+The security reasoning is sound. The risk is that the things it breaks tend to be the ones nobody has looked at in years.
+
+## What is actually changing
+
+When a printer or a web application sends email through Microsoft 365, it usually connects to `smtp.office365.com` and logs in. The old way to log in is **Basic authentication**: a mailbox username and password, sent on every connection. The modern way is OAuth, where the app holds a limited, revocable token instead of the password.
+
+In a December 16 reminder, Microsoft's Exchange team said that Basic authentication for SMTP AUTH will be **disabled by default** for existing customers, starting toward the end of January. It described the rollout as slow and gradual, not a single switch-off date for everyone.
+
+That has a practical consequence: you can't pick a day to test. Your account might change in the first week or some time later, and a scanner that worked on Monday could simply fail on Tuesday.
+
+You may also find older articles giving different dates. Microsoft has moved this deadline several times, with spring 2026 and then the end of December 2026 both announced earlier. The repeated delays are a good reason to check the current announcement, and a poor reason to assume it will slip again.
+
+## Why Microsoft is doing this
+
+A password sent with every message is a password that can be stolen, guessed, or reused. Worse, this login route **can't ask for a second factor**. A business can roll out MFA to every employee and still have one scanner mailbox that accepts a bare password from anywhere on the internet.
+
+Attackers know this, and a working mailbox on a real company domain is exactly what they want for [business email compromise](/blog/business-email-compromise-2026/). If you have done the work of [rolling out MFA across your business](/blog/how-to-roll-out-mfa-across-your-business/), this closes one of the gaps it leaves behind.
+
+## What is likely to break
+
+Look for anything that sends email but isn't a person using Outlook:
+
+- **Scan-to-email** on office printers and copiers
+- **Website contact and booking forms** set up to send through a Microsoft 365 mailbox
+- **Accounting, ERP, and CRM systems** that email invoices, statements, or password resets
+- **Monitoring and backup tools** that email you when something fails
+- **Old scripts** a former developer or IT provider left running on a server
+
+The last two deserve special attention. If a backup tool can no longer send its failure alert, the silence looks exactly like everything working.
+
+When a login is refused, the sending device receives this error: `550 5.7.30 Basic authentication is not supported for Client Submission`. Many devices never show it to anyone, so don't rely on noticing it.
+
+## How to find out if you're affected
+
+Start with evidence, not memory. The Exchange admin center includes a report on SMTP AUTH clients that shows which mailboxes are sending this way. Whoever administers your Microsoft 365 account can open it in a few minutes. Look for mailboxes with names like `scanner@`, `noreply@`, or `alerts@`, and for any staff mailbox whose password has been typed into a device.
+
+Then walk the office and check the website. For each result, write down what sends the mail, who receives it, and who would notice if it stopped.
+
+## Choosing a replacement
+
+There isn't one right answer. It depends on what is sending and who it is sending to.
+
+**The app or device supports OAuth.** Use it. This is the cleanest option, and many newer copiers and business applications only need a firmware or software update followed by a one-time sign-in by an administrator.
+
+**It's an older device on a fixed office connection.** An SMTP relay connector lets Microsoft 365 recognize your office by its **static public IP address** instead of a password. It isn't touched by this change. If your internet provider gives you a changing address, this route won't suit you.
+
+**It only emails your own staff.** Microsoft's High Volume Email service is built for internal messages. It is reported to keep accepting Basic authentication until September 2028, but it can't deliver to anyone outside your organization.
+
+**It emails customers.** A website form or billing system usually belongs on a dedicated sending service. Microsoft's own option is Azure Communication Services Email, though several specialists now report that it is due to retire in **September 2028**, so check that before you build on it. Third-party transactional email providers are a reasonable alternative.
+
+If you move to a new sending service, update your SPF and DKIM records at the same time. Otherwise you will fix the login and land in spam folders. Our [guide to SPF, DKIM, and DMARC](/blog/email-authentication-spf-dkim-dmarc-guide/) covers what each record does.
+
+## If you can't finish in time
+
+Administrators can **exempt up to 50 mailboxes until March 31, 2027**. Microsoft's post is explicit that no setting in the service grants this and that you have to use its diagnostic tool. Request it for the specific mailboxes you've identified, not for everything.
+
+While the exemption runs, reduce the risk. Give each device its own mailbox, never a real person's account. Use a long, unique password that isn't stored anywhere else, and turn off SMTP AUTH for every mailbox that doesn't need it.
+
+## A sensible order of work
+
+1. **This week:** pull the SMTP AUTH report and list every sender.
+2. **Before mid-January:** move anything customers depend on, such as website forms, invoices, and password resets.
+3. **Then:** move or relay the printers and internal alerts.
+4. **Finally:** request exemptions only for what is left, and put March 31 in the calendar with a name next to it.
+
+After each change, send a real test message and confirm that a person received it. A "test successful" message on a printer's screen only tells you the printer is happy.
+
+## Key takeaways
+
+This is a genuine security improvement with an inconvenient side effect. The businesses that get caught out won't be the ones with complicated systems. They'll be the ones where nobody knew the contact form was logging in with a password from 2019. An hour with one report now is cheaper than a week of lost enquiries later.
+
+Shahid Security's [Network & Cloud Security](/services/network-cloud-security/) service reviews Microsoft 365 setups for exactly this kind of forgotten login, along with the forwarding rules and old accounts that tend to sit beside it.
+
+**Not sure what is sending email in your company's name?** [Book a free consultation](/book/) and find out before January does it for you.
+
+---
+
+Sources: [Microsoft Exchange Team — Reminder: SMTP AUTH Basic Authentication Will Be Disabled by Default Soon](https://techcommunity.microsoft.com/blog/exchange/reminder-smtp-auth-basic-authentication-will-be-disabled-by-default-soon/4583078), [LazyAdmin — SMTP AUTH Basic Auth Exemption](https://lazyadmin.nl/office-365/smtp-auth-basic-auth-exemption/), [ITPro-Tips — End of Basic Authentication for SMTP in Exchange Online](https://itpro-tips.com/end-of-life-basic-authentication-smtp-exchange-online/), [Regroove — SMTP AUTH Basic Authentication Is Being Retired](https://regroove.ca/blog/smtp-auth-basic-authentication-retiring/), [Office 365 IT Pros — Microsoft Retires Most ACS Services in September 2028](https://office365itpros.com/2026/09/29/acs-retirement-sept-2028/).

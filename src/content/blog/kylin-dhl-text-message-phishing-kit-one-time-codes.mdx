@@ -1,0 +1,104 @@
+---
+title: "The Fake DHL Text With a Real Person Behind It: How the Kylin Scam Gets Past One-Time Codes"
+description: "The Kylin phishing kit used 471 throwaway domains to impersonate DHL by text, with human operators asking for bank codes. How it works, and what to tell your team."
+publishedAt: 2026-12-21
+tags: ['phishing', 'mobile-security', 'social-engineering', 'consumer-security', 'awareness-training']
+author: Shahid Iqbal
+relatedService: monitoring-training
+relatedPosts: ['quishing-qr-code-phishing-business-guide', 'whatsapp-android-cve-2026-23871-ip-disclosure-scam-risk', 'passkeys-vs-passwords-2026', 'csc-telecom-sms-database-exposure-baltics-lessons']
+faqs:
+  - q: How can I tell whether a delivery text is real?
+    a: "Don't try to judge the text. Ignore the link, open the courier's app or type its web address yourself, and enter the tracking number from your original order confirmation. If there's a real problem with a parcel, it will show there. If you have no tracking number to enter, that is usually your answer."
+  - q: Someone on our team entered a company card. What should they do first?
+    a: "Call the bank using the number on the back of the card and ask it to block the card straight away. Say clearly if they also shared a one-time code or PIN, because that changes what the bank needs to check. Then report it internally, and expect follow-up calls from people claiming to be the bank's fraud team."
+  - q: Why didn't our email or web filter catch this?
+    a: "The message arrives by SMS or iMessage on a phone, so your email filter never sees it. The fake site also shows an empty error page to desktop browsers and moves between short-lived domains, which makes it harder for automated scanners and blocklists to keep up."
+draft: false
+---
+
+In the week before Christmas, almost everyone is waiting for a parcel. That's the whole idea behind a campaign that researchers at PXLSec and Zimperium described this month. It uses a phishing kit called **Kylin** to impersonate DHL by text message, and it's a good example of how far these scams have moved on from badly spelled emails.
+
+What sets it apart is that a fake web page is only the first half. In the second half, **a real person** steps in to get the code your bank just sent you.
+
+## How the scam unfolds
+
+Based on the published reporting, it runs in four steps:
+
+1. **The text.** An SMS or iMessage says DHL couldn't deliver your parcel and gives you a link.
+2. **The fake check.** The link opens what looks like an "are you human?" test. In the reported campaign it was in Polish.
+3. **The small fee.** You land on a copy of DHL's site asking for a small payment to rearrange delivery. One report gives the amount as 3.99 zł, or about a dollar. The fee isn't the point. Your **card details** are.
+4. **The human.** An operator then contacts the victim to ask for a **one-time passcode or card PIN**.
+
+The researchers say the campaign has targeted people across Europe. They don't know how many people were contacted or how much was stolen, and reports don't say whether the kit has been shut down.
+
+## Why the small fee works
+
+A request for 500 dollars makes people stop and think. A request for one dollar to release a parcel you're actually expecting doesn't. The amount is chosen to stay below the point where anyone feels the need to check.
+
+Timing does the rest. A scammer doesn't need to know that you ordered something. In late December, guessing is enough.
+
+## Why your one-time code didn't save you
+
+Many people believe that a card or account is safe because "the bank texts me a code." The code protects you only if **you're the only one who ever sees it**.
+
+Here, the operator already has the card number. When they try to use it, the bank sends the real cardholder a real code. Someone friendly and helpful then asks for it. Every part of the security system works as designed, and the money still goes.
+
+This is the same weakness that lets attackers [talk their way past help desks](/blog/helpdesk-vishing-social-engineering-2026/). Any code a person can read out, a person can be talked into reading out. It's also the strongest argument for [passkeys](/blog/passkeys-vs-passwords-2026/) on business accounts, because there's no code to share and they don't work on a fake site.
+
+## How it hides from security tools
+
+Two design choices make Kylin awkward to block.
+
+**It ignores computers.** Visitors on a desktop browser reportedly get an empty "404, page not found." The scam appears only on phones. If a worried employee forwards the link to IT, and IT opens it on a laptop, it looks like a dead link and the report gets closed.
+
+**It keeps moving.** Zimperium identified **471 throwaway domains** on a single server, reportedly appearing at a rate of about 19 new ones a day. By the time an address reaches a blocklist, the scammers have moved on. The researchers noted one upside: with everything on a single server, there's one place to aim a takedown.
+
+If your team handles suspicious links, take the first point seriously. **A link that looks dead on a laptop hasn't been proven safe.** Ask for a screenshot from the phone.
+
+## Why this is a business problem
+
+It would be easy to file this under personal safety. It belongs at work too, for three reasons.
+
+**People use company cards for deliveries.** Office managers, buyers, and anyone running an online shop deal with couriers daily. A small redelivery fee on a company card is so ordinary that nobody would question it.
+
+**Phones sit outside your defenses.** The same phone that receives the fake DHL text probably has work email and chat on it. Most small businesses filter email and have nothing at all looking at text messages.
+
+**Your own customers get these texts too.** If you ship products, some of your customers will receive a fake message days after buying from you, and they may blame you. Telling them in advance how you'll contact them is cheap protection.
+
+## What to do this week
+
+**Send your team a short message.** Long policies go unread in December. Something like this works:
+
+> Couriers don't need your bank code. If a text says a parcel is delayed, don't tap the link. Open the courier's app or website yourself. If you've already entered card details, tell us right away. You won't be in trouble.
+
+The last sentence matters most. The faster someone speaks up, the better the chance of blocking the card, and people who expect to be blamed stay quiet.
+
+**Agree on one rule for codes.** Nobody reads a one-time code or PIN to anyone, for any reason, including someone who says they're from the bank or from IT.
+
+**Lower the stakes on company cards.** Use virtual or single-purpose cards for everyday purchases, set sensible limits, and turn on transaction alerts.
+
+**Tell your customers.** One line in your order confirmation helps: which courier you use, and that you'll never text them to ask for a payment.
+
+**If you're a merchant,** decide now who answers when a customer says "I got a text about my order." A prepared reply is better than an improvised one on December 24.
+
+## If someone has already fallen for it
+
+Move quickly, in this order:
+
+1. Call the bank on the number printed on the card and block it.
+2. Tell the bank whether a code or PIN was shared.
+3. Keep the text message and the web address. Take screenshots, and don't delete anything.
+4. Watch for follow-up contact. People who have been tricked once are often called again by a "fraud department" offering to help.
+5. Report it to your national cybercrime or fraud reporting service, and to the courier being impersonated.
+
+## Key takeaways
+
+Kylin works because it asks for something small, at the right moment, on the one device most businesses don't protect, and then uses a human to finish the job. You can't block every domain. You can make sure everyone knows two things: go to the courier's site yourself, and never share a code.
+
+Shahid Security's [Monitoring & Awareness Training](/services/monitoring-training/) service covers scams that arrive by text, phone, and chat as well as email, because that's where attackers have gone.
+
+**Would your team report a mistake like this within five minutes?** [Book a free consultation](/book/) and we'll help you make sure the answer is yes.
+
+---
+
+Sources: [TechRadar — Expecting a Christmas DHL delivery?](https://www.techradar.com/pro/security/expecting-a-dhl-christmas-delivery-make-sure-you-arent-falling-victim-to-this-devious-phishing-scam), [Neowin — DHL phishing campaign uses hundreds of rotating domains to evade detection](https://www.neowin.net/news/dhl-phishing-campaign-uses-hundreds-of-rotating-domains-to-evade-detection/), [SC Media — Cybercriminals use Kylin phishing kit to impersonate DHL](https://www.scworld.com/brief/cybercriminals-use-kylin-phishing-kit-to-impersonate-dhl).
