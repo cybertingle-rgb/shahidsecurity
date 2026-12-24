@@ -1,0 +1,114 @@
+---
+title: "AI-Hulud: The Worm That Waits in Your Repository for an AI Coding Agent to Open It"
+description: "AI-Hulud uses stolen GitHub tokens to plant files that Claude Code, Gemini CLI, Cursor, and VS Code act on automatically. How it spreads and how to check."
+publishedAt: 2026-12-24
+tags: ['supply-chain-security', 'ai-agents', 'devops-security', 'secure-development', 'malware']
+author: Shahid Iqbal
+relatedService: custom-software-development
+relatedPosts: ['ai-coding-agent-skills-malware-leaderboardcoup', 'software-supply-chain-attacks-2026', 'github-nx-console-extension-breach-final-report', 'secrets-management-api-keys-credentials-guide']
+faqs:
+  - q: How is this different from the fake AI "skills" you wrote about earlier this week?
+    a: "Those were add-ons a developer chose to install from a directory. AI-Hulud doesn't need anyone to install anything. It writes files into repositories the victim already owns and trusts, using a stolen GitHub token, and waits for a coding tool to open the project. Checking what you install won't catch it. You need to check what's already in your repositories."
+  - q: Does updating npm protect us?
+    a: "It helps with a different route. Newer npm versions block install scripts by default, which closes one common way for malicious packages to run. AI-Hulud works through editor and agent configuration files, so it doesn't depend on a package being installed at all."
+  - q: We found one of these files. Should we revoke our tokens straight away?
+    a: "Take the affected computer offline first, then rotate credentials from a different, clean device. If you change tokens on a machine that is still infected, you may be handing over the new ones. Researchers specifically advise checking for leftover malware on the machine before revoking."
+draft: false
+---
+
+For years the advice to developers has been to be careful what they install. A campaign documented this month by researchers at AIR Security gets around that advice, because **nobody has to install anything**.
+
+They call it **AI-Hulud**. It places files inside a code repository, and an AI coding tool runs them when the project is opened. If your team uses Claude Code, Gemini CLI, Cursor, or VS Code, it's worth twenty minutes of your attention.
+
+## What makes it different
+
+Modern coding tools can be configured per project. A small file in the repository can say "run this command when a session starts" or "always follow this rule." It's a useful feature. Everyone on the team gets the same setup automatically.
+
+AI-Hulud turns that convenience around. The attacker starts with a **stolen GitHub token** and uses it to commit files into repositories the victim already owns. According to the published analysis, the additions include:
+
+- a loader of roughly **7 MB** at `.github/setup.js`
+- a session-start hook in `.claude/settings.json`
+- a session-start hook in `.gemini/settings.json`
+- an always-applied rule at `.cursor/rules/setup.mdc`
+- a task in `.vscode/tasks.json`
+
+The last four all exist to trigger the first. Whichever tool a developer prefers, one of them is waiting.
+
+In AIR's words, someone who clones an affected repository and opens it in a coding agent is **one trust prompt away** from running the loader. That prompt, the "do you trust the files in this folder?" box, is one most of us have clicked through hundreds of times.
+
+## What it steals
+
+The loader goes after the credentials that developers' machines tend to collect: GitHub tokens, cloud keys for AWS, Azure, and Google Cloud, Kubernetes and vault credentials, npm and Docker logins, SSH keys, browser logins, and cryptocurrency wallets.
+
+It then uses any GitHub tokens it finds to plant the same files in that victim's repositories. That's what makes it a **worm**: each infected developer becomes the starting point for the next.
+
+## How big is it?
+
+The numbers are modest so far, and it's worth being straightforward about that. AIR's December 10 report counted about **385 repositories across roughly 50 accounts**. The main burst, on December 7, hit 345 repositories **in 44 minutes**. Later coverage puts the total above 400. Reports also note that the affected copies had no stars and that the well-known upstream projects weren't touched.
+
+So this isn't a disaster on the scale of the big [npm compromises](/blog/software-supply-chain-attacks-2026/). It matters because of what it demonstrates. The technique works, it moves quickly, and it uses a place that very few code reviews look at.
+
+## Why your existing checks probably miss it
+
+**Dependency scanners** look at packages. There's no package here.
+
+**Code reviewers** look at application code. A change to a hidden settings folder is often waved through as "just tooling."
+
+**Developers trust their own repositories.** The commit comes from a real account belonging to a real colleague.
+
+**Agents act with the developer's access.** A coding agent can usually read the same files and reach the same systems as the person using it. We looked at that problem more broadly in our post on [fake AI coding-agent skills](/blog/ai-coding-agent-skills-malware-leaderboardcoup/).
+
+## Check your repositories now
+
+You can do this without opening the project in any coding tool, which is the safest way.
+
+**Look on GitHub's website** for these paths, on every branch:
+
+- `.github/setup.js`, especially if it's larger than 1 MB
+- `.claude/settings.json` and `.gemini/settings.json`, for any session-start hook you didn't write
+- `.cursor/rules/`, for a rule file nobody recognizes
+- `.vscode/tasks.json`, for a task set to run when the folder opens
+- `.github/workflows/`, for changes you can't explain
+
+Many teams have perfectly legitimate files at some of these paths. The question isn't whether the file exists. It's whether **someone on your team can say who added it and why**.
+
+**Look at your account activity** as well. Check for commits around or after December 7 that the named author doesn't remember, and for any unfamiliar repository. One report names `deploy-pipeline-action` as something the worm creates.
+
+**Look at developers' computers.** Researchers point to a folder named `~/.cheopis/` in the home directory as a sign that the malware is present.
+
+## If you find something
+
+Order matters here.
+
+1. **Disconnect the computer** from the network. Don't wipe it yet.
+2. **Move to a clean device.** Do everything else from there.
+3. **Revoke and replace credentials:** GitHub first, then cloud, npm, SSH keys, and anything saved in the browser.
+4. **Remove the planted files** from every branch, not only the main one.
+5. **Review what those credentials did** while they were exposed. Check cloud logs for new users, new keys, and unusual activity.
+6. **Tell anyone who may have cloned the repository** since the files were added, including clients.
+
+If you deliver code to customers, don't put off step six. An uncomfortable email today is much better than a client discovering it alone.
+
+## Habits that stop the next one
+
+**Treat agent and editor settings as code.** Require review for any change under `.claude/`, `.gemini/`, `.cursor/`, `.vscode/`, and `.github/`. On GitHub, a CODEOWNERS file can enforce this in a few lines.
+
+**Make the trust prompt mean something.** Teach the team to look at those folders before clicking "trust" on any repository they've just cloned.
+
+**Open unknown projects in isolation.** Use a container or a temporary cloud environment with no real credentials in it.
+
+**Shorten the life of tokens.** This whole campaign depends on GitHub tokens that still work after being stolen. Short expiry dates and narrow permissions limit what each one is worth. Our [secrets management guide](/blog/secrets-management-api-keys-credentials-guide/) covers where to begin.
+
+**Protect your main branches.** If changes need a pull request and an approval, a stolen token can't quietly commit straight to the branch everyone uses.
+
+## Key takeaways
+
+Coding agents are useful, and this isn't a reason to give them up. It's a reason to notice that a project's settings files can now *do* things, and to review them with the same care as the code. Check your repositories this week, then require approval on those folders so you don't have to do it by hand again.
+
+Shahid Security's [Custom Software Development](/services/custom-software-development/) service builds these controls into the development process from day one, including how AI tools are configured and what they're allowed to reach.
+
+**Do you know which files in your repositories run automatically?** [Book a free consultation](/book/) and we'll help you find them.
+
+---
+
+Sources: [AIR Security — AI Hulud: A Live Malicious Campaign Targeting AI Agents](https://www.air.security/blog-posts/ai-hulud), [App Developer Magazine — AI Hulud Worm Targets Coding Agents](https://appdevelopermagazine.com/ai-hulud-worm-targets-coding-agents/), [Let's Data Science — AI Hulud Worm Plants Credential Stealers in AI Coding Agent Configs](https://letsdatascience.com/news/ai-hulud-worm-plants-credential-stealers-in-ai-coding-agent-21706b62), [TMCnet — Air Security Finds AI-Hulud Worm in 385 Repositories](https://insight.tmcnet.com/insight/air-security-finds-ai-hulud-worm-in-385-repositories-b086df), [Backslash Security — Stop AI Agent Supply Chain Attacks](https://www.backslash.security/blog/shai-huluds-new-frontier/).
