@@ -1,0 +1,100 @@
+---
+title: "A Fake Invoice on WhatsApp Is Taking Over Business Accounts, and Logging Out Doesn't Stop It"
+description: "Acronis found a campaign that hijacks WhatsApp Web on work computers, then sends fake invoices to your customers. How it works and what small teams should change."
+publishedAt: 2026-12-24
+tags: ['malware', 'account-takeover', 'fraud-prevention', 'small-business', 'social-engineering']
+author: Shahid Iqbal
+relatedService: monitoring-training
+relatedPosts: ['screenconnect-rmm-attacks-msp-supply-chain-risk', 'business-email-compromise-2026', 'whatsapp-android-cve-2026-23871-ip-disclosure-scam-risk', 'clickfix-fake-captcha-malware-attacks', 'ai-automated-invoice-payment-fraud-guide']
+faqs:
+  - q: Has WhatsApp itself been hacked?
+    a: "No. Acronis describes a campaign that relies on tricking people, not on a flaw in WhatsApp. The victim opens a fake document on a Windows computer and approves an installation. From then on, the attacker copies the WhatsApp Web session that's already signed in on that computer."
+  - q: Wouldn't two-step verification on WhatsApp prevent this?
+    a: "It's worth having, but it doesn't stop this particular attack. Two-step verification protects against someone registering your number on a new phone. Here the attacker copies a session that is already signed in, so there's no code or QR scan to ask for."
+  - q: Will our antivirus catch it?
+    a: "Don't count on it. The program installed first is ManageEngine Endpoint Central, a legitimate tool that real IT departments use to manage computers. Security software may allow it for exactly that reason. The better question is whether anyone in your business would notice a remote-management tool that you didn't install."
+draft: false
+---
+
+For many small businesses, WhatsApp isn't a chat app. It's the order book, the customer service desk, and the place where invoices get sent. A campaign described this month by security firm Acronis is built around exactly that habit.
+
+The attackers send what looks like an ordinary business document. Open it on a work computer, and they end up with your WhatsApp account, your saved passwords, and a way to send **fake invoices to your own customers in your name**.
+
+## How it works
+
+Acronis published its research on **December 17**. In plain terms, the attack goes like this:
+
+1. **A document arrives on WhatsApp.** It looks like an invoice or another business file, and it's meant to be opened on a computer through WhatsApp Web or the desktop app.
+2. **Windows asks for permission.** The file asks for administrator approval, and keeps asking if it's refused.
+3. **A real IT tool is installed.** Approving it installs **ManageEngine Endpoint Central**, a legitimate product that companies use to manage computers remotely. This copy reports to the attacker.
+4. **Your session is copied.** One tool, which Acronis calls WA Extractor, takes the signed-in WhatsApp Web session. Another, WA Sync, also takes **browser cookies and saved passwords**.
+5. **Your contacts get invoices.** The hijacked account sends fake invoices to people who already trust it, and the cycle starts again.
+
+Nothing here needs a software flaw. Every step is something a computer is designed to do, once somebody says yes.
+
+## Why logging out isn't enough
+
+If you suspect that someone is in your WhatsApp, the natural reaction is to open the app on your phone and log out all linked devices. **Do that, but don't stop there.**
+
+WhatsApp was never the entry point. The attacker is on the **computer**. As long as the remote tool is still installed, they can wait for you to sign in to WhatsApp Web again and copy the new session. Researchers point out that removing only the stealing program has the same problem.
+
+Clean the computer first. Then secure the account.
+
+## Who is being targeted
+
+Acronis says the campaign is aimed at **small and medium businesses in the Asia-Pacific region**, with coverage naming Malaysia, India, and Singapore as the most active areas. It linked around **50 rogue servers** to the operation, with the oldest dating back to May 2026. It hasn't identified who is responsible.
+
+The technique would work anywhere that business runs on WhatsApp, which includes Pakistan, the Gulf, and much of Europe, Africa, and Latin America. We haven't seen evidence of this campaign in those places. The habit it relies on is certainly there.
+
+## Why the fake invoice is so effective
+
+Most advice on invoice fraud tells you to be suspicious of unfamiliar senders. That fails here, because the message really does come from your supplier's account. It sits underneath months of genuine conversation, from the number you've always used, perhaps minutes after a real message.
+
+It's the same principle as [business email compromise](/blog/business-email-compromise-2026/), moved to a channel with fewer safeguards. Email at least has filters, logs, and an administrator who can look back at what was sent. A WhatsApp account on a shared office computer usually has none of those.
+
+## What to change this week
+
+**Make one rule about bank details.** If a message contains new payment details or an unexpected invoice, somebody **calls the supplier on a number you already had** before paying. This applies even when the message comes from the right account. It's the single most useful control on this list, because it works no matter how the account was taken over.
+
+**Stop using administrator accounts for daily work.** The whole chain depends on someone being able to approve the installation. If staff use standard Windows accounts, that prompt asks for a password they don't have, and the attack ends there. On most small office networks this costs nothing except an hour of setup.
+
+**Teach one warning sign.** *A document never needs permission to make changes to your computer.* If opening an invoice brings up a Windows approval box, press No, and tell someone. If it keeps reappearing, disconnect the computer from the internet.
+
+**Take saved passwords out of the browser.** This campaign collects them. A dedicated password manager is a much harder target, and passkeys leave nothing to collect.
+
+**Find out which remote tools you have.** Ask your IT provider for the names of every remote-access program they use on your computers. Anything else is suspicious. We explained why these tools are so attractive in our post on [the ScreenConnect attacks](/blog/screenconnect-rmm-attacks-msp-supply-chain-risk/).
+
+**Limit where business WhatsApp lives.** One or two named computers, not every machine in the office. Check the linked devices list on the phone once a week. It takes ten seconds.
+
+## If it has already happened
+
+Work in this order:
+
+1. **Disconnect the computer** from the network. Leave it switched on if you can, so that evidence isn't lost.
+2. **From your phone, log out all linked devices** in WhatsApp's settings.
+3. **Warn your customers by another route,** such as phone or email. Tell them to ignore recent invoices and to call before paying anything.
+4. **Change passwords from a different device.** Begin with email and banking, and include anything saved in that computer's browser. Sign out of all active sessions as well, because stolen cookies can keep someone logged in after a password change.
+5. **Have the computer rebuilt,** not just scanned. Don't sign back in to WhatsApp Web on it until that's done.
+6. **If money was sent, call the bank immediately.** Minutes matter.
+
+**For your IT person:** Acronis's indicators, as reported, include unexpected Endpoint Central agents, outbound connections on ports **8027, 8383, and 8443**, and a folder named `C:\WSBF_ALL`. Those ports have legitimate uses, so treat them as a reason to look closer, not as proof. The full list is in the Acronis report linked below.
+
+## Talk to your customers before someone else does
+
+Add a line to your invoices and your WhatsApp Business profile:
+
+> We never change our bank details by message. If you receive new payment details from us, please call before paying.
+
+It protects your customers, and it protects you from a painful argument about who should cover a payment that went to a criminal.
+
+## Key takeaways
+
+If your business runs on WhatsApp, the computer it's open on has become as sensitive as the one you use for banking. Remove administrator rights from daily accounts, verify payment changes by phone, and remember the order if something goes wrong: clean the computer first, then the account.
+
+Shahid Security's [Monitoring & Awareness Training](/services/monitoring-training/) service trains teams on the channels they really use, and that includes WhatsApp.
+
+**Could your team spot a fake invoice sent from a real supplier's account?** [Book a free consultation](/book/) and let's test it safely.
+
+---
+
+Sources: [Acronis Threat Research Unit — WA Extractor and WA Sync](https://www.acronis.com/en/tru/posts/wa-extractor-and-wa-sync-inside-a-large-scale-whatsapp-account-theft-operation/), [The Hacker News — New WA Sync Malware Steals WhatsApp Web Sessions](https://thehackernews.com/2026/12/new-wa-sync-malware-steals-whatsapp-web.html), [GBHackers — WA Sync Malware Steals WhatsApp Sessions, Browser Cookies and Saved Passwords](https://gbhackers.com/wa-sync-malware-steals-whatsapp-sessions/), [TechJuice — WA Sync Malware: What to Know](https://www.techjuice.pk/wa-sync-malware-whatsapp-web/).

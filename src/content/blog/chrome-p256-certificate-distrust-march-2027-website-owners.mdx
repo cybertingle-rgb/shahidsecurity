@@ -1,0 +1,117 @@
+---
+title: "Around a Quarter of Website Certificates Could Trigger a Chrome Warning in March. Is Yours One of Them?"
+description: "From March 15, 2027, Chrome and Edge will stop trusting certificates issued under P-256 keys. How to check your website in five minutes, and who has to fix it."
+publishedAt: 2026-12-25
+tags: ['website-security', 'cryptography', 'post-quantum-cryptography', 'how-to', 'availability']
+author: Shahid Iqbal
+relatedService: secure-website-development
+relatedPosts: ['anthropic-openai-cryptography-weakness-post-quantum-urgency', 'post-quantum-cryptography-migration-guide', 'dns-security-spoofing-hijacking-prevention-guide', 'attack-surface-management-guide']
+faqs:
+  - q: Is my website insecure today because of this?
+    a: "No. This is a planned change with a deadline, not an emergency, and nothing about your site becomes unsafe overnight. The practical risk is a business one: if an affected certificate is still in use on March 15, 2027, visitors using Chrome or Edge can see a full-page warning instead of your website."
+  - q: We use Let's Encrypt. Are we affected?
+    a: "Probably not. Let's Encrypt's intermediate certificates use P-384 or RSA keys, which this change doesn't touch. Check anyway, because a hosting company or content delivery network in front of your site may be presenting a different certificate from the one you think you installed."
+  - q: My own certificate uses a P-256 key. Do I have to replace it?
+    a: "Not because of this deadline. The change is about the keys belonging to the certificate authorities above yours in the chain. A P-256 site certificate issued by an authority using P-384 or RSA still works. Chrome does encourage moving site keys away from P-256 as well, so it's sensible to do that at your next renewal."
+draft: false
+---
+
+Your website has a certificate. It's what puts "https" in the address and tells a visitor's browser that the site is really yours. Most owners never think about it, because a hosting company renews it quietly in the background.
+
+In March 2027, some of those certificates stop working in the world's most popular browser. On December 3, Google's Chrome team announced that from **March 15, 2027** it plans to stop trusting certificates issued under a particular type of key, known as **P-256**. Microsoft Edge has given the same date.
+
+Most sites will be moved across automatically. The ones that aren't will greet visitors with a full-page security warning, so it's worth five minutes to find out which group you're in.
+
+## What is actually changing
+
+A website certificate is never alone. It's signed by a certificate authority, whose own certificate is signed by another, up to a root that browsers already trust. That sequence is called the **chain**.
+
+Chrome's change applies to the keys of the **authorities in the chain**. If any authority above your certificate uses a P-256 key, Chrome will stop accepting it.
+
+This matters, because a lot of the advice online gets it wrong. **Your own certificate's key type isn't the test.** A site can use an RSA key and still be affected if the authority above it uses P-256. Another site can have a P-256 key of its own and be completely fine.
+
+## Why browsers are doing it
+
+P-256 has protected a large part of the web for years. The decision follows recent warnings about its future strength, including the research we covered in our post on [the weaknesses that AI labs reported in internet cryptography](/blog/anthropic-openai-cryptography-weakness-post-quantum-urgency/), and a wider push to prepare for quantum computers.
+
+Authority keys come first for a simple reason. If one website's key is broken, one website has a problem. If an authority's key is broken, an attacker could create a convincing certificate for **any** website.
+
+## How many sites are affected
+
+More than you'd expect:
+
+- Chrome's figure, as reported, is that about **25% of current unexpired certificates** sit under an affected authority.
+- A separate analysis found that at least **27.5% of the 629.3 million certificates issued in November** did.
+
+Reported examples include certain intermediates from Google Trust Services, Amazon, Sectigo, ZeroSSL, and Cloudflare. That doesn't mean everything from those companies is affected. Most of them run several chains, and some are fine.
+
+There's good news in the numbers too. Chrome reportedly expects **more than 99%** of affected certificates to expire before the deadline and be replaced through normal renewal. Short-lived certificates make this much easier than it would have been ten years ago.
+
+The remaining fraction is where the trouble will be: certificates bought for a year, installed by hand, or sitting on a system nobody has logged in to since.
+
+## The dates to know
+
+| Date | What happens |
+| --- | --- |
+| **February 23, 2027** | Windows stops trusting P-256 **root** certificates |
+| **March 15, 2027** | Chrome and Edge stop trusting chains with P-256 authority keys |
+| **March 15, 2027** | Newly issued certificates can last at most **100 days**, down from 200 |
+| **March 15, 2029** | That limit falls again, to **47 days** |
+
+Notice that the Windows date comes **first**. It affects software that relies on Windows to check certificates, which can include payment terminals, desktop applications, and internal tools, not only browsers.
+
+Mozilla is also moving Firefox away from P-256, but sources disagree on whether a firm date has been set. Chrome has said its own date could move earlier, so don't plan to finish on March 14.
+
+## Check your website in five minutes
+
+**The easy way, in a browser:**
+
+1. Open your website in Chrome.
+2. Click the icon to the left of the address, then the connection details, then the certificate.
+3. Look at the **Details** tab, which shows the certificates stacked in order.
+4. Click each one **above** yours and find its public key information.
+5. If you see **P-256**, **prime256v1**, or **secp256r1** on any of them, you're affected.
+
+**The quick way, for whoever looks after your server:** run `openssl s_client -showcerts` against the site and check the key type of every certificate except the first.
+
+Then check the expiry date of your own certificate. If the chain is affected but yours expires **before March 15**, ask whether the renewal will use a different chain. If it expires after that date, it needs replacing early.
+
+## Check more than the homepage
+
+The main website is usually the best-maintained thing you own. Problems hide in the others:
+
+- **Shop, booking, and payment pages** on a separate address
+- **Mail servers and webmail**
+- **APIs** that a mobile app or a customer's system connects to
+- **Remote access and VPN gateways**
+- **Old campaign sites and subdomains** that still receive visitors
+
+If a customer's system connects to your API, a certificate failure won't show anyone a warning page. The connection will simply stop, and you'll hear about it from them.
+
+If you don't have a list of these, our guide to [attack surface management](/blog/attack-surface-management-guide/) explains how to build one. You'll use it for far more than this deadline.
+
+## Who has to fix it
+
+For most small businesses, **not you directly**. If your hosting company or a service like Cloudflare manages your certificate, they need to move you to a different chain. Your job is to ask, and to get an answer in writing. This message will do:
+
+> Chrome and Edge will stop trusting certificates issued under P-256 certificate authority keys on March 15, 2027. Is our certificate chain affected? If so, when will you replace it, and do we need to do anything?
+
+If you buy and install certificates yourself, ask your provider for a replacement from a chain that uses **P-384 or RSA** authority keys. Then restart the service and check again, because installing a certificate doesn't always mean the server has begun using it.
+
+## Use this to retire manual renewals
+
+Look at the table again. With a 100-day limit from March and 47 days by 2029, anyone renewing certificates by hand will be doing it **four times a year, then about eight**. Sooner or later, one gets missed.
+
+If you still have a calendar reminder that says "renew SSL," replace the process, not just the certificate. Automatic renewal is free with most modern hosting. Add a separate alert that warns you 14 days before anything expires, so that you find out when the automation quietly fails.
+
+## Key takeaways
+
+This isn't an emergency, and most sites will be moved without anyone noticing. Spend five minutes checking your chain, send one message to your host, and look beyond the homepage. A warning page costs far more in lost trust than the check costs in time.
+
+Shahid Security's [Secure Website Development](/services/secure-website-development/) service sets sites up with automatic certificate renewal and monitoring, so deadlines like this pass without drama.
+
+**Not sure what your chain is telling you?** [Book a free consultation](/book/) and we'll read it with you.
+
+---
+
+Sources: [BleepingComputer — Google Chrome to block ECDSA P-256 CA certs](https://www.bleepingcomputer.com/news/security/google-chrome-to-block-ecdsa-p-256-ca-certs-amid-cryptography-warnings/), [Evertrust — Google Chrome Distrusts ECDSA P-256 CAs on March 15, 2027](https://evertrust.io/blog/chrome-p256-ca-distrust-march-2027/), [CT Logs — Chrome P-256 CA distrust: which CAs, 27.5% of certs](https://ctlogs.dev/blog/post-quantum-tls-certificates), [Cloud Security Alliance — Chrome's P-256 CA Distrust](https://labs.cloudsecurityalliance.org/research/csa-research-note-chrome-p256-ca-distrust-pki-dependency-202/), [CA/Browser Forum — Baseline Requirements](https://cabforum.org/working-groups/server/baseline-requirements/requirements/), [DEV Community — Windows drops ECDSA P-256 roots on February 23, 2027](https://dev.to/ironkem/the-20-day-tls-trap-windows-drops-ecdsa-p-256-roots-on-feb-23-2027-before-chrome-and-edge-844).

@@ -1,0 +1,98 @@
+---
+title: "Scammers Knew What Customers Had Ordered From IKEA. The Leak Came From the Delivery Company"
+description: "IKEA Hong Kong says a logistics partner's breach exposed 16,328 customers' orders, and refund scams followed. What any business that ships goods should change."
+publishedAt: 2026-12-25
+tags: ['third-party-risk', 'social-engineering', 'fraud', 'data-breach', 'ecommerce-security']
+author: Shahid Iqbal
+relatedService: compliance-risk-assessment
+relatedPosts: ['third-party-vendor-risk-management-smb', 'kylin-dhl-text-message-phishing-kit-one-time-codes', 'yotpo-breach-embedded-ecommerce-widget-vendor-risk', 'ryanair-apexx-payment-processor-breach']
+faqs:
+  - q: No card details were leaked. Why is this considered serious?
+    a: "Because the scammers didn't need them. Customers reported callers who knew their order details and used that knowledge to seem genuine, then persuaded them to hand over card information or make a transfer. Order data doesn't let anyone steal money directly. It makes the person asking for money believable."
+  - q: What information does a delivery company actually need from us?
+    a: "Usually a name, an address, a contact number, and a parcel reference. It rarely needs a description of what's inside, the price, or your full order history. Sending less is one of the few protections that still works after your partner has been breached."
+  - q: Should we tell customers if it was our partner that was breached and not us?
+    a: "Check your legal duty first, because many privacy laws keep the responsibility with the business that collected the data. Beyond the law, telling people early is what gives them a chance to recognize the scam call. Customers will judge you on how quickly you warned them, not on whose server it was."
+draft: false
+---
+
+Imagine getting a call from a furniture store. The caller knows your name, your address, your order number, and the bookcase you bought last week. There's been a problem, they say, and you're owed a refund. They just need your card details to send it.
+
+Most people would believe that call. In Hong Kong this month, some of them did.
+
+On December 24, IKEA Hong Kong said that a **third-party logistics provider's** delivery and fleet management system had been accessed without permission. Around **16,328 customers** who arranged deliveries between **November 30 and December 15** may be affected. By the time it was announced, customers had already reported calls and messages from people posing as IKEA staff.
+
+## What leaked, and what didn't
+
+According to IKEA's preliminary review, the exposed information may include:
+
+- names and phone numbers
+- delivery addresses
+- order numbers
+- details of the products bought
+
+IKEA says **no bank or card details were involved**, and that it has found no evidence that its own systems were accessed. It stopped using the provider on December 16. Hong Kong's privacy regulator has opened an investigation.
+
+By the usual way of measuring breaches, this is a small one. No passwords, no cards, no identity documents. That's why it's such a useful example.
+
+## Why "just order details" was enough
+
+Scammers have always pretended to be well-known companies. Their weakness has been that they were guessing. A message saying "there's a problem with your order" goes to thousands of people, and most of them haven't ordered anything.
+
+Order data removes the guesswork. Now the scammer knows **who** bought something, **what** it was, and **when** it was due to arrive. They can call the right person at the right moment with the right details.
+
+The South China Morning Post reported that callers used the pretense of **processing a refund** to get card information or a bank transfer. It's a clever choice of story, because the victim thinks that money is coming *to* them.
+
+One widely reported case involves a customer who lost more than **HK$1.5 million** over four transactions. It has been linked to the breach in local coverage. We haven't been able to confirm the connection from an official source, so treat it as a report and not an established fact.
+
+Compare this with the [Kylin DHL scam](/blog/kylin-dhl-text-message-phishing-kit-one-time-codes/) we covered on Monday. That one relied on lucky timing. This one didn't need luck.
+
+## This is a small-business problem
+
+It's easy to see IKEA in the headline and move on. But the arrangement at the center of this story is the same one almost every online shop has. You take the order, and somebody else delivers it. To do that, they need your customers' details.
+
+Think about where one order goes: your shop platform, a warehouse, a courier, perhaps a shipping-label app, an email tool, and a returns service. Each has a copy. Your customer has only ever heard of **you**, and you're the one they'll call.
+
+## What to change if you ship anything
+
+**Send less.** This is the most effective step, and it's free. Look at the data your shop sends to your courier or warehouse. Many integrations pass along *everything* because that was the default setting. Remove product descriptions, prices, and order notes unless the partner really needs them. A label that says "1 parcel" is of far less use to a scammer than one that says "MALM chest of drawers, white."
+
+**Ask how long they keep it.** A courier needs an address until the parcel arrives and the claims period ends. It doesn't need it for five years. Get a deletion period in writing.
+
+**Agree on a notification time.** Your contract should say how quickly a partner must tell you about a suspected breach. Aim for a day or two, not "without undue delay." Hong Kong's government has proposed a 48-hour rule for notifying the regulator and affected people, and other jurisdictions already have similar limits.
+
+**Check who has access.** Partners often work through shared logins to your shop or a portal. Give each person their own account, turn on multi-factor authentication, and remove people when they leave.
+
+If you have only a handful of partners, this is an afternoon's work. Our [vendor risk framework for small businesses](/blog/third-party-vendor-risk-management-smb/) gives you the questions to ask.
+
+## Teach your customers what you'll never do
+
+Customers can't spot a scam if they don't know what normal looks like. Tell them before they need it, on the order confirmation page and in the delivery email:
+
+> We'll never call or message to ask for your card details, a one-time code, or a transfer. Refunds always go back to the card you paid with. If someone says otherwise, hang up and call us on the number on our website.
+
+The line about refunds is the important one. **A real refund goes back to the original payment method. It never requires new card details.** One sentence, in the right place, would undermine this entire scam.
+
+Tell your own staff as well. If a customer calls to ask, "Did you just ring me about a refund?", that isn't a nuisance. It may be the first sign that your data, or a partner's, has leaked. Log every one of those calls. **Two in a week should be treated as an alarm.**
+
+## If your partner tells you they've been breached
+
+The first day matters most:
+
+1. **Ask four questions:** what data, whose, from which dates, and is the attacker still in?
+2. **Stop the flow.** Pause the data feed until you have satisfactory answers, and change any passwords or keys the partner holds for your systems.
+3. **Warn customers early.** Say what you know, say what you don't, and describe the exact scam to expect. You don't have to wait for a finished investigation to tell people that you'll never call to ask for their card.
+4. **Check your legal duties** with someone qualified. In many places, the business that collected the data stays responsible for reporting.
+5. **Give customers one place to report** suspicious calls, and pass those reports to the police.
+
+## Key takeaways
+
+Nobody broke into IKEA's own systems, as far as it can tell, and no card numbers leaked. Customers were still targeted, because knowing what someone ordered is enough to sound official. Send your partners less data, make sure they delete it, and tell your customers how refunds really work before a scammer tells them something else.
+
+Shahid Security's [Compliance & Risk Assessment](/services/compliance-risk-assessment/) service maps where your customers' data goes after checkout, and which partners would leave you with the hardest phone calls.
+
+**How many companies hold a copy of your last customer's address?** [Book a free consultation](/book/) and we'll help you count them.
+
+---
+
+Sources: [South China Morning Post — Data breach at logistics firm serving Ikea led to scams](https://www.scmp.com/news/hong-kong/law-and-crime/article/3379236/data-breach-logistics-firm-serving-ikea-led-scams-over-16000-customers-affected), [AASTOCKS — IKEA: 16,000+ Customers' Data Potentially Leaked](https://www.aastocks.com/en/stocks/news/aafn-con/now.1561049/latest-news), [Dimsum Daily — IKEA HK confirms third-party logistics data breach affecting 16,328 customers](https://www.dimsumdaily.hk/ikea-hk-confirms-third-party-logistics-data-breach-affecting-16328-customers-after-gamer-loses-hk1-5m%EF%BF%BC/), [CLB — IKEA Hong Kong data breach may affect 16,000 customers via third-party logistics system](https://clb.org.hk/en/hong-kong/IKEA-Hong-Kong-data-breach-may-affect-16-000-customers-via-t-c69170).
